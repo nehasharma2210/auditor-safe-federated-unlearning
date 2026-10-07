@@ -1,0 +1,31 @@
+# ============================================================
+# Federated Unlearning - Central Configuration
+# ============================================================
+# All paths are relative to the project root.
+# Do not use absolute paths here so the project stays portable.
+
+# Dataset settings
+dataset: CIFAR10
+num_classes: 10
+
+# Federated partitioning settings
+num_clients: 10
+partition_type: iid   # Options: iid | (non_iid_dirichlet will be added later)
+
+# Reproducibility
+seed: 42
+
+# Filesystem paths
+data_dir: ./data/raw
+partition_dir: ./data/partitions
+
+# Training hyperparameters (Step 2)
+num_rounds: 5
+local_epochs: 2
+batch_size: 64
+learning_rate: 0.01
+momentum: 0.9
+
+# Output directories (Step 2)
+model_save_dir: ./models/saved
+log_dir: ./logs
