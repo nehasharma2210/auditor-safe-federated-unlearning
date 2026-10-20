@@ -136,11 +136,20 @@ def main() -> None:
 
         # --- Local training on every client ---
         for partition in partitions:
+            client_start = time.time()
             state_dict, n_samples, loss = local_train(
                 model=global_model,
                 dataset_indices=partition.indices,
                 train_dataset=train_dataset,
                 config=cfg,
+            )
+            client_elapsed = time.time() - client_start
+            print(
+                f"  [Round {round_idx}/{num_rounds}] "
+                f"Client {partition.client_id + 1:>2}/{num_clients} done — "
+                f"loss: {loss:.4f}, samples: {n_samples}, "
+                f"time: {client_elapsed:.1f}s",
+                flush=True,
             )
             client_updates.append((state_dict, n_samples))
             round_losses.append(loss)
