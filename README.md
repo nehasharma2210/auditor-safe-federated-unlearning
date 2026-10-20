@@ -177,3 +177,5 @@ logs/
 All experiments use `seed = 42` (configurable).  The seed is embedded in
 `data/partitions/metadata.json` so any downstream script can verify it is
 using the correct split.
+# auditor-safe-federated-unlearning
+Auditor-safe certification framework for federated machine unlearning with privacy-preserving verification and protection against reconstruction leakage.
