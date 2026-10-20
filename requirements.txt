@@ -1,0 +1,21 @@
+# ============================================================
+# Federated Unlearning — Python dependencies
+# ============================================================
+# Install with:
+#   pip install -r requirements.txt
+#
+# PyTorch: install the CPU or GPU variant from pytorch.org first,
+# then install the remaining requirements here.
+# CPU-only quick install (works on any machine):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# ============================================================
+
+# Deep learning
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Numerical computing
+numpy>=1.24.0
+
+# Configuration
+PyYAML>=6.0

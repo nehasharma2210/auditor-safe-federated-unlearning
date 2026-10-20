@@ -1,0 +1,37 @@
+# ============================================================
+# Federated Unlearning — .gitignore
+# ============================================================
+
+# Raw dataset (CIFAR-10 ~170 MB — too large for GitHub)
+data/raw/
+
+# Trained model weights (binary, reproducible from code)
+models/saved/
+
+# Partition JSON files are reproducible by running prepare_data.py
+# but we INCLUDE them for convenience (small JSON files, < 1 MB total)
+# data/partitions/   <-- intentionally NOT ignored
+
+# Deletion request files (contain timestamps — exclude from repo)
+data/deletion_requests/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Kiro agent working files
+.agents/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp

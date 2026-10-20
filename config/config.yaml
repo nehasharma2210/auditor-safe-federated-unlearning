@@ -29,3 +29,12 @@ momentum: 0.9
 # Output directories (Step 2)
 model_save_dir: ./models/saved
 log_dir: ./logs
+
+# Unlearning directories (Step 3)
+deletion_request_dir: ./data/deletion_requests
+unlearning_log_dir: ./logs
+
+# FedEraser settings (Step 4)
+save_historical_updates: true
+historical_updates_path: ./models/saved/historical_updates.pkl
+calibration_epochs: 1
