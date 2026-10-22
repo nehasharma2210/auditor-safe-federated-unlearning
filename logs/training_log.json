@@ -1,0 +1,60 @@
+{
+  "config": {
+    "dataset": "CIFAR10",
+    "num_classes": 10,
+    "num_clients": 10,
+    "partition_type": "iid",
+    "seed": 42,
+    "data_dir": "./data/raw",
+    "partition_dir": "./data/partitions",
+    "num_rounds": 5,
+    "local_epochs": 2,
+    "batch_size": 64,
+    "learning_rate": 0.01,
+    "momentum": 0.9,
+    "model_save_dir": "./models/saved",
+    "log_dir": "./logs",
+    "deletion_request_dir": "./data/deletion_requests",
+    "unlearning_log_dir": "./logs",
+    "save_historical_updates": true,
+    "historical_updates_path": "./models/saved/historical_updates.pkl",
+    "calibration_epochs": 1
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "avg_train_loss": 1.483710561221159,
+      "test_accuracy": 0.5265,
+      "test_loss": 1.3433213848114014,
+      "elapsed_sec": 1367.2331640720367
+    },
+    {
+      "round": 2,
+      "avg_train_loss": 1.2318836564504647,
+      "test_accuracy": 0.6065,
+      "test_loss": 1.1121268449783326,
+      "elapsed_sec": 1372.6878640651703
+    },
+    {
+      "round": 3,
+      "avg_train_loss": 1.0724379601357859,
+      "test_accuracy": 0.6474,
+      "test_loss": 0.9987603330612183,
+      "elapsed_sec": 345.13204979896545
+    },
+    {
+      "round": 4,
+      "avg_train_loss": 0.9554844875124436,
+      "test_accuracy": 0.6723,
+      "test_loss": 0.9292563804626465,
+      "elapsed_sec": 307.8492922782898
+    },
+    {
+      "round": 5,
+      "avg_train_loss": 0.8645002249675461,
+      "test_accuracy": 0.6917,
+      "test_loss": 0.8814649238586426,
+      "elapsed_sec": 324.4261145591736
+    }
+  ]
+}

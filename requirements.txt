@@ -1,12 +1,10 @@
 # ============================================================
-# Federated Unlearning — Python dependencies
+# Auditor-Safe Federated Unlearning — Python dependencies
 # ============================================================
 # Install with:
 #   pip install -r requirements.txt
 #
-# PyTorch: install the CPU or GPU variant from pytorch.org first,
-# then install the remaining requirements here.
-# CPU-only quick install (works on any machine):
+# PyTorch: install the CPU or GPU build from pytorch.org first:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 # ============================================================
 
@@ -16,6 +14,13 @@ torchvision>=0.16.0
 
 # Numerical computing
 numpy>=1.24.0
+scipy>=1.10.0
+
+# Machine learning utilities (attacks, metrics)
+scikit-learn>=1.3.0
+
+# Plotting
+matplotlib>=3.7.0
 
 # Configuration
 PyYAML>=6.0
