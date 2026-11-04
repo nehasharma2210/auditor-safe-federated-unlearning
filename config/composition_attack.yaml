@@ -1,0 +1,8 @@
+seed: 20261104
+repetitions: 1000
+composition_sizes: [1, 2, 3, 5, 10]
+num_clients: 10
+baseline_certificate_dir: certificates/baseline
+protected_certificate_dir: certificates/protected
+auxiliary_registry: certificates/registry.json
+output_root: logs/composition_attack

@@ -2,7 +2,7 @@
 
 | Property | Mechanism and intended guarantee | What is not guaranteed |
 |---|---|---|
-| Confidentiality / minimization | Protected certificates omit raw metric values and replace the enumerable client hash with a keyed commitment | No differential privacy; historical baseline files include an enumerable hash and 10 include an explicit `forget_client_id`; hashes, model identifiers, timestamps, outcomes, and methods can still leak or link events |
+| Confidentiality / minimization | Protected certificates omit raw metric values and replace the enumerable client hash with a keyed commitment | No differential privacy; all 10 actual baseline certificate payloads include an enumerable hash and explicit `forget_client_id` (the directory also contains 10 HMAC sidecars); hashes, model identifiers, timestamps, outcomes, and methods can still leak or link events |
 | Integrity | Ed25519 signs a canonical, domain-separated envelope containing the entire certificate | Does not establish truthfulness of fields before signing |
 | Authenticity | Auditor verifies the detached signature with a trusted public key and key identifier | A valid signature proves only that the corresponding key signed the snapshot; key custody and trust distribution remain assumptions |
 | Commitment binding | HMAC-SHA256 for client identifiers and SHA-256 metric commitments bind the supplied value under the secret salt | Not a zero-knowledge proof; the metric commitment is not a formal commitment scheme with a proven security reduction |
@@ -12,7 +12,7 @@
 | Registry consistency | Per-event Ed25519 signatures bind sequence, event ID, certificate digest, and predecessor hash; a separately signed head checkpoint binds count, sequence range, and chain head | Suffix truncation is detected while the checkpoint is retained; if both local files can be deleted, an external checkpoint copy is required. The legacy registry is not retroactively chained |
 | Auditability | Certificates bind artifact hashes and expose an outcome; authorized openings can check committed values | Structure and signatures do not independently prove unlearning |
 | Unlearning-evidence correctness | A calibrated retraining-reference predicate checks utility gap and model distance | It is conditional on trusted measurement provenance and calibration; no proof of actual forgetting is implemented |
-| Composition resistance | Suppression of raw metrics reduces direct disclosure | No formal unlinkability or composition bound; timestamps, model hashes, event sequence, and auxiliary information remain |
+| Composition resistance | A new fixed-corpus study measures direct identity disclosure and baseline/protected metadata linkage | No formal unlinkability or composition bound; all ten actual baseline certificates expose `forget_client_id`; metadata links certificate variants perfectly for tested sets with at least two events. Same-client linkage across repeated protected events remains unmeasured |
 
 ## Key separation and handling
 
@@ -45,10 +45,25 @@ file is itself authority to open its commitments.
 
 The auditor comparison uses the relative Frobenius distance between floating
 state-dictionary tensors and the absolute gap in held-out test accuracy.
-Calibration must use this same metric. A measured comparison without
-independently trusted training provenance and at least five independent
-reference seeds remains `INCONCLUSIVE`; a small distance or an authenticated
-certificate is not proof of forgetting.
+Reference evidence can be signed by a separate evaluator Ed25519 key; the
+signature binds the canonical evidence, including model hashes, metadata, and
+measurements. Invalid signatures or values outside supplied thresholds yield
+`REJECTED`; missing provenance or calibration yields `INCONCLUSIVE`;
+threshold-compliant signed evidence yields `VERIFIED`. Calibration must use
+this same metric and at least five independent reference seeds. No such
+calibration data exists in this project, and a small distance or signature is
+not proof of forgetting.
+
+## Composition experiment evidence
+
+The public-certificate experiment uses ten distinct-client event pairs and
+1,000 repeated event-subset/guess draws for each of \(k=1,2,3,5,10\). The
+baseline identity is directly readable at \(k=1\); protected-only identity
+guesses remain at chance. Shared metadata links paired baseline/protected
+representations, which is an event-linkability result, not a proof of
+same-client linkage across events. The local auxiliary registry contains one
+mapping. Resampling intervals are conditional on this artifact corpus and
+must not be interpreted as training-seed confidence intervals.
 
 ## Malicious-issuer boundary
 

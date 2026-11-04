@@ -172,12 +172,22 @@ def summarize(master, final_report, csvs):
     ab=csvs.get('ablation_verification_capability',[])
     recompute=sum(str(x.get('can_independently_recompute_outcome_from_certificate','')).lower()=='true' for x in ab)
     structural=sum(str(x.get('structurally_sufficient_for_hash_and_outcome_check','')).lower()=='true' for x in ab)
+    certificate_only=master.get('certificate_only',{})
+    certificate_rows=certificate_only.get('per_event',[])
+    direct_identity_events=sum(
+        'forget_client_id' in (row.get('baseline_raw_metric_fields') or [])
+        for row in certificate_rows
+    )
     auth=csvs.get('certificate_authentication',[]); tamper=csvs.get('tamper_authentication_tests',[]); commits=csvs.get('commitment_opening',[])
     available=[x for x in commits if str(x.get('available','')).lower()=='true']
     tamper_detected=sum(str(x.get('tampering_detected','')).lower()=='true' for x in tamper)
     return {'events':master.get('event_count',final_report.get('event_count',0)),
       'event_sequences':master.get('event_sequences',[]),
       'composition_inventory':inv,
+      'baseline_identity_disclosure':{
+          'actual_certificate_payloads':len(certificate_rows),
+          'payloads_with_forget_client_id':direct_identity_events,
+          'directory_hmac_sidecars_are_not_certificates':True},
       'baseline_raw_metrics_per_event':15,'protected_raw_metrics_per_event':0,'protected_commitments_per_event':15,
       'membership_inference':{'n_events':len(mia_rows),'mean_accuracy':mean(acc) if acc else None,'mean_roc_auc':mean(auc) if auc else None,'mean_advantage':mean(adv) if adv else None,'roc_auc_values':auc},
       'contribution_inference':{'n_events':len(contrib),'mean_top1_accuracy':mean(top1) if top1 else None,'mean_top3_accuracy':mean(top3) if top3 else None},
@@ -190,12 +200,12 @@ def paper_markdown(s, salt, root):
     mia=s['membership_inference']; ci=s['contribution_inference']; au=s['authentication']; co=s['commitment_opening']; ab=s['ablation']
     rows='\n'.join(f"| {x.get('n_events')} | {x.get('baseline_total_raw_metric_values')} | {x.get('protected_raw_metric_values')} | {x.get('protected_total_commitments')} |" for x in s['composition_inventory'])
     return f'''# Auditor-Safe Proof-of-Federated-Unlearning
-## Preventing Privacy Leakage from Composed Unlearning Certificates
+## Disclosure and Integrity in Unlearning Certificates
 
 > **Research draft generated from the supplied experiment artifacts.** Replace author details, add verified citations, and review all methodological descriptions against the implementation before submission.
 
 ## Abstract
-Federated unlearning allows a participant to request removal of its contribution from a collaboratively trained model. Verification certificates can help auditors assess whether a deletion request was processed, but repeated disclosure of detailed certificates may expose client identities and model-performance information. This study examines a minimally disclosing certificate design using opaque event identifiers, keyed client commitments, metric commitments, and certificate snapshot authentication. Experiments use CIFAR-10 with 10 IID clients and 10 deletion events. Each baseline certificate exposes 15 raw metric values, while the protected representation exposes zero raw metric values and carries 15 commitments. Commitment opening succeeded for {co['available_events']} of {co['total_events']} events with available private salts. The loss-threshold membership-inference attack achieved mean ROC-AUC {fmt_num(mia['mean_roc_auc'])} and mean accuracy {pct(mia['mean_accuracy'])}, indicating near-chance performance for this attack and threat model. The model-access contribution-inference experiment achieved mean Top-1 accuracy {pct(ci['mean_top1_accuracy'])} and Top-3 accuracy {pct(ci['mean_top3_accuracy'])}. Ed25519 snapshot signatures were generated/verified separately where supported. These results indicate reduced direct certificate disclosure, while also showing that stronger model-access adversaries can infer client information. The approach is not differential privacy or a zero-knowledge proof, and the current experiments do not establish a formal privacy guarantee.
+Federated unlearning allows a participant to request removal of its contribution from a collaboratively trained model. Verification certificates can help auditors assess whether a deletion request was processed, but detailed certificates may expose client identities and model-performance information. This study examines a minimally disclosing certificate design using opaque event identifiers, keyed client commitments, metric commitments, and certificate snapshot authentication. Experiments use CIFAR-10 with 10 IID clients and 10 deletion events. Each baseline certificate exposes 15 raw metric values, while the protected representation exposes zero raw metric values and carries 15 commitments. The historical registry-backed CSV records openings for {co['available_events']} of {co['total_events']} events. Separately, the preserved Event 1 candidate salt was verified against its protected certificate, client commitment, and all 15 baseline metric commitments; it is exposed and must not be treated as secret. The loss-threshold membership-inference attack achieved mean ROC-AUC {fmt_num(mia['mean_roc_auc'])} and mean accuracy {pct(mia['mean_accuracy'])}, indicating near-chance performance for this attack and threat model. The model-access contribution-inference experiment achieved mean Top-1 accuracy {pct(ci['mean_top1_accuracy'])} and Top-3 accuracy {pct(ci['mean_top3_accuracy'])}. Ed25519 signatures and a signed event-chain format are tested separately. These results do not establish a formal privacy guarantee, prove forgetting, or show repeated same-client composition.
 
 ## 1. Introduction
 Federated learning keeps raw client data local but does not automatically prevent information leakage through model updates, model outputs, or verification artifacts. When a client requests deletion, an auditor may need evidence that unlearning was performed. Publishing detailed certificates can create a second disclosure channel, particularly when multiple certificates are accumulated. This work studies the privacy–verifiability trade-off in federated-unlearning certificates.
@@ -212,7 +222,7 @@ The documented pipeline uses CIFAR-10, 10 IID clients, local CNN training, FedAv
 The baseline certificate contains raw verification metrics and an enumerable SHA-256 client identifier hash. The protected format suppresses raw metric values and uses keyed commitments, opaque event identifiers, and private issuer salt material. Commitments permit later opening by a party with the appropriate secret. They are not zero-knowledge proofs and do not provide differential privacy. HMAC authentication uses a shared secret; Ed25519 signatures provide a separate public-verification mechanism for exact certificate snapshots from the signing time onward.
 
 ## 5. Experimental setup
-The current configuration documents CIFAR-10, 10 IID clients, seed 42, 5 FedAvg rounds, 2 local epochs, batch size 64, learning rate 0.01, and momentum 0.9. The final privacy study includes {s['events']} distinct deletion events with sequences {', '.join(map(str,s['event_sequences']))}. The supplied attack CSVs use per-event seeds; this is not equivalent to repeating the entire federated training pipeline under multiple independent seeds. All additional full-pipeline seeds and alternate client configurations remain future robustness experiments.
+The current configuration documents CIFAR-10, 10 IID clients, seed 42, 10 FedAvg rounds, 2 local epochs, batch size 64, learning rate 0.02, and momentum 0.9. The final privacy study includes {s['events']} distinct deletion events with sequences {', '.join(map(str,s['event_sequences']))}. The supplied attack CSVs use per-event seeds; this is not equivalent to repeating the entire federated training pipeline under multiple independent seeds. All additional full-pipeline seeds and alternate client configurations remain future robustness experiments.
 
 ## 6. Results
 ### 6.1 Certificate exposure
@@ -225,7 +235,7 @@ Each baseline certificate exposes 15 raw metric values; each protected certifica
 This is an exposure inventory, not itself an inference attack or proof that composition leakage is eliminated.
 
 ### 6.2 Commitment opening
-Commitment opening was available for {co['available_events']} of {co['total_events']} events. All available events passed client-commitment and metric-commitment checks. Event 1 has no available private salt in the supplied final run and therefore could not be opened. No replacement salt should be generated and treated as the original.
+The historical registry-backed CSV records openings for {co['available_events']} of {co['total_events']} events, and all available events passed client-commitment and metric-commitment checks. That CSV omits the Event 1 salt candidate because it scans only the private SQLite registry. A separate preserved candidate was verified against the Event 1 protected certificate, client commitment, and all 15 baseline metrics. Do not regenerate, replace, or redistribute it; it is exposed.
 
 ### 6.3 Membership inference
 The loss-threshold MIA produced mean accuracy {pct(mia['mean_accuracy'])}, mean ROC-AUC {fmt_num(mia['mean_roc_auc'])}, and mean attack advantage {fmt_num(mia['mean_advantage'])}. ROC-AUC near 0.5 indicates that this particular attack did not distinguish members from non-members effectively under its evaluated threat model. It does not prove successful unlearning or general privacy.
@@ -299,12 +309,22 @@ def main():
            'membership_inference':'membership_inference.csv','contribution_model_access':'contribution_model_access.csv',
            'composition_exposure_inventory':'composition_exposure_inventory.csv'}
     csvs={k:csv_rows(root/'logs/auditor_privacy_final'/v) for k,v in names.items()}
+    # Contribution outcomes were recorded under the master run directory.
+    for k,v in names.items():
+        if not csvs[k]:
+            master_csv=root/'logs/auditor_privacy_master'/v
+            if master_csv.exists(): csvs[k]=csv_rows(master_csv)
     # Fallback to root-level files copied by earlier runs.
     for k,v in names.items():
         if not csvs[k]: csvs[k]=csv_rows(root/v)
     s=summarize(master,final_report,csvs)
     salt=salt_inventory(root)
-    cert_paths=sorted(list((root/'certificates/baseline').glob('*.json'))+list((root/'certificates/protected').glob('*.json')))
+    cert_paths=sorted(
+        path
+        for folder in (root/'certificates/baseline', root/'certificates/protected')
+        for path in folder.glob('cert_event_*.json')
+        if '.hmac.' not in path.name
+    )
     ed=ed25519_sign_and_verify(root,cert_paths,out/'ed25519_status.json')
     # Ensure secrets and detached signatures are not accidentally committed.
     gi=root/'.gitignore'; old=gi.read_text(encoding='utf-8') if gi.exists() else ''

@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import html
 import io
+import os
 import re
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -453,6 +455,11 @@ def main() -> int:
         type=Path,
         default=PROJECT_ROOT / "paper" / "FINAL_RESEARCH_PAPER.pdf",
     )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace existing exports after both new documents are generated",
+    )
     args = parser.parse_args()
     source = args.source.resolve()
     docx_path = args.docx.resolve()
@@ -461,7 +468,7 @@ def main() -> int:
         parser.error(f"Paper source does not exist: {source}")
     if docx_path == pdf_path:
         parser.error("DOCX and PDF output paths must differ")
-    if docx_path.exists() or pdf_path.exists():
+    if not args.overwrite and (docx_path.exists() or pdf_path.exists()):
         parser.error("Refusing to overwrite an existing export")
 
     blocks = _parse_markdown(source.read_text(encoding="utf-8"))
@@ -473,14 +480,34 @@ def main() -> int:
     pdf_bytes = _build_pdf(blocks, title)
     docx_path.parent.mkdir(parents=True, exist_ok=True)
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    with docx_path.open("xb") as stream:
-        stream.write(docx_bytes)
-    try:
-        with pdf_path.open("xb") as stream:
-            stream.write(pdf_bytes)
-    except Exception:
-        docx_path.unlink()
-        raise
+    if args.overwrite:
+        temporary_paths = []
+        try:
+            for path, content in (
+                (docx_path, docx_bytes),
+                (pdf_path, pdf_bytes),
+            ):
+                descriptor, temporary_name = tempfile.mkstemp(
+                    prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+                )
+                temporary_path = Path(temporary_name)
+                temporary_paths.append(temporary_path)
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(content)
+            os.replace(temporary_paths[0], docx_path)
+            os.replace(temporary_paths[1], pdf_path)
+        finally:
+            for temporary_path in temporary_paths:
+                temporary_path.unlink(missing_ok=True)
+    else:
+        with docx_path.open("xb") as stream:
+            stream.write(docx_bytes)
+        try:
+            with pdf_path.open("xb") as stream:
+                stream.write(pdf_bytes)
+        except Exception:
+            docx_path.unlink()
+            raise
     print(f"DOCX: {docx_path}")
     print(f"PDF:  {pdf_path}")
     return 0

@@ -23,15 +23,22 @@ and Top-3 accuracy when the attacker had original/unlearned model access and
 client partitions. HMAC snapshot checks detected 20 of 20 tested changes, and
 41 existing Ed25519 signatures verified under the published public key.
 The baseline certificate weakness is direct client-identity disclosure:
-10 of 20 baseline files expose `forget_client_id`, in addition to the
-enumerable client hash. The protected certificates suppress raw metrics and
-use keyed commitments. A signed hash-chained registry with signed head
-checkpoints is implemented and adversarially tested. These results do not prove
-forgetting, differential privacy, zero knowledge, or resistance to all
-certificate-composition attacks. An existing client-0 retraining checkpoint
-was compared with its FedEraser model, but the absence of authenticated
-provenance and multi-seed calibration leaves the reference predicate
-`INCONCLUSIVE`.
+All 10 baseline certificate payloads expose `forget_client_id`, in addition
+to the enumerable client hash; the directory contains 10 corresponding HMAC
+sidecars, which are not certificates. A new public-certificate experiment
+used 1,000 resampling repetitions at each \(k\in\{1,2,3,5,10\}\). Baseline
+identity recovery was 100% already at \(k=1\); protected-certificate-only
+recovery averaged 10.11% at \(k=10\), consistent with the 10% random-guess
+baseline. Public event metadata linked baseline/protected representations
+perfectly for \(k\ge2\), but this is cross-format event matching, not
+same-client linkage across repeated events. The protected certificates
+suppress raw metrics and use keyed commitments. A signed hash-chained registry
+with signed head checkpoints is implemented and adversarially tested. These
+results do not prove forgetting, differential privacy, zero knowledge, or
+resistance to all certificate-composition attacks. An existing client-0
+retraining checkpoint was compared with its FedEraser model, but the absence
+of authenticated provenance and multi-seed calibration leaves the reference
+predicate `INCONCLUSIVE`.
 
 ## 1. Introduction
 
@@ -74,9 +81,12 @@ Contributions implemented in the repository:
    checks.
 3. Full-certificate Ed25519 authentication with public-key verification and
    a signed hash-chain witness for newly indexed events.
-4. A reference-consistency verifier with thresholds derived from repeated
-   exact-retraining variability rather than hard-coded values.
-5. Adversarial tests for certificate edits, openings, replay, key mismatch,
+4. A reference-consistency predicate that accepts caller-supplied,
+   multi-seed calibration and remains `INCONCLUSIVE` when provenance or
+   calibration is missing. No calibration experiment is reported.
+5. A repeated-sampling public-certificate composition study with identity,
+   metadata-linkage, and negative-control measurements.
+6. Adversarial tests for certificate edits, openings, replay, key mismatch,
    and registry deletion/reordering.
 
 No formal cryptographic proof of the complete system is claimed.
@@ -249,9 +259,14 @@ test accuracies \(u\) and \(u_{\mathrm{ref}}\), the measured quantities are
 \frac{\|\theta^{-i}-\theta_{\mathrm{ref}}^{-i}\|_F}
 {\|\theta_{\mathrm{ref}}^{-i}\|_F}.
 \]
-Given calibrated thresholds, the predicate accepts only when
-\(\Delta_u\leq\tau_u\) and \(\Delta_\theta\leq\tau_\theta\); without calibration
-or trusted provenance it returns `INCONCLUSIVE`.
+The evaluator can sign the canonical evidence containing model hashes,
+reference metadata, and measured values with a separate Ed25519 key. The
+auditor checks that attestation with a trusted evaluator public key. The
+decision is `VERIFIED` only when the attestation is valid, calibration exists,
+and \(\Delta_u\leq\tau_u\) and \(\Delta_\theta\leq\tau_\theta\);
+invalid evidence is `REJECTED`, while absent provenance or calibration is
+`INCONCLUSIVE`. The signature binds submitted evidence but does not prove that
+the evaluator actually performed the claimed training.
 The comparison for Event 1 measured FedEraser test accuracy 0.6865, retraining
 test accuracy 0.7051, absolute gap 0.0186, and relative state distance
 0.30208. The candidate checkpoint hash matches the unlearned-model hash in
@@ -260,9 +275,12 @@ that certificate (`retrain_model_hash` is null). A run report states that
 client 0 was excluded and records 10 rounds and 964.96 seconds, but that report
 and checkpoint are not independently authenticated. No multi-seed reference
 calibration is present, so the real-event verification result remains
-`INCONCLUSIVE`; the measurements are descriptive, not a PASS or proof of
-forgetting. No new training was launched. Even with calibration, a dishonest
-issuer could fabricate measurements without a trusted independent evaluator.
+`INCONCLUSIVE`; the measurements are descriptive, not a verification or proof
+of forgetting. The signature and calibration APIs are implemented, but no
+authenticated calibration dataset or repeated reference runs were produced.
+No new training was launched. Even with calibration, a dishonest evaluator
+could fabricate measurements unless the evaluator key and provenance are
+independently trusted.
 No zero-knowledge proof or verifiable training computation is implemented.
 
 ## 10. Security analysis
@@ -296,9 +314,13 @@ Results were checked against raw CSV and JSON files in `logs/`,
 `results/`, and `research_finalization/`. Per-event MIA metrics are summarized
 across the ten event rows; the resulting intervals describe variation across
 events, not uncertainty across independent full-training seeds. The
-contribution-inference run uses model and partition access. The composition
-JSON output processes one event and cannot support an inference claim for
-multiple-event collections.
+contribution-inference run uses model and partition access. A separate public
+certificate experiment samples the ten paired certificate records at
+\(k=1,2,3,5,10\), with 1,000 repeated event-subset/guess draws per size.
+Those empirical intervals describe resampling variability over the fixed
+corpus, not independent training runs. The older `results/composition_result.json`
+is a one-event model-access result and is not used as the new certificate-only
+composition measurement.
 
 ## 12. Privacy attack evaluation
 
@@ -324,8 +346,9 @@ that a client was forgotten or that another attack would fail.
 
 | Threat model | Access used | Result | Interpretation |
 |---|---|---:|---|
-| Certificate-only | Certificate fields only | Not measured as a separate inference experiment | Ten baseline files explicitly include `forget_client_id`; exposure is not an attack score |
-| Metadata-only | Event metadata and public auxiliary facts | Not measured | Requires a separately designed held-out linkage experiment |
+| Certificate-only | Public certificate JSON only; no key, salt, model, or partition | Baseline identity is directly readable in 10/10 payloads; protected-only identity guesses average 10.11% at \(k=10\) | Baseline result is direct disclosure; protected score is at the 10% random-guess level and is not an attack on commitments |
+| Metadata-only | Shared event metadata in paired baseline/protected records | Cross-format event linkage 100% for \(k=2,3,5,10\) | Links two certificate representations of the same event, not repeated events for the same client |
+| Auxiliary-information | Protected certificates plus the one-entry local legacy registry mapping | 18.61% identity accuracy at \(k=10\) | Result applies to this local mapping and uses random guesses for unmapped events |
 | Model-access | Original/unlearned models and client partitions | 10 events; mean Top-1 1.00 and Top-3 1.00 | Strong privileged inference; do not generalize to certificate-only access |
 | Privileged partition access | Models plus target/client partitions | Same 10-row experiment | The most powerful evaluated case, not a certificate privacy result |
 
@@ -336,10 +359,11 @@ summary is inconsistent with the raw CSV and is not used here.
 ## 13. Certificate-composition analysis
 
 The exposure inventory scales counts from the observed 15 numeric baseline
-fields per event and 15 protected commitments per event. Ten of the 20
-baseline certificate files also explicitly expose `forget_client_id`. This
-direct client-identity disclosure, not just the enumerable hash, is the
-demonstrated baseline weakness:
+fields per event and 15 protected commitments per event. The directory
+contains 10 baseline certificate JSON payloads and 10 HMAC sidecars; every
+actual baseline payload contains `forget_client_id`. This direct
+client-identity disclosure, not just the enumerable hash, is the demonstrated
+baseline weakness:
 
 | Events | Baseline raw metric values | Protected raw metric values | Protected commitments |
 |---:|---:|---:|---:|
@@ -349,11 +373,57 @@ demonstrated baseline weakness:
 | 5 | 75 | 0 | 75 |
 | 10 | 150 | 0 | 150 |
 
-This is a disclosure inventory, not measured identity recovery, linkage
-accuracy, metric inference, or an auxiliary-information attack. The checked
-`results/composition_result.json` reports one processed event. Event
-timestamps, sequence values, model hashes, and other metadata can still
-support linkage; no claim of composition resistance is made.
+### 13.1 Public-certificate identity experiment
+
+The new experiment reads the certificate JSON payloads and excludes filenames
+and HMAC sidecars. It samples \(k\in\{1,2,3,5,10\}\) distinct event records
+for 1,000 repetitions per size. The baseline attacker reads the public
+`forget_client_id` field, falling back to enumeration of the documented
+small-domain SHA-256 client hash. The protected-only attacker has no identity
+field or salt and therefore uses a uniform random guess over ten clients.
+Random guessing and a cohort-wide shuffled-label control are included. The
+auxiliary-information attacker is separately given the local legacy
+registry's event-sequence/client mapping, which covers only one event.
+
+| \(k\) events | Baseline direct recovery | Protected-only accuracy (95% resampling interval) | Protected + local registry accuracy (95% interval) |
+|---:|---:|---:|---:|
+| 1 | 1.000 | 0.104 [0.000, 1.000] | 0.189 [0.000, 1.000] |
+| 2 | 1.000 | 0.106 [0.000, 0.500] | 0.188 [0.000, 1.000] |
+| 3 | 1.000 | 0.098 [0.000, 0.333] | 0.187 [0.000, 0.667] |
+| 5 | 1.000 | 0.094 [0.000, 0.400] | 0.188 [0.000, 0.600] |
+| 10 | 1.000 | 0.101 [0.000, 0.300] | 0.186 [0.100, 0.400] |
+
+These intervals are empirical percentiles across repeated event-subset and
+guess draws from this fixed ten-event corpus. They are not independent-seed
+confidence intervals. The baseline value is already 1.0 at \(k=1\), so this
+experiment finds no additional identity-recovery gain attributable to
+composition. Protected-only results remain at the 10% random baseline; this
+is not a proof of commitment hiding.
+
+All 150 baseline metric values are directly published and hence exactly
+recoverable by reading the fields (MAE 0). The 150 protected metric fields
+are commitments, not values. Metric inference from protected certificates
+was not measured because no salt/opening data was used.
+
+### 13.2 Metadata-only cross-format linkage
+
+The metadata attacker ranks each baseline record against protected candidates
+using public sequence, timestamp, method, and artifact hashes. It obtains
+100% one-to-one linkage accuracy, precision, recall, F1, and ROC-AUC for every
+measured \(k\ge2\); for \(k=1\), linkage is not measurable because there is no
+competing candidate. At \(k=10\), random assignment accuracy is 0.095 and
+shuffled-label accuracy is 0.101. This demonstrates that shared event
+metadata can link the two certificate variants. It does not show linkage of
+multiple protected events to the same client, because the corpus contains
+only one event per client.
+
+The old `results/composition_result.json` and
+`results/comparison_summary.json` are preserved historical artifacts from a
+model-access experiment that processed one event. They are not evidence of
+certificate-only multi-event inference and are not overwritten by this study.
+The detailed trial-level data, summary CSV/JSON, plots, manifest, and
+interpretation report are under
+[`logs/composition_attack/20261104T144454Z/`](../logs/composition_attack/20261104T144454Z/).
 
 ## 14. Unlearning effectiveness and utility
 
@@ -395,14 +465,19 @@ The evidence supports a narrow finding: protected certificates omit raw
 metrics and use non-enumerable keyed client commitments while preserving
 commitment-opening checks for all ten recorded events. Event 1's legacy salt
 candidate was found on disk and matched its certificate, client commitment,
-and all 15 metrics from the baseline certificate. Ten baseline certificate
-files explicitly expose `forget_client_id`, in addition to an enumerable
-client hash. Signatures, HMAC snapshots, and the new signed chain/checkpoint
-implementation detect the tested forms of post-creation tampering. The
-protected design still exposes hashes and event metadata, and commitment
-salts require strong operational protection. The Event 1 candidate salt is
-present in the historical protected-certificate directory; because it opens
-all commitments, it is treated as exposed and must not be redistributed.
+and all 15 metrics from the baseline certificate. All ten actual baseline
+certificate JSON payloads expose `forget_client_id`; the apparent 10-of-20
+count arose from counting ten HMAC sidecars together with ten certificate
+payloads. The new composition experiment reproduces 100% baseline identity
+recovery at \(k=1\), protected-only random-level recovery, and perfect
+baseline/protected event matching from shared metadata. This does not
+demonstrate same-client linkage among protected events. Signatures, HMAC
+snapshots, and the new signed chain/checkpoint implementation detect the
+tested forms of post-creation tampering. The protected design still exposes
+hashes and event metadata, and commitment salts require strong operational
+protection. The Event 1 candidate salt is present in the historical
+protected-certificate directory; because it opens all commitments, it is
+treated as exposed and must not be redistributed.
 
 The model-access contribution attack achieved perfect event-level recovery in
 the evaluated privileged setup. Certificate minimization does not defend
@@ -421,8 +496,9 @@ must not be presented as a certificate-only result.
    sequence-1 row; that CSV was not rewritten. The accessible candidate is
    treated as exposed, so the protected hiding property does not apply to
    Event 1 against readers who can access that file.
-4. Existing composition inference processes one event; larger-size values in
-   the exposure table are counts, not attack success.
+4. The new composition study uses only ten distinct clients with one event
+   each. It does not evaluate repeated-event same-client linkage, and its
+   resampling intervals do not generalize to a population of training runs.
 5. Contribution inference assumes privileged model and partition access.
 6. Only one client-0 retraining reference is available; its run report is
    unauthenticated, its digest is not in the old certificate, and no
@@ -435,24 +511,43 @@ must not be presented as a certificate-only result.
    requires an externally retained checkpoint to detect.
 10. No repeatable performance benchmark, additional dataset, non-IID study, or
    independently verified alternate baseline is reported.
-11. The complete project suite passed after installing CPU PyTorch
+11. The current composition experiment uses only public certificate JSON and
+    a local one-entry auxiliary mapping; it does not access salts, keys,
+    weights, or partitions.
+12. The complete project suite passed after installing CPU PyTorch
     (2.15.0) and torchvision (0.29.2). No new training run was launched because
     an existing checkpoint and historical outputs must be preserved; no new
     seed, non-IID, or additional-dataset results are claimed.
 
-## 19. Conclusion
+## 19. Future work
+
+The next studies should collect repeated, independently authenticated
+unlearning events for the same clients so same-client composition and
+cross-event attribute inference can be measured without relying on a direct
+baseline identity field. At least five independent full training/retraining
+seeds are needed before reference thresholds, non-IID robustness, or
+population-level attack uncertainty can be claimed. Additional priorities
+are Dirichlet partitions, a compatible alternative unlearning baseline,
+cryptographic and storage benchmarks at 1--500 events, and external anchoring
+of signed chain checkpoints. Certificate-only, metadata-only, and
+auxiliary-information results should continue to be reported separately.
+
+## 20. Conclusion
 
 The protected certificate design reduces direct metric disclosure and
 supports keyed commitment opening without publishing raw metrics in the
 protected file; the Event 1 candidate salt now verifies all 15 openings.
 Full-field signatures and a tested signed registry/checkpoint implementation
 provide integrity mechanisms, subject to key custody and external anchoring.
-The reported attacks and openings are limited to their recorded access
-models. The client-0 retraining comparison is measured but not calibrated or
-independently attested. No result here proves actual forgetting or formal
-privacy.
+The public-certificate experiment confirms the demonstrated baseline identity
+leak and measures cross-format metadata linkage, while protected-only
+identity guesses remain at chance on the observed corpus. These results do
+not establish a general multi-event same-client attack or a formal
+composition bound. The client-0 retraining comparison is measured but not
+calibrated or independently attested. No result here proves actual forgetting
+or formal privacy.
 
-## 20. References
+## 21. References
 
 1. H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas,
    “Communication-Efficient Learning of Deep Networks from Decentralized

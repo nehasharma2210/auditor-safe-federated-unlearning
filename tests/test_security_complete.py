@@ -29,6 +29,7 @@ from certificates.commitments import (
 from certificates.independent_verifier import (
     calibrate_reference_thresholds,
     compare_model_checkpoints,
+    create_reference_attestation,
     verify_reference_evidence,
 )
 from certificates.registry_integrity import (
@@ -447,6 +448,7 @@ def test_reference_verifier_requires_calibration():
         "original_model_hash": certificate["original_model_hash"],
         "unlearned_model_hash": certificate["unlearned_model_hash"],
         "reference_model_hash": "4" * 64,
+        "reference_metadata": {"seed": 1, "rounds": 10},
         "evidence_provenance_verified": True,
         "unlearned_retained_utility": 0.70,
         "reference_retained_utility": 0.71,
@@ -454,6 +456,51 @@ def test_reference_verifier_requires_calibration():
     }
     result = verify_reference_evidence(evidence, None)
     assert result.status == "INCONCLUSIVE"
+    assert "attestation" in result.limitations[0]
+
+
+def test_reference_evidence_signature_binds_metadata_and_hashes():
+    certificate, _ = _certificate()
+    evaluator_key = Ed25519PrivateKey.generate()
+    evidence = {
+        "original_model_hash": certificate["original_model_hash"],
+        "unlearned_model_hash": certificate["unlearned_model_hash"],
+        "reference_model_hash": "4" * 64,
+        "reference_metadata": {
+            "dataset_sha256": "5" * 64,
+            "target_client_commitment": "opaque-target",
+            "seed": 5,
+            "rounds": 10,
+        },
+        "unlearned_retained_utility": 0.70,
+        "reference_retained_utility": 0.71,
+        "unlearned_to_reference_model_distance": 0.1,
+    }
+    attestation = create_reference_attestation(evidence, evaluator_key)
+    calibration = calibrate_reference_thresholds(
+        retained_utility_gaps=[0.01, 0.02, 0.015, 0.025, 0.018],
+        pairwise_reference_distances=[0.1, 0.2, 0.15, 0.12, 0.18],
+        independent_seed_count=5,
+    )
+    result = verify_reference_evidence(
+        evidence,
+        calibration,
+        provenance_attestation=attestation,
+        provenance_public_key=evaluator_key.public_key(),
+    )
+    assert result.status == "VERIFIED"
+    assert result.evidence_sha256 == attestation["evidence_sha256"]
+
+    altered = copy.deepcopy(evidence)
+    altered["reference_metadata"]["seed"] = 6
+    rejected = verify_reference_evidence(
+        altered,
+        calibration,
+        provenance_attestation=attestation,
+        provenance_public_key=evaluator_key.public_key(),
+    )
+    assert rejected.status == "REJECTED"
+    assert rejected.checks["provenance"] is False
 
 
 def test_reference_calibration_uses_retraining_variability():
@@ -477,6 +524,7 @@ def test_reference_calibration_rejects_too_few_seeds():
 
 def test_forged_pass_claim_fails_reference_comparison():
     certificate, _, key, signature_record = _signed_fixture()
+    evaluator_key = Ed25519PrivateKey.generate()
     calibration = calibrate_reference_thresholds(
         retained_utility_gaps=[0.01, 0.02, 0.015, 0.012, 0.018],
         pairwise_reference_distances=[0.1, 0.12, 0.11, 0.09, 0.13],
@@ -486,16 +534,22 @@ def test_forged_pass_claim_fails_reference_comparison():
         "original_model_hash": certificate["original_model_hash"],
         "unlearned_model_hash": certificate["unlearned_model_hash"],
         "reference_model_hash": "4" * 64,
-        "evidence_provenance_verified": True,
+        "reference_metadata": {"seed": 7, "rounds": 10},
         "unlearned_retained_utility": 0.75,
         "reference_retained_utility": 0.75,
         "unlearned_to_reference_model_distance": 0.5,
     }
+    attestation = create_reference_attestation(evidence, evaluator_key)
 
     verify_signature_record(certificate, signature_record, key.public_key())
-    result = verify_reference_evidence(evidence, calibration)
+    result = verify_reference_evidence(
+        evidence,
+        calibration,
+        provenance_attestation=attestation,
+        provenance_public_key=evaluator_key.public_key(),
+    )
     assert certificate["verification_outcome"] == "PASS"
-    assert result.status == "FAIL"
+    assert result.status == "REJECTED"
 
     forged_certificate = copy.deepcopy(certificate)
     forged_certificate["unlearned_model_hash"] = "f" * 64

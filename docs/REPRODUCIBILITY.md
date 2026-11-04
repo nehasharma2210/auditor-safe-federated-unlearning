@@ -72,6 +72,23 @@ records whether the reference was bound into the historical certificate.
 The output is descriptive and remains `INCONCLUSIVE` without trusted
 reference-training provenance and multi-seed calibration.
 
+To run the public-certificate composition experiment:
+
+```powershell
+python scripts/run_certificate_composition_attack.py
+```
+
+The YAML configuration is `config/composition_attack.yaml`. The command
+samples \(k=1,2,3,5,10\) from the ten paired baseline/protected event records
+for 1,000 repetitions per size and creates a unique output folder under
+`logs/composition_attack/`. It writes raw trial CSVs, summary CSV/JSON,
+identity and linkage plots, a run manifest, and an interpretation report.
+The runner ignores HMAC sidecars and filenames and never reads salts or model
+weights. The local legacy registry is used only as explicitly labelled
+auxiliary information; it maps one event. The experiment has one event per
+client, so it does not measure repeated same-client linkage. Its resampling
+intervals are not independent-seed confidence intervals.
+
 To export the final Markdown manuscript to editable Word and PDF formats,
 install the optional document-export tools and run:
 

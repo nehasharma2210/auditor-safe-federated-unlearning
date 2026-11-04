@@ -62,15 +62,23 @@ dictionary, including floating-point buffers. Integer counters are excluded.
 The implemented comparison helper computes both quantities from the supplied
 checkpoints and evaluation set. The auditor-side predicate is
 \[
-V(E,\mathcal{T})=
+V(E,\mathcal{T},\sigma_{\mathrm{eval}})=
 \begin{cases}
-\mathrm{INCONCLUSIVE}, & \text{if evidence provenance or calibration is absent},\\
-\mathrm{PASS}, &
+\mathrm{INCONCLUSIVE}, & \text{if evaluator attestation or calibration is absent},\\
+\mathrm{REJECTED}, & \text{if the evaluator signature is invalid},\\
+\mathrm{VERIFIED}, &
 \Delta_{\mathrm{util}}\leq\tau_{\mathrm{util}}
 \land \Delta_{\mathrm{model}}\leq\tau_{\mathrm{model}},\\
-\mathrm{FAIL}, & \text{otherwise}.
+\mathrm{REJECTED}, & \text{otherwise}.
 \end{cases}
 \]
+
+The evidence evaluator signs the canonical evidence containing original,
+unlearned, and reference model hashes; reference metadata; and measured
+utility/model-distance values with an Ed25519 key. The auditor verifies this
+attestation against a trusted evaluator public key. The signature binds the
+evidence bytes but does not prove that the evaluator actually ran the claimed
+training; evaluator key custody and provenance remain trust assumptions.
 
 Thresholds are not hard-coded. Given at least five independent reference
 seeds, and using the same evaluator and distance definition above, the helper
@@ -83,7 +91,9 @@ The confidence level and calibration observations are recorded and hashed.
 The available client-0 reference checkpoint is accompanied by a run report
 that states client 0 was excluded. That report is not cryptographically
 authenticated, and there is only one reference seed. The measured comparison
-is therefore descriptive; the predicate remains `INCONCLUSIVE`.
+is therefore descriptive; the predicate remains `INCONCLUSIVE`. The signature mechanism and calibration API are implemented,
+but no authenticated calibration dataset or repeated reference runs have been
+produced for this project.
 
 This predicate tests consistency with a reference retraining run; it does not
 prove that a server followed a specific procedure or that no information
@@ -127,14 +137,27 @@ checkpoint.
 
 ## Composition objective
 
-For an adversary attempting to infer a protected fact \(Z\) from \(n\)
-certificates, an empirical composition experiment would compare the
-adversary's recovery score
+For an adversary \(A_k\) attempting to infer protected fact \(Z\) from
+\(k\) event records, define the empirical recovery score
 \[
-\mathsf{Score}(Z\mid\mathsf{View}_n)
+\mathsf{Score}_k =
+\frac{1}{k}\sum_{j=1}^{k}
+\mathbf{1}[A_k(\mathsf{View}_k)_j=Z_j].
 \]
-across certificate variants and \(n\in\{1,2,3,5,10\}\), using held-out
-targets and the same auxiliary information. A field-count or exposure
-inventory is not an inference score. The supplied composition attack output
-contains only one processed event; it cannot support a multi-event inference
-claim.
+The score is compared across certificate variants and
+\(k\in\{1,2,3,5,10\}\) under identical sampling and auxiliary-information
+conditions. Random prediction and shuffled-label controls are required; a
+field-count inventory alone is not an inference result.
+
+The public-certificate experiment in
+[`logs/composition_attack/20261104T144454Z/`](../logs/composition_attack/20261104T144454Z/)
+uses ten paired baseline/protected records, one per distinct client, and
+1,000 resampling repetitions per \(k\). Baseline certificates disclose
+`forget_client_id` directly; protected-certificate identity predictions are
+at the 10-client random-guess level. Shared sequence and artifact metadata
+links baseline/protected variants of the same event, but does not establish
+same-client linkage across repeated events. The local auxiliary registry
+maps only one event. The older `results/composition_result.json` remains a
+one-event model-access result and is not evidence for the certificate-only
+study. Resampling intervals describe variability over the fixed artifact
+cohort, not independent training seeds or a target population.

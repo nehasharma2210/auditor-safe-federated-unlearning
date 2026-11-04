@@ -1,17 +1,20 @@
 # Auditor-Safe Proof-of-Federated-Unlearning
 
-> Preventing Privacy Leakage from Composed Unlearning Certificates
+> Measuring Disclosure and Verifiability in Federated Unlearning Certificates
 
 ---
 
 ## Research Overview
 
-This project investigates whether an auditor can combine multiple proofs of
-federated unlearning and use them to infer information about forgotten clients.
+This project measures direct identity disclosure and cross-format metadata
+linkage in the available federated-unlearning certificate corpus. Repeated
+events for the same client are not available, so same-client composition is
+left unevaluated.
 The core contributions are:
 
 1. Empirical measurement of **privacy leakage from a single unlearning certificate**
-2. **Cumulative leakage analysis** as an auditor accumulates more certificates
+2. **Public-certificate composition measurements** with random and shuffled
+   controls
 3. **Certificate ablation** — identifying which fields drive leakage
 4. A **minimally disclosing protected certificate** that reduces leakage while preserving verifiability
 5. Joint evaluation of **privacy, verifiability, utility, and efficiency**
@@ -38,7 +41,7 @@ CIFAR-10
 → Unlearning verification (accuracy, F1, forgetting score, weight divergence)
 → Certificate generation (baseline + protected)
 → Single-certificate attacks (MIA + contribution inference)
-→ Multi-certificate composition attack (L(n) leakage curve)
+→ Public-certificate identity and metadata-linkage analysis
 → Certificate ablation study
 → Protected certificate evaluation
 → Final comparison
@@ -75,7 +78,8 @@ auditor-safe-federated-unlearning/
 ├── attacks/
 │   ├── membership_inference.py        # Loss-threshold MIA
 │   ├── contribution_inference.py      # Client-identity inference (A + B)
-│   └── composition_attack.py         # Multi-certificate L(n) experiment
+│   ├── composition_attack.py          # Model-access composition experiment
+│   └── certificate_composition.py     # Public-certificate composition analysis
 ├── analysis/
 │   └── leakage_analysis.py            # Plots + CSV export
 ├── scripts/
@@ -396,17 +400,30 @@ certificate-only result.
 - **Scenario A** (cert-only): baseline certificates expose forget-set accuracy → client directly identifiable
 - **Scenario B** (model access): evaluate all 10 clients' accuracy gap to predict forget client
 
-### Composition Experiment L(n)
-The existing composition experiment uses unlearned models and certificate
-metadata; it is a stronger model-access experiment, not certificate-only
-leakage. It evaluates only counts supported by the available valid events.
-The current checked-in registry contains one event, so it cannot support
-cumulative 2/3/5/10-event claims. A valid future certificate-only experiment
-requires multiple genuine, independently generated events; an independent
-private target and evaluation-only labels; the same held-out examples and
-public resources across conditions; no model/checkpoint/partition/raw-update
-access in the attacker; and enough per-event baseline/protected pairs for
-predeclared held-out evaluation and uncertainty estimates.
+### Public-certificate composition
+
+Run the separate public-certificate experiment with:
+
+```powershell
+python scripts/run_certificate_composition_attack.py
+```
+
+It evaluates certificate-only identity recovery, metadata-only linkage of
+baseline/protected variants, and a separately labelled auxiliary-registry
+attacker at `k = 1, 2, 3, 5, 10`. Each size uses 1,000 repeated draws from the
+ten observed event records. The baseline directly exposes `forget_client_id`
+in all ten certificate payloads; protected-only identity guesses remain at
+the 10% random-guess level. Shared sequence and artifact metadata links
+baseline/protected representations perfectly for `k >= 2`, but this is not
+same-client linkage among protected events. The local auxiliary registry
+maps one event only. Trial-level files, summaries, plots, and caveats are
+written under a unique `logs/composition_attack/<run-id>/` directory.
+
+The older `attacks/composition_attack.py` experiment uses model access and
+processes only the events supplied to it; its historical one-event output is
+not a certificate-only composition result. Because the available corpus has
+only one event per client, repeated same-client composition and population
+generalization remain future work.
 
 ---
 

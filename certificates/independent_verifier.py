@@ -9,18 +9,30 @@ is missing.
 from __future__ import annotations
 
 import hashlib
+import base64
 import json
 import math
 import re
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 
+from certificates.authentication import public_key_id
 from models.cnn import get_model
+
+REFERENCE_ATTESTATION_DOMAIN = (
+    b"auditor-safe-federated-unlearning/reference-evidence/v1\x00"
+)
 
 
 @dataclass(frozen=True)
@@ -53,6 +65,7 @@ class VerificationResult:
     measured: Mapping[str, float | None]
     calibration_sha256: str | None
     limitations: tuple[str, ...]
+    evidence_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +100,106 @@ def _checkpoint_sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _canonical_evidence_bytes(evidence: Mapping[str, Any]) -> bytes:
+    try:
+        return json.dumps(
+            dict(evidence),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as error:
+        raise ValueError("Reference evidence must be finite canonical JSON") from error
+
+
+def _validate_reference_identity(evidence: Mapping[str, Any]) -> None:
+    for field in (
+        "original_model_hash",
+        "unlearned_model_hash",
+        "reference_model_hash",
+    ):
+        value = evidence.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError(f"{field} must be a SHA-256 digest")
+    metadata = evidence.get("reference_metadata")
+    if not isinstance(metadata, Mapping) or not metadata:
+        raise ValueError("reference_metadata must be a non-empty mapping")
+
+
+def _reference_attestation_payload(
+    evidence_digest: str, key_id: str, signed_at_utc: str
+) -> bytes:
+    envelope = {
+        "evidence_sha256": evidence_digest,
+        "key_id": key_id,
+        "signed_at_utc": signed_at_utc,
+    }
+    return REFERENCE_ATTESTATION_DOMAIN + json.dumps(
+        envelope, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+
+
+def create_reference_attestation(
+    evidence: Mapping[str, Any],
+    evaluator_private_key: Ed25519PrivateKey,
+) -> dict[str, str]:
+    """Sign reference hashes, metadata, and measurements with evaluator key."""
+    _validate_reference_identity(evidence)
+    evidence_digest = hashlib.sha256(_canonical_evidence_bytes(evidence)).hexdigest()
+    key_id = public_key_id(evaluator_private_key.public_key())
+    signed_at = datetime.now(timezone.utc).isoformat()
+    signature = evaluator_private_key.sign(
+        _reference_attestation_payload(evidence_digest, key_id, signed_at)
+    )
+    return {
+        "schema_version": "1",
+        "algorithm": "Ed25519",
+        "key_id": key_id,
+        "signed_at_utc": signed_at,
+        "evidence_sha256": evidence_digest,
+        "signature_b64": base64.b64encode(signature).decode("ascii"),
+    }
+
+
+def verify_reference_attestation(
+    evidence: Mapping[str, Any],
+    attestation: Mapping[str, Any],
+    evaluator_public_key: Ed25519PublicKey,
+) -> str:
+    """Verify the evaluator signature and return the bound evidence digest."""
+    _validate_reference_identity(evidence)
+    if attestation.get("schema_version") != "1":
+        raise ValueError("Unsupported reference-attestation schema")
+    if attestation.get("algorithm") != "Ed25519":
+        raise ValueError("Unsupported reference-attestation algorithm")
+    expected_key_id = public_key_id(evaluator_public_key)
+    key_id = attestation.get("key_id")
+    if key_id != expected_key_id:
+        raise ValueError("Reference-attestation key identifier mismatch")
+    signed_at = attestation.get("signed_at_utc")
+    if not isinstance(signed_at, str):
+        raise ValueError("Reference-attestation timestamp is missing")
+    try:
+        parsed_timestamp = datetime.fromisoformat(signed_at.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError("Reference-attestation timestamp is invalid") from error
+    if parsed_timestamp.tzinfo is None:
+        raise ValueError("Reference-attestation timestamp must include a timezone")
+    evidence_digest = hashlib.sha256(_canonical_evidence_bytes(evidence)).hexdigest()
+    if attestation.get("evidence_sha256") != evidence_digest:
+        raise ValueError("Reference evidence does not match signed digest")
+    try:
+        signature = base64.b64decode(attestation["signature_b64"], validate=True)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("Reference-attestation signature encoding is invalid") from error
+    evaluator_public_key.verify(
+        signature,
+        _reference_attestation_payload(evidence_digest, expected_key_id, signed_at),
+    )
+    return evidence_digest
 
 
 def _test_accuracy(model: nn.Module, dataset: Dataset, batch_size: int) -> float:
@@ -247,6 +360,9 @@ def calibrate_reference_thresholds(
 def verify_reference_evidence(
     evidence: Mapping[str, Any],
     calibration: ReferenceCalibration | None,
+    *,
+    provenance_attestation: Mapping[str, Any] | None = None,
+    provenance_public_key: Ed25519PublicKey | None = None,
 ) -> VerificationResult:
     """Check unlearned evidence against an exact-retraining reference.
 
@@ -259,7 +375,9 @@ def verify_reference_evidence(
         "reference_model_hash",
     )
     missing = [key for key in required_hashes if not evidence.get(key)]
-    if missing:
+    if missing or not isinstance(evidence.get("reference_metadata"), Mapping):
+        if not missing:
+            missing.append("reference_metadata")
         return VerificationResult(
             "INCONCLUSIVE",
             {"provenance": None, "retained_utility": None, "reference_distance": None},
@@ -267,13 +385,27 @@ def verify_reference_evidence(
             calibration.calibration_sha256 if calibration else None,
             (f"Missing artifact identifiers: {', '.join(missing)}",),
         )
-    if evidence.get("evidence_provenance_verified") is not True:
+    if provenance_attestation is None or provenance_public_key is None:
         return VerificationResult(
             "INCONCLUSIVE",
             {"provenance": False, "retained_utility": None, "reference_distance": None},
             {"retained_utility_gap": None, "reference_model_distance": None},
             calibration.calibration_sha256 if calibration else None,
-            ("Evidence provenance has not been independently authenticated.",),
+            ("A trusted evaluator attestation is required for reference provenance.",),
+            hashlib.sha256(_canonical_evidence_bytes(evidence)).hexdigest(),
+        )
+    try:
+        evidence_digest = verify_reference_attestation(
+            evidence, provenance_attestation, provenance_public_key
+        )
+    except (InvalidSignature, KeyError, TypeError, ValueError) as error:
+        return VerificationResult(
+            "REJECTED",
+            {"provenance": False, "retained_utility": None, "reference_distance": None},
+            {"retained_utility_gap": None, "reference_model_distance": None},
+            calibration.calibration_sha256 if calibration else None,
+            (f"Evaluator attestation was rejected: {error}",),
+            None,
         )
     if calibration is None:
         return VerificationResult(
@@ -282,6 +414,7 @@ def verify_reference_evidence(
             {"retained_utility_gap": None, "reference_model_distance": None},
             None,
             ("No multi-seed retraining calibration was supplied.",),
+            evidence_digest,
         )
     if calibration.independent_seed_count < 5:
         raise ValueError("Calibration must contain at least five independent seeds")
@@ -307,6 +440,7 @@ def verify_reference_evidence(
             {"retained_utility_gap": None, "reference_model_distance": None},
             calibration.calibration_sha256,
             ("Required reference measurements are missing or invalid.",),
+            evidence_digest,
         )
     if not (
         math.isfinite(unlearned_utility)
@@ -321,7 +455,7 @@ def verify_reference_evidence(
     distance_ok = (
         reference_distance <= calibration.max_reference_model_distance
     )
-    status = "PASS" if utility_ok and distance_ok else "FAIL"
+    status = "VERIFIED" if utility_ok and distance_ok else "REJECTED"
     return VerificationResult(
         status=status,
         checks={
@@ -335,10 +469,11 @@ def verify_reference_evidence(
         },
         calibration_sha256=calibration.calibration_sha256,
         limitations=(
-            "A PASS means consistency with the supplied retraining reference, not proof of deletion.",
-            "A malicious issuer can fabricate measurements unless their provenance is independently trusted.",
+            "VERIFIED means consistency with the signed reference evidence and supplied calibration, not proof of deletion.",
+            "A malicious evaluator can fabricate measurements; the evaluator signing key and provenance remain trust assumptions.",
             "This predicate does not provide zero-knowledge or differential-privacy guarantees.",
         ),
+        evidence_sha256=evidence_digest,
     )
 
 

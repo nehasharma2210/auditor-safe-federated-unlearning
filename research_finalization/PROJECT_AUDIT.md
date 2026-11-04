@@ -20,8 +20,9 @@ was already dirty; no unrelated changes were reverted.
 - The installed venv is Python 3.13.5 with CPU PyTorch 2.15.0 and
   torchvision 0.29.2. The original PyTorch DLL failure was resolved by
   installing matching CPU wheels.
-- The final complete project suite passed 178 tests; the security test module
-  passed 29 tests, including all 20 required adversarial scenarios.
+- The follow-up complete project suite passed 184 tests. The security module
+  and public-certificate composition tests passed 35 tests together; the
+  earlier security-only run also covered all 20 required adversarial scenarios.
 - A new signed chain/checkpoint format is implemented and adversarially tested.
   The legacy registry was not rewritten or retroactively authenticated; no
   production chain log was generated during this follow-up.
@@ -43,20 +44,22 @@ the supplied prompt or paper draft alone.
 | Protected disclosure | Same summary; 0 raw values and 15 commitments per event, 150 total | Commitments still require secret salts for opening |
 | Membership inference | `logs/auditor_privacy_master/membership_inference.csv`; 10 rows; mean accuracy 0.49128, ROC-AUC 0.488923104, advantage 0.01744 | Loss-threshold attack only; does not prove forgetting or general privacy |
 | Contribution inference | `logs/auditor_privacy_master/contribution_model_access.csv`; 10 rows; mean Top-1 1.0, Top-3 1.0 | Privileged model-access attack with partitions, not certificate-only |
-| Baseline target identity | 10 of 20 files under `certificates/baseline/` contain a `forget_client_id` metric | Direct identity disclosure in baseline certificates; do not treat the plain hash as the only identifier leak |
+| Baseline target identity | All 10 actual certificate JSON payloads under `certificates/baseline/` contain `forget_client_id`; the directory also contains 10 `.hmac.json` sidecars | Direct identity disclosure in every baseline certificate; the earlier 10-of-20 count included HMAC sidecars as files |
 | HMAC authentication | `logs/auditor_privacy_final/tamper_authentication_tests.csv`; independent rerun verified 20 snapshots and detected 20/20 tamper probes | Snapshot integrity since HMAC key creation; symmetric-key trust required |
 | Commitment openings | 10/10 event salt candidates verified against their protected certificates and baseline metrics; Event 1 has 15/15 metrics plus a matching client commitment | The older CSV marks Event 1 unavailable because its scan relied on the nine-row private SQLite registry; a separate legacy flat candidate was found and tested. No salt was regenerated |
 | Event 1 discrepancy | `certificates/protected/salt_event_1_client_0.json` matches the Event 1 protected certificate and its baseline metrics; four preserved protected-certificate copies were checked | The earlier 9/10 statement reflected registry-scope inventory, not a failed commitment; the private database still has no sequence-1 row |
 | Client-0 retraining comparison | Existing report says client 0 was excluded; direct checkpoint evaluation: FedEraser test accuracy 0.6865, retraining test accuracy 0.7051, absolute gap 0.0186, relative floating-state L2 0.302084 | Descriptive comparison only; the reference report is unsigned, its hash is not bound into the old certificate, and no multi-seed calibration exists; result remains INCONCLUSIVE |
 | Ed25519 signatures | `research_finalization/ed25519_status.json` reports 41/41; the safe runner independently verified 41 signatures with the public key | Signatures protect exact snapshots from signing time |
 | Ablation | `logs/auditor_privacy_final/ablation_verification_capability.csv`; 50/50 structurally sufficient, 20/50 independently recomputable | Structure is not outcome recomputation |
-| Composition | `results/composition_result.json` and `results/comparison_summary.json` process one event; exposure inventory includes counts for 1, 2, 3, 5, and 10 | No multi-event inference accuracy is established |
+| Public-certificate composition | `logs/composition_attack/20261104T145149Z/`; 1,000 resampling draws at each k=1,2,3,5,10 | Baseline identity recovery 1.0 at all k; protected-only accuracy 0.1011 at k=10; metadata links baseline/protected variants at 1.0 for k>=2. Random and shuffled k=10 linkage controls were 0.0954 and 0.1006. Resampling intervals are conditional on this ten-event corpus |
+| Auxiliary-information composition | Same run; local legacy registry contains one sequence/client mapping | Protected identity accuracy 0.1861 at k=10; applies to the single mapped event plus random guesses for other events |
+| Historical composition outputs | `results/composition_result.json` and `results/comparison_summary.json` process one event | Preserved as historical model-access/exposure outputs; they are not multi-event certificate-only results |
 
 The existing `research_finalization/final_metrics.json` reports contribution
 inference as zero events / unavailable. That summary conflicts with the raw
-10-row contribution CSV; the raw CSV is used above. The existing paper draft
-also has stale hyperparameters and contribution results and must not be used
-as the authoritative source.
+10-row contribution CSV; the raw CSV is used above. The older generated draft
+is marked as superseded; use `paper/FINAL_RESEARCH_PAPER.md` as the
+authoritative manuscript.
 
 ## Implementation status
 
@@ -73,18 +76,18 @@ Status values in this section follow the requested taxonomy.
 | HMAC snapshot authentication | IMPLEMENTED_AND_TESTED | 20/20 existing snapshots and tamper probes verified |
 | Event freshness checks | IMPLEMENTED_AND_TESTED | Duplicate identifiers/sequences and regressing timestamps covered |
 | Signed registry hash chain | IMPLEMENTED_AND_TESTED | Event records bind sequence, ID, canonical certificate digest, and predecessor; signed checkpoints bind count/range/head; tests reject deletion, modification, insertion, reordering, certificate mismatch, and checkpoint tampering. Generator appends future events; legacy records remain unchained |
-| Independent reference verifier | PARTIALLY_IMPLEMENTED | Direct checkpoint comparison is implemented and run for client 0; one unsigned reference report/checkpoint is insufficient for trusted provenance or multi-seed calibration |
-| Certificate-only composition inference | PARTIALLY_IMPLEMENTED | Exposure inventory exists; existing inference output processes one event |
+| Independent reference verifier | PARTIALLY_IMPLEMENTED | Comparison/calibration APIs and Ed25519 evaluator attestations binding reference metadata, hashes, and measurements are implemented. The client-0 report is unsigned and no five-seed calibration data exists, so the real-event result remains INCONCLUSIVE |
+| Certificate-only / metadata-only composition | PARTIALLY_IMPLEMENTED | New fixed-corpus experiment tests direct identity disclosure and cross-format metadata linkage with random/shuffled controls. Only one event per client exists, so repeated same-client composition and population generalization remain unmeasured |
 | Membership-inference evaluation | IMPLEMENTED_NOT_TESTED | Raw 10-row results verified; no repeated full-training seeds or confidence intervals |
 | Contribution-inference evaluation | IMPLEMENTED_NOT_TESTED | Raw 10-row result verified; threat model has model/partition access |
 | Certificate ablation | IMPLEMENTED_NOT_TESTED | Raw 50-record outputs verified; legacy suite could not be collected |
-| Adversarial security tests | IMPLEMENTED_AND_TESTED | Security module passes 29 tests, covering all 20 required scenarios plus signed checkpoint, certificate-digest, forged-outcome, and checkpoint-comparison checks |
+| Adversarial security tests | IMPLEMENTED_AND_TESTED | Security module and composition tests pass 35 tests together, covering all required tamper scenarios and public-certificate controls |
 | Multiple-seed / non-IID / additional-dataset experiments | NOT_IMPLEMENTED | No matching complete raw artifacts were found |
 | Additional unlearning baseline | PARTIALLY_IMPLEMENTED | Retraining reference exists; a second approximate baseline is not established by verified evidence |
 | Performance/scalability benchmark | NOT_IMPLEMENTED | No repeatable cryptographic or registry benchmark artifact verified |
 | Reproducible run orchestration | IMPLEMENTED_AND_TESTED | Safe runner records configuration, commands, statuses, and does not retrain over checkpoints |
 | Threat model, formal definition, security properties | IMPLEMENTED_AND_TESTED | New documentation added; it states assumptions and does not claim a formal proof |
-| Research paper and exports | IMPLEMENTED | Evidence-grounded Markdown manuscript exported to editable DOCX and PDF; not publication-ready, and citations/experiment scope remain limited to verified sources/results |
+| Research paper and exports | IMPLEMENTED | Evidence-grounded Markdown manuscript and DOCX/PDF exports were updated after the composition study; not publication-ready, and citations/experiment scope remain limited to verified sources/results |
 | Full end-to-end model validation | IMPLEMENTED_NOT_TESTED | Model-dependent tests pass; no fresh full training/unlearning run was launched |
 
 ## Issues requiring follow-up
@@ -97,8 +100,9 @@ Status values in this section follow the requested taxonomy.
 3. Generate authenticated repeated references before making a calibrated
    unlearning-verification decision; current client-0 result remains
    INCONCLUSIVE.
-4. Separate certificate-only, metadata-only, model-access, and privileged
-   contribution threat models in any new attack evaluation.
+4. Collect repeated events for the same client before claiming cross-event
+   same-client composition; the current attack links only baseline/protected
+   representations of one event.
 5. Reconcile the stale contribution-inference status in the existing
    final-metrics summary against the raw 10-event contribution CSV before
    future result aggregation or submission.

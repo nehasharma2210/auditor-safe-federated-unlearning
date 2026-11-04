@@ -35,8 +35,8 @@ torchvision 0.29.2.
 
 | Check | Result |
 |---|---|
-| Complete project test suite | 178 passed |
-| Security test module | 29 passed |
+| Complete project test suite | 184 passed (follow-up full-suite rerun) |
+| Security and certificate-composition tests | 35 passed |
 | Required adversarial security scenarios | 20/20 passed |
 | Existing Ed25519 snapshots | 41/41 verified |
 | Existing HMAC snapshots and tamper probes | 20/20 verified/detected |
@@ -45,20 +45,22 @@ torchvision 0.29.2.
 | DOCX/PDF export | Both generated; DOCX reopened successfully; PDF header, page objects, cross-reference marker, and EOF validated |
 | New training | Not run; existing checkpoints and historical outputs were preserved |
 
-The complete safe-runner execution is recorded in
+The earlier safe-runner execution is recorded in
 [`logs/research_runs/20261104_194150_114130/run_manifest.json`](../logs/research_runs/20261104_194150_114130/run_manifest.json).
-Its full-suite log records 178 passing tests, and its security log records 29
-passing tests and 20/20 required scenarios. The runner verified 41 Ed25519
+That historical run recorded 178 passing tests and 29 security-module tests.
+A later full-suite rerun passed 184 tests, and the focused security and
+composition files passed 35 tests. The runner verified 41 Ed25519
 snapshots, 20 HMAC snapshots and 20 tamper probes, and 10/10 commitment
 openings. Training was skipped because an existing global checkpoint was
 found. The legacy registry has no chain, so the runner correctly did not claim
 historical chain validation.
 
-Commands executed from the nested project root:
+Follow-up validation commands executed from the nested project root:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\run_complete_research.py --full-tests
-.\.venv\Scripts\python.exe scripts\export_research_paper.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest tests\test_security_complete.py tests\test_certificate_composition.py -q
+.\.venv\Scripts\python.exe scripts\export_research_paper.py --overwrite
 ```
 
 ## Event 1 and independent verification
@@ -83,13 +85,29 @@ prove that client 0 was forgotten.
   historical SQLite/public registries remain unchanged and unchained. The
   chain is for future events; an externally retained signed checkpoint is
   needed to detect removal of both local chain files.
-- Ten of 20 baseline certificate files explicitly disclose `forget_client_id`.
-  This is the demonstrated baseline identity disclosure, separate from the
-  enumerable client hash.
+- All 10 actual baseline certificate JSON payloads explicitly disclose
+  `forget_client_id`; the directory also contains 10 HMAC sidecars, which are
+  not certificate payloads. This is the demonstrated baseline identity
+  disclosure, separate from the enumerable client hash.
+- The public-certificate experiment used 1,000 resampling draws at
+  \(k=1,2,3,5,10\). Baseline identity recovery was 100% already at \(k=1\);
+  protected-only recovery was 10.11% at \(k=10\) (10% random baseline).
+  Cross-format baseline/protected metadata linkage was 100% for \(k\ge2\).
+  These resampling intervals are conditional on the fixed ten-event corpus,
+  not independent-seed confidence intervals. The corpus contains one event
+  per client, so repeated same-client composition remains unmeasured.
 - The contribution-inference result (Top-1/Top-3 1.0 over 10 events) requires
   model and client-partition access and is not a certificate-only result.
+- The ten-record public-certificate experiment does not test repeated events
+  for the same client. Baseline identity disclosure is direct at \(k=1\);
+  protected-only identity guesses remain at the 10% random baseline.
+  Cross-format event metadata linkage is not same-client linkage.
 - No multi-seed, non-IID, additional-dataset, alternative-baseline, or
   performance experiment was run. No new training run was launched.
+- The project is not publication-ready: repeated same-client composition,
+  independent-seed calibration, broader datasets/baselines, and performance
+  measurements remain uncompleted; literature citations also require a final
+  source-by-source review.
 - Signatures authenticate signed bytes, commitments bind values to openings,
   and the reference comparison measures model differences. None proves the
   truth of an issuer's claim, actual forgetting, differential privacy, or a
@@ -100,6 +118,7 @@ prove that client 0 was forgotten.
 - [Research paper (Markdown)](../paper/FINAL_RESEARCH_PAPER.md)
 - [Research paper (editable DOCX)](../paper/FINAL_RESEARCH_PAPER.docx)
 - [Research paper (PDF)](../paper/FINAL_RESEARCH_PAPER.pdf)
+- [Public-certificate composition results](../logs/composition_attack/20261104T145149Z/interpretation_report.md)
 - [Project audit](PROJECT_AUDIT.md)
 - [Threat model](../docs/THREAT_MODEL.md)
 - [Formal problem definition](../docs/FORMAL_PROBLEM.md)
