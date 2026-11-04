@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import tempfile
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -247,7 +248,7 @@ def _write_checkpoint(
             mode="w",
             encoding="utf-8",
             dir=checkpoint_path.parent,
-            prefix=f".{checkpoint_path.name}.",
+            prefix=".checkpoint-",
             suffix=".tmp",
             delete=False,
         ) as stream:
@@ -256,7 +257,14 @@ def _write_checkpoint(
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary_path, checkpoint_path)
+        for attempt in range(6):
+            try:
+                os.replace(temporary_path, checkpoint_path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
     finally:
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
@@ -382,8 +390,10 @@ def _append_registry_event_locked(
     event_id = certificate.get("event_id")
     if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
         raise ValueError("event_sequence must be a positive integer")
-    if not isinstance(event_id, str) or len(event_id) != 32:
-        raise ValueError("event_id must be a 32-character identifier")
+    if not isinstance(event_id, str) or len(event_id) != 32 or any(
+        character not in "0123456789abcdef" for character in event_id
+    ):
+        raise ValueError("event_id must be a 32-character lowercase hex identifier")
     certificate_digest = hashlib.sha256(
         canonical_json_bytes(dict(certificate))
     ).hexdigest()
@@ -412,6 +422,8 @@ def _append_registry_event_locked(
             raise RegistryIntegrityError("Event sequence is reused or out of order")
         if sequence != state["last_sequence"] + 1:
             raise RegistryIntegrityError("New event would create a sequence gap")
+        if any(record.get("event_id") == event_id for record in records):
+            raise RegistryIntegrityError("Event identifier is reused")
         previous_hash = state["head_hash"]
     else:
         previous_hash = GENESIS_HASH

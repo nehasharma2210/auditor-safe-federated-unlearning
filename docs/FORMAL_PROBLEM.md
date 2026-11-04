@@ -150,7 +150,7 @@ conditions. Random prediction and shuffled-label controls are required; a
 field-count inventory alone is not an inference result.
 
 The public-certificate experiment in
-[`logs/composition_attack/20261104T144454Z/`](../logs/composition_attack/20261104T144454Z/)
+[`logs/composition_attack/20261104T145149Z/`](../logs/composition_attack/20261104T145149Z/)
 uses ten paired baseline/protected records, one per distinct client, and
 1,000 resampling repetitions per \(k\). Baseline certificates disclose
 `forget_client_id` directly; protected-certificate identity predictions are

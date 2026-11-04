@@ -89,6 +89,47 @@ auxiliary information; it maps one event. The experiment has one event per
 client, so it does not measure repeated same-client linkage. Its resampling
 intervals are not independent-seed confidence intervals.
 
+To benchmark the signed certificate and registry operations on synthetic
+records, run:
+
+```powershell
+python scripts/benchmark_certificate_registry.py --event-counts 1 10 50 100 --repeats 5
+python scripts/benchmark_certificate_registry.py --event-counts 500 --repeats 5
+```
+
+Each command creates a new timestamped directory under
+`logs/certificate_registry_benchmarks/`; completed repetitions are flushed to
+the raw CSV and a failed run records its error and partial count. The benchmark
+uses ephemeral Ed25519 keys and synthetic commitment salts, with a correctness
+preflight before timing. It does not use or export issuer keys, historical
+certificates, client partitions, or training data. The tested implementation
+validates the growing chain and refreshes a checkpoint on each append, so the
+500-event five-repeat run took about 13 minutes; median total append time was
+158.6166 seconds and median full-chain verification was 0.3237 seconds. A
+1,000-event result is not claimed unless run to completion with the configured
+repetitions.
+The current verified medians through 100 events and status for larger sizes
+are recorded in the
+[`final evidence matrix`](../research_finalization/FINAL_EVIDENCE_MATRIX.md)
+and the computational-overhead table in the manuscript. These timings are
+specific to this CPU/runtime and are not production-service latency estimates.
+
+To reproduce the descriptive per-event membership-inference intervals from
+the preserved raw CSV:
+
+```powershell
+python scripts/summarize_mia_results.py
+```
+
+The output includes the input SHA-256, event-row count, mean, sample standard
+deviation, and Student-t interval. It explicitly treats the unit as an event
+row, not an independent training seed, and runs no hypothesis test or
+population-level inference.
+
+The final post-change full test suite passed 200 tests; the exact validation
+commands and focused-test count are recorded in
+[`FINAL_COMPLETION_REPORT.md`](../research_finalization/FINAL_COMPLETION_REPORT.md).
+
 To export the final Markdown manuscript to editable Word and PDF formats,
 install the optional document-export tools and run:
 
@@ -98,6 +139,8 @@ python scripts/export_research_paper.py
 ```
 
 The exporter refuses to overwrite an existing DOCX or PDF.
+After deliberate manuscript changes, use `--overwrite` and validate both
+exports; the current validation outcome is recorded in the completion report.
 
 ## Checkpoints, failures, and outputs
 
@@ -115,10 +158,15 @@ The exporter refuses to overwrite an existing DOCX or PDF.
 
 ## Current execution limits
 
-The available machine reports four CPU cores and eight logical processors.
-The project virtual environment is Python 3.13 with CPU PyTorch 2.15.0 and
-torchvision 0.29.2. The complete test suite passes (172 tests). A new training
-run was not launched because an existing global checkpoint and historical
-outputs are present; the runner suppresses retraining to avoid overwriting
-them. No new seeds, non-IID partitions, alternate datasets, or unlearning
-baselines are claimed as completed by this verification workflow.
+The available machine is an Intel i5-1135G7 with four cores and eight logical
+processors; CUDA is unavailable. The project virtual environment is Python
+3.13.5 with CPU PyTorch 2.15.0 and torchvision 0.29.2. The local CIFAR-10
+archive SHA-256 is
+`6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`.
+The last full-suite count and the follow-up count are recorded in
+`research_finalization/FINAL_COMPLETION_REPORT.md`; do not substitute a prior
+test count for a new run. One historical client-0 retraining report records
+964.96 seconds, but this single runtime is not a measured estimate for every
+seed or partition. The requested five-seed IID/non-IID model study was not
+started. No new independent-seed, non-IID, alternate-baseline, or repeated-
+same-client results should be inferred from existing fixed-corpus artifacts.

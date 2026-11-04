@@ -257,6 +257,14 @@ def test_10_invalid_ed25519_signature():
         verify_signature_record(certificate, altered_record, key.public_key())
 
 
+def test_signature_rejects_missing_required_field():
+    certificate, _, key, record = _signed_fixture()
+    del certificate["model_version"]
+
+    with pytest.raises(ValueError, match="missing signed fields"):
+        verify_signature_record(certificate, record, key.public_key())
+
+
 def test_11_replayed_certificate():
     certificate, _ = _certificate()
     with pytest.raises(ValueError, match="Replayed"):
@@ -361,6 +369,110 @@ def test_registry_rejects_certificate_digest_mismatch(tmp_path: Path):
         )
 
 
+def test_registry_append_rejects_malformed_event_id_without_writing(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    certificate, _ = _certificate(event_id="g" * 32)
+
+    with pytest.raises(ValueError, match="lowercase hex"):
+        append_registry_event(log_path, certificate, key)
+
+    assert not log_path.exists()
+
+
+def test_registry_append_rejects_reused_event_id_without_mutation(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    first, _ = _certificate(sequence=1, event_id="a" * 32)
+    append_registry_event(log_path, first, key)
+    initial_log = log_path.read_bytes()
+    checkpoint_path = Path(f"{log_path}.checkpoint.json")
+    initial_checkpoint = checkpoint_path.read_bytes()
+    second, _ = _certificate(sequence=2, event_id="a" * 32)
+
+    with pytest.raises(RegistryIntegrityError, match="identifier is reused"):
+        append_registry_event(log_path, second, key)
+
+    assert log_path.read_bytes() == initial_log
+    assert checkpoint_path.read_bytes() == initial_checkpoint
+
+
+def test_registry_rejects_stale_checkpoint(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    checkpoint_path = Path(f"{log_path}.checkpoint.json")
+    first, _ = _certificate(sequence=1)
+    append_registry_event(log_path, first, key)
+    stale_checkpoint = checkpoint_path.read_bytes()
+    second, _ = _certificate(sequence=2)
+    append_registry_event(log_path, second, key)
+    stale_path = tmp_path / "stale-checkpoint.json"
+    stale_path.write_bytes(stale_checkpoint)
+
+    with pytest.raises(RegistryIntegrityError, match="differs from signed head"):
+        verify_registry_log(
+            log_path, key.public_key(), checkpoint_path=stale_path
+        )
+
+
+def test_registry_rejects_malformed_jsonl(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    log_path.write_text("{not-json}\n", encoding="utf-8")
+
+    with pytest.raises(RegistryIntegrityError, match="Malformed"):
+        verify_registry_log(log_path, key.public_key())
+
+
+def test_registry_checkpoint_atomic_write_supports_long_windows_paths(
+    tmp_path: Path,
+):
+    key = Ed25519PrivateKey.generate()
+    parent = tmp_path / ("a" * 50) / ("b" * 50)
+    checkpoint_name = "events.jsonl.checkpoint.json"
+    component_length = (
+        248 - len(str(parent)) - 1 - len(checkpoint_name)
+    )
+    long_dir = parent / ("c" * component_length)
+    long_dir.mkdir(parents=True)
+    log_path = long_dir / "events.jsonl"
+    checkpoint_path = Path(f"{log_path}.checkpoint.json")
+    certificate, _ = _certificate()
+
+    assert 245 <= len(str(checkpoint_path)) < 260
+    append_registry_event(log_path, certificate, key)
+
+    assert verify_registry_checkpoint(
+        checkpoint_path, key.public_key()
+    )["entry_count"] == 1
+
+
+def test_registry_checkpoint_replace_retries_transient_permission_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    import certificates.registry_integrity as registry_integrity
+
+    key = Ed25519PrivateKey.generate()
+    certificate, _ = _certificate()
+    real_replace = registry_integrity.os.replace
+    replace_calls = 0
+
+    def replace_once_with_transient_error(source, destination):
+        nonlocal replace_calls
+        replace_calls += 1
+        if replace_calls == 1:
+            raise PermissionError("transient file lock")
+        return real_replace(source, destination)
+
+    monkeypatch.setattr(
+        registry_integrity.os, "replace", replace_once_with_transient_error
+    )
+
+    append_registry_event(tmp_path / "events.jsonl", certificate, key)
+
+    assert replace_calls == 2
+
+
 def test_registry_checkpoint_is_signed_and_binds_chain_head(tmp_path: Path):
     key = Ed25519PrivateKey.generate()
     log_path = tmp_path / "events.jsonl"
@@ -384,6 +496,21 @@ def test_registry_checkpoint_is_signed_and_binds_chain_head(tmp_path: Path):
     invalid_path = tmp_path / "invalid-checkpoint.json"
     invalid_path.write_text(json.dumps(altered_checkpoint), encoding="utf-8")
     with pytest.raises(RegistryIntegrityError, match="signature"):
+        verify_registry_checkpoint(invalid_path, key.public_key())
+
+
+def test_registry_checkpoint_rejects_unsupported_schema(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    certificate, _ = _certificate()
+    append_registry_event(log_path, certificate, key)
+    checkpoint_path = Path(f"{log_path}.checkpoint.json")
+    checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+    checkpoint["schema_version"] = "999"
+    invalid_path = tmp_path / "unsupported-checkpoint.json"
+    invalid_path.write_text(json.dumps(checkpoint), encoding="utf-8")
+
+    with pytest.raises(RegistryIntegrityError, match="Unsupported registry checkpoint schema"):
         verify_registry_checkpoint(invalid_path, key.public_key())
 
 

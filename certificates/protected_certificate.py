@@ -314,7 +314,7 @@ def validate_protected_certificate(certificate: Dict) -> Dict[str, Any]:
             PROTECTED_SCHEMA_VERSION,
             LEGACY_PROTECTED_SCHEMA_VERSION,
         }:
-            warnings.append(
+            errors.append(
                 f"schema_version '{certificate['schema_version']}' != "
                 f"supported versions "
                 f"'{LEGACY_PROTECTED_SCHEMA_VERSION}' or "

@@ -1,0 +1,51 @@
+{
+  "created_at_utc": "2026-11-04T16:12:27.216366+00:00",
+  "input_path": "logs\\auditor_privacy_master\\membership_inference.csv",
+  "input_row_count": 10,
+  "input_sha256": "114a3074a7adae1234482d13becd19783f9c6076a2eab570565701a03b6d9b8d",
+  "interpretation": "Student-t intervals describe event-row variability for this fixed experiment. Events are not independent full-pipeline training seeds; no hypothesis test or population-level claim is made.",
+  "metrics": {
+    "accuracy": {
+      "ci_high": 0.49502253147908204,
+      "ci_low": 0.48753746852091795,
+      "confidence_level": 0.95,
+      "mean": 0.49128,
+      "n_event_rows": 10,
+      "sample_sd": 0.005231698258373343
+    },
+    "attack_advantage": {
+      "ci_high": 0.02492506295816415,
+      "ci_low": 0.009954937041835872,
+      "confidence_level": 0.95,
+      "mean": 0.01744000000000001,
+      "n_event_rows": 10,
+      "sample_sd": 0.010463396516746685
+    },
+    "precision": {
+      "ci_high": 0.49502253147908204,
+      "ci_low": 0.48753746852091795,
+      "confidence_level": 0.95,
+      "mean": 0.49128,
+      "n_event_rows": 10,
+      "sample_sd": 0.005231698258373343
+    },
+    "recall": {
+      "ci_high": 0.49502253147908204,
+      "ci_low": 0.48753746852091795,
+      "confidence_level": 0.95,
+      "mean": 0.49128,
+      "n_event_rows": 10,
+      "sample_sd": 0.005231698258373343
+    },
+    "roc_auc": {
+      "ci_high": 0.49294045048656937,
+      "ci_low": 0.4849057575134306,
+      "confidence_level": 0.95,
+      "mean": 0.488923104,
+      "n_event_rows": 10,
+      "sample_sd": 0.0056158631489245615
+    }
+  },
+  "sample_unit": "event row, not independent training seed",
+  "scipy_version": "1.18.1"
+}

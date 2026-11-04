@@ -69,3 +69,4 @@ certificates/signatures/
 
 # Research backups
 research_finalization/backups/
+logs/ten_event_backups/

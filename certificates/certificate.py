@@ -373,9 +373,9 @@ def validate_certificate(
 
     if "schema_version" in certificate:
         if certificate["schema_version"] != CERTIFICATE_SCHEMA_VERSION:
-            warnings.append(
+            errors.append(
                 f"schema_version '{certificate['schema_version']}' != "
-                f"current '{CERTIFICATE_SCHEMA_VERSION}'"
+                f"supported version '{CERTIFICATE_SCHEMA_VERSION}'"
             )
 
     if "verification_outcome" in certificate:

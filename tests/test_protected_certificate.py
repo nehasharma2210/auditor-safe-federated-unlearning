@@ -427,6 +427,15 @@ class TestValidateProtectedCertificate(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(result["errors"], [])
 
+    def test_unsupported_schema_version_is_rejected(self):
+        bad = dict(self.cert)
+        bad["schema_version"] = "999.0-protected"
+
+        result = validate_protected_certificate(bad)
+
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema_version" in error for error in result["errors"]))
+
     def test_missing_field_invalid(self):
         bad = dict(self.cert)
         del bad["client_commitment"]

@@ -24,6 +24,10 @@ files were preserved. No new model training was launched.
   multi-seed calibration.
 - Updated the evidence-grounded paper and exported editable DOCX and PDF
   versions from the Markdown source.
+- Added a synthetic certificate/registry benchmark. Five repetitions completed
+  for 1, 10, 50, 100, and 500 events. Median total-append time was 158.6166
+  seconds at 500 events; full-chain verification was 0.3237 seconds. No
+  1,000-event result is claimed.
 - Updated the audit and documentation to distinguish certificate-only
   disclosure from privileged model-access attacks and to state what signatures,
   commitments, and model comparisons do not prove.
@@ -35,21 +39,26 @@ torchvision 0.29.2.
 
 | Check | Result |
 |---|---|
-| Complete project test suite | 184 passed (follow-up full-suite rerun) |
-| Security and certificate-composition tests | 35 passed |
-| Required adversarial security scenarios | 20/20 passed |
+| Complete project test suite | 200 passed in the final post-change run |
+| Focused certificate/statistics/benchmark tests | 137 passed |
+| Earlier narrow security/composition selection | 35 passed |
+| Required adversarial security scenarios | 20/20 passed in the prior security-runner execution |
+| Python syntax check | `py_compile` passed for changed production modules and scripts |
 | Existing Ed25519 snapshots | 41/41 verified |
 | Existing HMAC snapshots and tamper probes | 20/20 verified/detected |
 | Commitment openings | 10/10 verified, including Event 1's 15/15 metric openings |
 | Existing client-0 checkpoint comparison | FedEraser accuracy 0.6865; reference accuracy 0.7051; absolute gap 0.0186; relative state distance 0.302084; `INCONCLUSIVE` |
-| DOCX/PDF export | Both generated; DOCX reopened successfully; PDF header, page objects, cross-reference marker, and EOF validated |
+| DOCX/PDF export | Regenerated after the final manuscript edits; DOCX ZIP integrity and added text validated; PDF header, 9 page objects, cross-reference marker, and EOF validated |
+| Synthetic registry benchmark | Five repetitions completed at 1, 10, 50, 100, and 500 events; 500-event median append 158.6166s [Q1 158.0054, Q3 160.1195], chain verification 0.3237s [Q1 0.2507, Q3 0.3416]; no 1,000-event run |
 | New training | Not run; existing checkpoints and historical outputs were preserved |
 
 The earlier safe-runner execution is recorded in
 [`logs/research_runs/20261104_194150_114130/run_manifest.json`](../logs/research_runs/20261104_194150_114130/run_manifest.json).
 That historical run recorded 178 passing tests and 29 security-module tests.
-A later full-suite rerun passed 184 tests, and the focused security and
-composition files passed 35 tests. The runner verified 41 Ed25519
+A later full-suite rerun passed 184 tests; the final post-change suite passed
+200. The earlier focused security and composition files passed 35 tests, and
+the final focused certificate, security, benchmark and statistics selection
+passed 137. The runner verified 41 Ed25519
 snapshots, 20 HMAC snapshots and 20 tamper probes, and 10/10 commitment
 openings. Training was skipped because an existing global checkpoint was
 found. The legacy registry has no chain, so the runner correctly did not claim
@@ -85,6 +94,13 @@ prove that client 0 was forgotten.
   historical SQLite/public registries remain unchanged and unchained. The
   chain is for future events; an externally retained signed checkpoint is
   needed to detect removal of both local chain files.
+- The 1/10/50/100-event performance results use synthetic records and
+  ephemeral keys. Earlier failed benchmark runs and their failure manifests
+  are preserved; their partial timings are not treated as completed results.
+- The 500-event five-repeat result is in
+  [`logs/certificate_registry_benchmarks/20261104T160953918345Z/`](../logs/certificate_registry_benchmarks/20261104T160953918345Z/).
+  Its raw repetitions, summary, plots, and run manifest are preserved. The
+  earlier failed attempts remain separate artifacts.
 - All 10 actual baseline certificate JSON payloads explicitly disclose
   `forget_client_id`; the directory also contains 10 HMAC sidecars, which are
   not certificate payloads. This is the demonstrated baseline identity
@@ -118,6 +134,8 @@ prove that client 0 was forgotten.
 - [Research paper (Markdown)](../paper/FINAL_RESEARCH_PAPER.md)
 - [Research paper (editable DOCX)](../paper/FINAL_RESEARCH_PAPER.docx)
 - [Research paper (PDF)](../paper/FINAL_RESEARCH_PAPER.pdf)
+- [Final evidence matrix](FINAL_EVIDENCE_MATRIX.md)
+- [Final research gap audit](FINAL_RESEARCH_GAP_AUDIT.md)
 - [Public-certificate composition results](../logs/composition_attack/20261104T145149Z/interpretation_report.md)
 - [Project audit](PROJECT_AUDIT.md)
 - [Threat model](../docs/THREAT_MODEL.md)

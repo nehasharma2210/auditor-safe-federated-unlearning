@@ -72,3 +72,7 @@ its own valid key. A signature makes later modification detectable; it does
 not make the measurement honest. Independent verification therefore requires
 an evaluator whose evidence provenance the auditor trusts. Zero-knowledge
 proofs or verifiable computation remain future work.
+
+The implementation-to-test mapping, including schema rejection, rollback
+limits, and append atomicity caveats, is summarized in
+[`CERTIFICATE_SECURITY_MATRIX.md`](CERTIFICATE_SECURITY_MATRIX.md).

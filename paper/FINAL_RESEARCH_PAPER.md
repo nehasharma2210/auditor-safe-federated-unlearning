@@ -40,6 +40,9 @@ retraining checkpoint was compared with its FedEraser model, but the absence
 of authenticated provenance and multi-seed calibration leaves the reference
 predicate `INCONCLUSIVE`.
 
+**Keywords:** federated learning; machine unlearning; audit certificates;
+cryptographic commitments; Ed25519; event logs; privacy leakage.
+
 ## 1. Introduction
 
 Federated learning permits model training from distributed client data without
@@ -96,8 +99,12 @@ No formal cryptographic proof of the complete system is claimed.
 Federated averaging aggregates client updates over communication rounds [1].
 Machine unlearning studies deletion procedures and their relationship to
 retraining [2, 4]. Membership inference attacks test whether an example was
-used to train a model [3]. Ed25519 is standardized as an EdDSA instantiation
-in RFC 8032 [5].
+used to train a model [3]. Certificate Transparency describes auditable
+append-only logs using Merkle trees and signed tree heads [6]. This
+implementation instead uses a linear hash chain with signed records and a
+signed checkpoint; it does not implement Merkle inclusion or consistency
+proofs, public witnesses, or a network transparency service. Ed25519 is
+standardized as an EdDSA instantiation in RFC 8032 [5].
 
 The repository includes FedEraser-style approximate unlearning and exact
 retraining code, but this paper does not claim that its implementation
@@ -178,9 +185,9 @@ outputs. The complete case-by-case capabilities and limitations are listed in
 
 The baseline certificate includes a plain client hash and raw numeric metrics.
 Because client identifiers occupy a small domain, the plain hash is
-enumerable. Additionally, 10 of the 20 baseline certificate files contain an
-explicit `forget_client_id` metric, so the hash is not the only identity
-disclosure. The protected certificate replaces the hash with an HMAC-SHA256
+enumerable. All 10 actual baseline certificate JSON payloads contain an
+explicit `forget_client_id` metric; the directory also contains 10 HMAC
+sidecars, which are not certificates. The protected certificate replaces the hash with an HMAC-SHA256
 client commitment and publishes metric commitments instead of raw metrics. It
 uses opaque event IDs and retains model/deletion hashes, sequence, timestamp,
 method, and outcome; these retained fields may still be linkable.
@@ -307,8 +314,7 @@ Formal definitions and caveats are in
 
 The configured pipeline uses CIFAR-10, 10 IID clients, seed 42, 10 FedAvg
 rounds, 2 local epochs, batch size 64, learning rate 0.02, momentum 0.9, and
-weight decay 0.0005. The existing paper draft and README also contain stale
-5-round / 0.01 values; this manuscript follows `config/config.yaml`.
+weight decay 0.0005, as specified by `config/config.yaml`.
 
 Results were checked against raw CSV and JSON files in `logs/`,
 `results/`, and `research_finalization/`. Per-event MIA metrics are summarized
@@ -423,7 +429,7 @@ model-access experiment that processed one event. They are not evidence of
 certificate-only multi-event inference and are not overwritten by this study.
 The detailed trial-level data, summary CSV/JSON, plots, manifest, and
 interpretation report are under
-[`logs/composition_attack/20261104T144454Z/`](../logs/composition_attack/20261104T144454Z/).
+[`logs/composition_attack/20261104T145149Z/`](../logs/composition_attack/20261104T145149Z/).
 
 ## 14. Unlearning effectiveness and utility
 
@@ -452,12 +458,34 @@ not independent recomputability. See
 
 ## 16. Computational overhead
 
-The repository contains no verified repeatable benchmark for certificate
-generation, signature generation/verification, commitment operations,
-registry growth, or event-count scaling. No timing numbers are reported.
-The 41-signature verification count is functional evidence, not a performance
-benchmark. Model training time and cryptographic overhead have not been
-separated by a new benchmark.
+A synthetic-only benchmark was run on Windows 11 with Python 3.13.5,
+`cryptography` 50.0.2, and an Intel i5-1135G7 CPU (four cores, eight logical
+processors). No training data, historical certificate, client partition, or
+production key was used. Each point is the median across five independent
+registry constructions; brackets show the first and third quartiles, not
+confidence intervals over production workloads.
+
+| Synthetic events | Append all events (s), median [Q1, Q3] | Full chain verification (s), median [Q1, Q3] | Certificate bytes | Signature sidecars | Registry bytes | Checkpoint bytes | Peak traced Python bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0431 [0.0425, 0.0445] | 0.0287 [0.0268, 0.0323] | 607 | 403 | 508 | 413 | 38,391 |
+| 10 | 0.6744 [0.6533, 0.7104] | 0.0310 [0.0236, 0.0317] | 6,071 | 4,030 | 5,081 | 415 | 120,357 |
+| 50 | 4.5808 [4.4845, 4.6540] | 0.0484 [0.0452, 0.0598] | 30,391 | 20,150 | 25,441 | 415 | 427,412 |
+| 100 | 12.1707 [11.8594, 12.2085] | 0.0760 [0.0730, 0.0763] | 60,792 | 40,300 | 50,892 | 417 | 760,475 |
+| 500 | 158.6166 [158.0054, 160.1195] | 0.3237 [0.2507, 0.3416] | 304,392 | 201,500 | 254,892 | 417 | 3,178,168 |
+
+The benchmark also measured certificate/commitment generation, detached
+signature generation and verification, commitment opening verification, and
+checkpoint creation and verification. Raw repetitions, summary statistics,
+plots, and environment manifest are in
+[`logs/certificate_registry_benchmarks/20261104T160257265994Z/`](../logs/certificate_registry_benchmarks/20261104T160257265994Z/).
+The 500-event result uses a separate five-repeat run at
+[`logs/certificate_registry_benchmarks/20261104T160953918345Z/`](../logs/certificate_registry_benchmarks/20261104T160953918345Z/).
+Peak memory is Python `tracemalloc` allocation, not process RSS. These are
+synthetic operation measurements, not training throughput or production
+latency. Append cost grows substantially because the current append path
+validates the existing log and refreshes the checkpoint for every event. The
+five-repeat 500-event run completed in a median 158.62 seconds; a 1,000-event
+condition was not run and is not reported.
 
 ## 17. Discussion
 
@@ -484,7 +512,20 @@ the evaluated privileged setup. Certificate minimization does not defend
 against an attacker holding the models and partitions. The contribution result
 must not be presented as a certificate-only result.
 
-## 18. Limitations
+## 18. Ethical considerations
+
+The experiments use the CIFAR-10 benchmark and existing project artifacts;
+they did not recruit human participants or collect new personal data. This
+does not constitute a claim about institutional review or dataset licensing.
+The baseline certificate experiment documents direct client-ID disclosure
+because it is the measured weakness under study. The historical Event 1 salt
+candidate is known to open the commitments and is treated as compromised; it
+is not reproduced in this paper or redistributed as an experimental output.
+Future deployments should avoid publishing identifiers, salts, private keys,
+or per-client mappings, and should define retention and access controls for
+auditor evidence.
+
+## 19. Limitations
 
 1. One configured CIFAR-10 / 10-IID-client setup; no verified independent
    multi-seed generalization study.
@@ -509,8 +550,9 @@ must not be presented as a certificate-only result.
    validates the truth of the issuer's initial claim.
 9. A hash-chain suffix needs its signed checkpoint; deleting both local files
    requires an externally retained checkpoint to detect.
-10. No repeatable performance benchmark, additional dataset, non-IID study, or
-   independently verified alternate baseline is reported.
+10. Synthetic crypto/registry timing was measured through 500 events, but not
+   1,000; additional datasets, non-IID studies, and an independently
+   verified alternate baseline remain unmeasured.
 11. The current composition experiment uses only public certificate JSON and
     a local one-entry auxiliary mapping; it does not access salts, keys,
     weights, or partitions.
@@ -519,7 +561,7 @@ must not be presented as a certificate-only result.
     an existing checkpoint and historical outputs must be preserved; no new
     seed, non-IID, or additional-dataset results are claimed.
 
-## 19. Future work
+## 20. Future work
 
 The next studies should collect repeated, independently authenticated
 unlearning events for the same clients so same-client composition and
@@ -528,11 +570,11 @@ baseline identity field. At least five independent full training/retraining
 seeds are needed before reference thresholds, non-IID robustness, or
 population-level attack uncertainty can be claimed. Additional priorities
 are Dirichlet partitions, a compatible alternative unlearning baseline,
-cryptographic and storage benchmarks at 1--500 events, and external anchoring
-of signed chain checkpoints. Certificate-only, metadata-only, and
+cryptographic and storage benchmarks at 500/1,000 events, and external
+anchoring of signed chain checkpoints. Certificate-only, metadata-only, and
 auxiliary-information results should continue to be reported separately.
 
-## 20. Conclusion
+## 21. Conclusion
 
 The protected certificate design reduces direct metric disclosure and
 supports keyed commitment opening without publishing raw metrics in the
@@ -547,7 +589,7 @@ composition bound. The client-0 retraining comparison is measured but not
 calibrated or independently attested. No result here proves actual forgetting
 or formal privacy.
 
-## 21. References
+## 22. References
 
 1. H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas,
    “Communication-Efficient Learning of Deep Networks from Decentralized
@@ -567,8 +609,10 @@ or formal privacy.
 5. S. Josefsson and I. Liusvaara, “Edwards-Curve Digital Signature Algorithm
    (EdDSA),” RFC 8032, January 2017.
    [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
+6. B. Laurie, A. Langley, and E. Kasper, “Certificate Transparency,” RFC
+   6962, June 2013. [RFC 6962](https://www.rfc-editor.org/rfc/rfc6962).
 
-The PMLR publication page and RFC 8032 text were checked directly; the DOI
-links for the IEEE works resolve to the corresponding IEEE Xplore records.
+The PMLR publication page and RFCs 8032 and 6962 were checked directly; the
+DOI links for the IEEE works resolve to the corresponding IEEE Xplore records.
 Before submission, verify page ranges, author lists, and the precise
 unlearning-baseline attribution against the publishers' final records.

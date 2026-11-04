@@ -425,6 +425,15 @@ class TestValidateCertificate(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertEqual(result["errors"], [])
 
+    def test_unsupported_schema_version_is_rejected(self):
+        cert = self._gen()
+        cert["schema_version"] = "999.0"
+
+        result = validate_certificate(cert)
+
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("schema_version" in error for error in result["errors"]))
+
     def test_hash_recheck_passes_with_correct_files(self):
         cert = self._gen()
         result = validate_certificate(

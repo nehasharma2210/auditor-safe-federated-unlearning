@@ -23,6 +23,8 @@ was already dirty; no unrelated changes were reverted.
 - The follow-up complete project suite passed 184 tests. The security module
   and public-certificate composition tests passed 35 tests together; the
   earlier security-only run also covered all 20 required adversarial scenarios.
+  Final counts after the latest changes are recorded in
+  `FINAL_COMPLETION_REPORT.md`.
 - A new signed chain/checkpoint format is implemented and adversarially tested.
   The legacy registry was not rewritten or retroactively authenticated; no
   production chain log was generated during this follow-up.
@@ -84,10 +86,10 @@ Status values in this section follow the requested taxonomy.
 | Adversarial security tests | IMPLEMENTED_AND_TESTED | Security module and composition tests pass 35 tests together, covering all required tamper scenarios and public-certificate controls |
 | Multiple-seed / non-IID / additional-dataset experiments | NOT_IMPLEMENTED | No matching complete raw artifacts were found |
 | Additional unlearning baseline | PARTIALLY_IMPLEMENTED | Retraining reference exists; a second approximate baseline is not established by verified evidence |
-| Performance/scalability benchmark | NOT_IMPLEMENTED | No repeatable cryptographic or registry benchmark artifact verified |
+| Performance/scalability benchmark | PARTIALLY_IMPLEMENTED | Synthetic five-repeat runs completed at 1, 10, 50, 100, and 500 events; 1,000-event performance remains unmeasured. Earlier failures are retained and are not reported as completed results |
 | Reproducible run orchestration | IMPLEMENTED_AND_TESTED | Safe runner records configuration, commands, statuses, and does not retrain over checkpoints |
 | Threat model, formal definition, security properties | IMPLEMENTED_AND_TESTED | New documentation added; it states assumptions and does not claim a formal proof |
-| Research paper and exports | IMPLEMENTED | Evidence-grounded Markdown manuscript and DOCX/PDF exports were updated after the composition study; not publication-ready, and citations/experiment scope remain limited to verified sources/results |
+| Research paper and exports | PARTIALLY_IMPLEMENTED | Evidence-grounded Markdown includes the measured benchmark, signed chain, commitment-opening, attack-scope, and limitation claims; DOCX/PDF must be regenerated after the latest manuscript changes. Not publication-ready |
 | Full end-to-end model validation | IMPLEMENTED_NOT_TESTED | Model-dependent tests pass; no fresh full training/unlearning run was launched |
 
 ## Issues requiring follow-up
@@ -110,3 +112,7 @@ Status values in this section follow the requested taxonomy.
    baseline certificate; historical artifacts were not rewritten.
 7. Configure NTFS ACLs for issuer secrets; Git ignore rules are not access
    control.
+8. Benchmark 1,000 events only if its expected runtime and storage cost are
+   justified; current evidence ends at 500 events.
+9. Keep the final evidence matrix synchronized with the final test and export
+   validation outcomes.

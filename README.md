@@ -425,6 +425,30 @@ not a certificate-only composition result. Because the available corpus has
 only one event per client, repeated same-client composition and population
 generalization remain future work.
 
+### Synthetic certificate and registry benchmark
+
+Run the isolated, synthetic benchmark with:
+
+```powershell
+python scripts/benchmark_certificate_registry.py
+```
+
+By default, it measures 1, 10, 50, and 100 synthetic events with five
+independent registry constructions per size. Each run verifies generated
+signatures and commitment openings before measuring append, verification,
+checkpoint, storage, and Python-traced memory behavior. Results are written to
+a unique `logs/certificate_registry_benchmarks/<run-id>/` folder. This is a
+cryptographic/storage microbenchmark; it does not measure federated model
+training. Larger sizes can take substantially longer because the append API
+validates the existing chain while extending it.
+
+To opt into larger conditions, pass them explicitly; for example:
+
+```powershell
+python scripts/benchmark_certificate_registry.py --event-counts 500 --repeats 5
+python scripts/benchmark_certificate_registry.py --event-counts 1000 --repeats 5
+```
+
 ---
 
 ## Ablation Variants
