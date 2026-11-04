@@ -49,3 +49,23 @@ data/partitions/
 
 # Redundant timestamped experiment snapshots
 results/comparison_runs/
+
+# Private keys and certificate authentication sidecars
+*.hmac.json
+certificates/signatures/
+research_finalization/backups/
+
+# All private cryptographic material
+*.pem
+*.key
+*.hmac
+*.secret
+
+# Salt and authentication material
+certificates/**/salt_*.json
+certificates/private/
+certificates/signatures/
+*.hmac.json
+
+# Research backups
+research_finalization/backups/

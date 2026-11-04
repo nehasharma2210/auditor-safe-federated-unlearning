@@ -1,0 +1,16 @@
+{
+  "event1_salt": {
+    "status": "verified",
+    "client_commitment_matches": true,
+    "metric_commitments_matching": 15,
+    "metric_commitments_total": 15,
+    "all_metric_commitments_match": true,
+    "salt_value_written_to_report": false
+  },
+  "contribution_inference": {
+    "source": "logs\\auditor_privacy_master\\contribution_model_access.csv",
+    "n_events": 10,
+    "mean_top1_accuracy": 1.0,
+    "mean_top3_accuracy": 1.0
+  }
+}

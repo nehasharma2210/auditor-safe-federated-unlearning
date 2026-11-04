@@ -1,0 +1,52 @@
+{
+  "ablation": {
+    "records": 50,
+    "records_recomputable": 20,
+    "records_structurally_sufficient": 50,
+    "variants": [
+      "full",
+      "hashes_only",
+      "minimal",
+      "no_detailed_metrics",
+      "no_metadata"
+    ]
+  },
+  "certificate_snapshots_authenticated": 20,
+  "commitment_opening": {
+    "client_commitments_matching": 9,
+    "events_with_salt": 9,
+    "events_without_salt": [
+      1
+    ],
+    "metric_commitment_sets_all_matching": 9
+  },
+  "event_count": 10,
+  "event_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "output_directory": "logs\\auditor_privacy_final",
+  "security_notes": [
+    "HMAC authenticates certificate snapshots only from the time this script signs them.",
+    "HMAC uses a shared secret; it is not a public-key digital signature.",
+    "The authentication key must remain private and must not be committed to Git.",
+    "A certificate with no historical signature cannot be proven authentic before its first signing.",
+    "A protected commitment cannot be opened when the issuer's private salt is unavailable.",
+    "Commitments are not zero-knowledge proofs or differential privacy.",
+    "Ablation variants without raw metrics and thresholds cannot independently recompute the outcome from the certificate alone."
+  ],
+  "study": "Auditor-Safe Proof-of-Federated-Unlearning",
+  "tampering_tests": {
+    "all_detected": true,
+    "count": 20,
+    "detected": 20
+  }
+}

@@ -40,13 +40,13 @@ Serialisation:
 
 import hashlib
 import json
-import uuid
 from datetime import datetime, timezone
 from numbers import Real
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import torch
+from models.cnn import MODEL_VERSION
 
 
 # ---------------------------------------------------------------------------
@@ -267,6 +267,7 @@ def generate_certificate(
         "event_sequence":        event_sequence,
         "timestamp":             timestamp,
         "method":                method,
+        "model_version":         MODEL_VERSION,
         "client_id_hash":        client_hash,
         "deletion_request_hash": deletion_hash,
         "original_model_hash":   orig_hash,
@@ -395,6 +396,11 @@ def validate_certificate(
     if "verification_metrics" in certificate:
         if not isinstance(certificate["verification_metrics"], dict):
             errors.append("verification_metrics must be a dict")
+    if "model_version" in certificate and (
+        not isinstance(certificate["model_version"], str)
+        or not certificate["model_version"]
+    ):
+        errors.append("model_version must be a non-empty string when present")
 
     # --- Hash re-verification ---
     if original_model_path is not None and "original_model_hash" in certificate:

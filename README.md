@@ -253,10 +253,10 @@ Edit `config/config.yaml` to change any parameter:
 | Key | Default | Description |
 |-----|---------|-------------|
 | `num_clients` | `10` | Number of federated clients |
-| `num_rounds` | `5` | FedAvg communication rounds |
+| `num_rounds` | `10` | FedAvg communication rounds |
 | `local_epochs` | `2` | Local SGD epochs per round |
 | `batch_size` | `64` | Mini-batch size |
-| `learning_rate` | `0.01` | SGD learning rate |
+| `learning_rate` | `0.02` | SGD learning rate |
 | `seed` | `42` | Global random seed |
 | `calibration_epochs` | `1` | FedEraser calibration epochs |
 
@@ -269,8 +269,9 @@ Edit `config/config.yaml` to change any parameter:
 Contains: event ID, client ID hash (SHA-256), deletion request hash, original model hash,
 unlearned model hash, verification metrics (floats), verification outcome, thresholds, timestamp.
 
-**Security note:** SHA-256 provides integrity/fingerprinting, not proof of unlearning.
-The certificate is valid because the verification conditions hold, not because a hash exists.
+**Security note:** SHA-256 provides artifact fingerprinting, not proof of
+unlearning. A recorded outcome is a claim produced by the issuer; a certificate
+hash does not independently establish that its verification conditions hold.
 The baseline format remains unchanged and its client hash is enumerable; baseline
 metrics may also disclose client-related values. Opaque IDs apply only to new
 protected certificates and do not sanitize the paired baseline release.
@@ -278,7 +279,7 @@ protected certificates and do not sanitize the paired baseline release.
 ### Protected Certificate
 
 Reduces disclosure by:
-- Omitting raw metric float values (replaced with HMAC-SHA256 commitments)
+- Omitting raw metric values (replaced with salted SHA-256 commitments)
 - Using keyed client commitment HMAC-SHA256(salt, "client_{id}") instead of plain hash
 - Publishing only the verification **outcome** (PASS/FAIL), not the metric values
 
@@ -292,11 +293,23 @@ filenames contain the opaque ID, not the client ID. Historical
 The issuer registry and salts are private. An auditor with a disclosed salt
 and alleged metric value can verify the corresponding commitment. Protected
 certificates still expose sequence numbers, timestamps, method labels,
-deletion-request hashes, and model hashes. These fields can correlate events
-or link releases when an observer has related artifacts. Opaque IDs and
-commitments do not guarantee unlinkability, differential privacy, or issuer
-authenticity. Structural validation, artifact-hash verification, and metric
-commitment verification are distinct checks; certificates are not signed.
+deletion-request hashes, model hashes, model version, and other metadata.
+These fields can correlate events or link releases when an observer has
+related artifacts. Opaque IDs and commitments do not guarantee unlinkability
+or differential privacy. Structural validation, artifact-hash verification,
+commitment verification, and signature verification are distinct checks.
+Certificates are signed with detached Ed25519 sidecars; new certificates use a
+canonical complete-field payload, while older sidecars authenticate their
+exact raw JSON snapshot. Signing authenticates the issuer's snapshot, not the
+truth of the unlearning claim or its historical existence before signing.
+New events are also appended to a private Ed25519-signed hash chain at
+`certificates/private/registry_chain.jsonl`, with a signed head checkpoint at
+`certificates/private/registry_chain_checkpoint.json`. Records bind event
+sequence, event ID, the canonical certificate digest, and the previous entry
+hash. The generator does not backfill or alter the legacy public or SQLite
+registries; the chain applies only to future events. Keep an independent copy
+of the latest signed checkpoint outside the issuer host to detect deletion of
+both local chain files.
 New v2 verification metrics, issuer mappings, and salts are kept under the
 ignored `certificates/private/` directory rather than appended to public logs.
 Restrict the private directory with filesystem ACLs to the issuer service
@@ -317,6 +330,56 @@ contain one event only and include model-access metrics (and the composition
 artifact contains a legacy client-identification result). Do not interpret
 them as certificate-only evidence or as cumulative multi-event results; they
 are retained unchanged.
+
+## Security verification and current evidence
+
+The certificate/authentication helpers and the run workflow are documented in
+[`docs/SECURITY_PROPERTIES.md`](docs/SECURITY_PROPERTIES.md) and
+[`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md). Run:
+
+```powershell
+python scripts/run_security_tests.py
+python scripts/run_complete_research.py
+```
+
+The security test runner covers 20 required adversarial scenarios and records
+each outcome to a new CSV. Additional tests cover signed checkpoints,
+certificate-to-log digest binding, forged outcomes, and model comparison. The
+complete runner records a configuration
+snapshot, logs, artifact verification summaries, and task statuses under
+`logs/research_runs/<run-id>/`. It refuses to retrain over existing
+checkpoints and does not overwrite prior run reports.
+
+Raw result files verify 10 event-level records. The loss-threshold MIA mean
+accuracy is 49.13%, mean ROC-AUC is 0.4889, and mean advantage is 0.01744.
+The privileged model-access contribution experiment has 100% Top-1 and
+Top-3 accuracy over 10 events; it uses model and client-partition access and
+is not certificate-only. Ten of ten commitment openings are verified. Event
+1's legacy candidate salt file matches its client commitment and all 15
+baseline metrics; earlier 9/10 summaries relied on the nine-row private
+SQLite registry and missed that flat candidate file. Treat that historical
+salt as exposed and do not redistribute or replace it. The 41 existing
+Ed25519 signatures were independently verified. These results do not prove
+unlearning or general privacy. See
+[`research_finalization/PROJECT_AUDIT.md`](research_finalization/PROJECT_AUDIT.md)
+
+The client-0 retraining checkpoint can be compared without running training:
+
+```powershell
+python scripts/compare_reference_checkpoints.py
+```
+
+The existing checkpoint comparison is descriptive only; its run report is
+not authenticated and there is no multi-seed reference calibration. Export
+the manuscript to editable Word and PDF formats with the optional tools in
+`requirements-paper.txt`:
+
+```powershell
+python -m pip install -r requirements-paper.txt
+python scripts/export_research_paper.py
+```
+and [`paper/FINAL_RESEARCH_PAPER.md`](paper/FINAL_RESEARCH_PAPER.md) for
+evidence and limitations.
 
 ---
 

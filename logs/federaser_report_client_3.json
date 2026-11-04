@@ -1,0 +1,41 @@
+{
+  "forget_client_id": 3,
+  "federaser": {
+    "forget_client_id": 3,
+    "forget_client_num_samples": 5000,
+    "original_global_accuracy": 0.7009,
+    "original_global_loss": 0.8577010608673096,
+    "original_global_f1": 0.6973072446146655,
+    "unlearned_global_accuracy": 0.6825,
+    "unlearned_global_loss": 0.961321209526062,
+    "unlearned_global_f1": 0.680186681019026,
+    "original_forget_accuracy": 0.6852,
+    "original_forget_f1": 0.682027260638106,
+    "unlearned_forget_accuracy": 0.6454,
+    "unlearned_forget_f1": 0.6432667603337159,
+    "forgetting_score": 0.03980000000000006,
+    "weight_divergence_mean_l2": 0.3516861768956814,
+    "prediction_agreement_forget_set": 0.773,
+    "method": "federaser",
+    "federaser_log": {
+      "forget_client_id": 3,
+      "num_rounds": 10,
+      "calibration_factors": {
+        "0": 0.8999999761581421,
+        "1": 0.8999999761581421,
+        "2": 0.8999999761581421,
+        "4": 0.8999999761581421,
+        "5": 0.8999999761581421,
+        "6": 0.8999999761581421,
+        "7": 0.8999999761581421,
+        "8": 0.8999999761581421,
+        "9": 0.8999999761581421
+      },
+      "reconstruction_time_sec": 0.28362107276916504,
+      "unlearned_global_accuracy": 0.6825,
+      "unlearned_global_loss": 0.961321209526062,
+      "calibration_epochs": 1
+    }
+  },
+  "retrain": null
+}

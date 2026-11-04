@@ -73,6 +73,13 @@ from certificates.protected_certificate import (
     validate_protected_certificate,
 )
 from certificates.issuer_registry import IssuerEventRegistry
+from certificates.authentication import (
+    load_or_create_signing_key,
+    sign_certificate_file,
+    signature_path_for_certificate,
+    verify_certificate_file,
+)
+from certificates.registry_integrity import append_registry_event
 from utils.results_log import append_experiment_result
 
 
@@ -134,6 +141,10 @@ def main() -> None:
     )
     private_dir           = PROJECT_ROOT / "certificates" / "private"
     verification_csv     = private_dir / "verification_metrics_v2.csv"
+    signing_key_path     = private_dir / "ed25519_private.pem"
+    public_key_path      = PROJECT_ROOT / "certificates" / "public" / "ed25519_public.pem"
+    registry_chain_path  = private_dir / "registry_chain.jsonl"
+    registry_checkpoint_path = private_dir / "registry_chain_checkpoint.json"
 
     cert_baseline_dir.mkdir(parents=True, exist_ok=True)
     cert_protected_dir.mkdir(parents=True, exist_ok=True)
@@ -173,6 +184,8 @@ def main() -> None:
     next_sequence = max(legacy_max_sequence, private_max_sequence) + 1
 
     certified_count = 0
+    signing_key = None
+    authenticated_protected_certificates = []
     for client_id in client_ids:
         print(f"\n{'='*55}")
         print(f" Certifying Client {client_id + 1} (id={client_id}, method={method})")
@@ -318,6 +331,36 @@ def main() -> None:
             deletion_request_path=deletion_request_path,
         )
         val_p = validate_protected_certificate(protected_cert)
+        for certificate_path, certificate in (
+            (baseline_cert_path, baseline_cert),
+            (protected_cert_path, protected_cert),
+        ):
+            signature_path = signature_path_for_certificate(
+                certificate_path, PROJECT_ROOT
+            )
+            if signature_path.exists():
+                verify_certificate_file(
+                    certificate_path, PROJECT_ROOT, public_key_path
+                )
+            elif certificate.get("model_version"):
+                if signing_key is None:
+                    signing_key = load_or_create_signing_key(
+                        signing_key_path, public_key_path
+                    )
+                sign_certificate_file(
+                    certificate_path, PROJECT_ROOT, signing_key
+                )
+            else:
+                print(
+                    f"  WARN: Legacy certificate has no model_version and "
+                    f"remains unsigned: {certificate_path.name}"
+                )
+
+        if signing_key is None:
+            signing_key = load_or_create_signing_key(
+                signing_key_path, public_key_path
+            )
+        authenticated_protected_certificates.append(protected_cert)
 
         append_experiment_result(
             PROJECT_ROOT / cfg.get(
@@ -341,9 +384,29 @@ def main() -> None:
 
         certified_count += 1
 
+    if authenticated_protected_certificates:
+        if signing_key is None:
+            signing_key = load_or_create_signing_key(
+                signing_key_path, public_key_path
+            )
+        for certificate in sorted(
+            authenticated_protected_certificates,
+            key=lambda item: item["event_sequence"],
+        ):
+            append_registry_event(
+                registry_chain_path,
+                certificate,
+                signing_key,
+                checkpoint_path=registry_checkpoint_path,
+            )
+
     print(
         f"\nHistorical registry preserved: {registry_path} "
         f"({len(registry)} events); new issuer mappings are private."
+    )
+    print(
+        "Ed25519 signatures authenticate complete certificate snapshots; "
+        "the signed registry checkpoint and chain are private."
     )
     print(f"Certified {certified_count} event(s) in this run.")
     print("\nStep 5 complete.\n")

@@ -1,0 +1,14 @@
+{
+  "master_results": "logs\\auditor_privacy_master\\master_results.json",
+  "backup_files": [
+    "logs\\auditor_privacy_master",
+    "logs\\auditor_privacy_final",
+    "certificates\\registry.json",
+    "certificates\\baseline",
+    "certificates\\protected"
+  ],
+  "certificate_json_count": 41,
+  "config": "config\\config.yaml",
+  "created_at_local": "2026-11-04T16:53:16.494862",
+  "note": "Backups preserve source outputs; private keys are not copied into backup folders."
+}

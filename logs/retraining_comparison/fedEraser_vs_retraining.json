@@ -1,0 +1,226 @@
+{
+    "device": "cpu",
+    "number_of_scenarios": 3,
+    "evaluation": "All comparisons use deterministic evaluation transforms.",
+    "results": [
+        {
+            "scenario": "A_delete_client_0_alpha_1",
+            "candidate_model": "models\\saved\\calibration_ablation\\experiment_A_delete_0_alpha_1.pt",
+            "reference_model": "models\\saved\\retraining_reference\\retrain_excluding_client_0.pt",
+            "global_test_accuracy": {
+                "fedEraser": 0.6825000047683716,
+                "retraining": 0.7050999999046326
+            },
+            "global_prediction_agreement": 0.8593000173568726,
+            "relative_weight_l2_distance": 0.31180213677554697,
+            "client_partition_results": {
+                "0": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.66839998960495,
+                    "retraining_accuracy": 0.6953999996185303,
+                    "prediction_agreement": 0.8561999797821045
+                },
+                "1": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6901999711990356,
+                    "retraining_accuracy": 0.7121999859809875,
+                    "prediction_agreement": 0.8641999959945679
+                },
+                "2": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6898000240325928,
+                    "retraining_accuracy": 0.7074000239372253,
+                    "prediction_agreement": 0.855400025844574
+                },
+                "3": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.7016000151634216,
+                    "retraining_accuracy": 0.7269999980926514,
+                    "prediction_agreement": 0.8565999865531921
+                },
+                "4": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6940000057220459,
+                    "retraining_accuracy": 0.7174000144004822,
+                    "prediction_agreement": 0.8582000136375427
+                },
+                "5": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.692799985408783,
+                    "retraining_accuracy": 0.7185999751091003,
+                    "prediction_agreement": 0.8669999837875366
+                },
+                "6": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6931999921798706,
+                    "retraining_accuracy": 0.7099999785423279,
+                    "prediction_agreement": 0.8564000129699707
+                },
+                "7": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6948000192642212,
+                    "retraining_accuracy": 0.7117999792098999,
+                    "prediction_agreement": 0.8632000088691711
+                },
+                "8": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.6998000144958496,
+                    "retraining_accuracy": 0.7138000130653381,
+                    "prediction_agreement": 0.8593999743461609
+                },
+                "9": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.7017999887466431,
+                    "retraining_accuracy": 0.722599983215332,
+                    "prediction_agreement": 0.8686000108718872
+                }
+            }
+        },
+        {
+            "scenario": "B_delete_clients_0_1_alpha_1",
+            "candidate_model": "models\\saved\\calibration_ablation\\experiment_B_delete_0_1_alpha_1.pt",
+            "reference_model": "models\\saved\\retraining_reference\\retrain_excluding_clients_0_1.pt",
+            "global_test_accuracy": {
+                "fedEraser": 0.10000000149011612,
+                "retraining": 0.6980000138282776
+            },
+            "global_prediction_agreement": 0.10719999670982361,
+            "relative_weight_l2_distance": 0.319318618568997,
+            "client_partition_results": {
+                "0": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.09459999948740005,
+                    "retraining_accuracy": 0.6990000009536743,
+                    "prediction_agreement": 0.10279999673366547
+                },
+                "1": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.10080000013113022,
+                    "retraining_accuracy": 0.6934000253677368,
+                    "prediction_agreement": 0.10779999941587448
+                },
+                "2": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.09759999811649323,
+                    "retraining_accuracy": 0.7009999752044678,
+                    "prediction_agreement": 0.10540000349283218
+                },
+                "3": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.10440000146627426,
+                    "retraining_accuracy": 0.7193999886512756,
+                    "prediction_agreement": 0.10679999738931656
+                },
+                "4": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.10339999943971634,
+                    "retraining_accuracy": 0.7095999717712402,
+                    "prediction_agreement": 0.10819999873638153
+                },
+                "5": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.09880000352859497,
+                    "retraining_accuracy": 0.7135999798774719,
+                    "prediction_agreement": 0.10180000215768814
+                },
+                "6": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.09920000284910202,
+                    "retraining_accuracy": 0.7031999826431274,
+                    "prediction_agreement": 0.10639999806880951
+                },
+                "7": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.10419999808073044,
+                    "retraining_accuracy": 0.7092000246047974,
+                    "prediction_agreement": 0.10580000281333923
+                },
+                "8": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.10639999806880951,
+                    "retraining_accuracy": 0.7093999981880188,
+                    "prediction_agreement": 0.10840000212192535
+                },
+                "9": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.09059999883174896,
+                    "retraining_accuracy": 0.7121999859809875,
+                    "prediction_agreement": 0.10180000215768814
+                }
+            }
+        },
+        {
+            "scenario": "C_delete_clients_0_1_alpha_0.9",
+            "candidate_model": "models\\saved\\calibration_ablation\\experiment_C_delete_0_1_current_alpha.pt",
+            "reference_model": "models\\saved\\retraining_reference\\retrain_excluding_clients_0_1.pt",
+            "global_test_accuracy": {
+                "fedEraser": 0.49720001220703125,
+                "retraining": 0.6980000138282776
+            },
+            "global_prediction_agreement": 0.5759000182151794,
+            "relative_weight_l2_distance": 0.3081601643553165,
+            "client_partition_results": {
+                "0": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.49300000071525574,
+                    "retraining_accuracy": 0.6990000009536743,
+                    "prediction_agreement": 0.5824000239372253
+                },
+                "1": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.4912000000476837,
+                    "retraining_accuracy": 0.6934000253677368,
+                    "prediction_agreement": 0.5690000057220459
+                },
+                "2": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5105999708175659,
+                    "retraining_accuracy": 0.7009999752044678,
+                    "prediction_agreement": 0.5785999894142151
+                },
+                "3": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5170000195503235,
+                    "retraining_accuracy": 0.7193999886512756,
+                    "prediction_agreement": 0.579800009727478
+                },
+                "4": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5203999876976013,
+                    "retraining_accuracy": 0.7095999717712402,
+                    "prediction_agreement": 0.5874000191688538
+                },
+                "5": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5070000290870667,
+                    "retraining_accuracy": 0.7135999798774719,
+                    "prediction_agreement": 0.5830000042915344
+                },
+                "6": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5113999843597412,
+                    "retraining_accuracy": 0.7031999826431274,
+                    "prediction_agreement": 0.5717999935150146
+                },
+                "7": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5149999856948853,
+                    "retraining_accuracy": 0.7092000246047974,
+                    "prediction_agreement": 0.5839999914169312
+                },
+                "8": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.5105999708175659,
+                    "retraining_accuracy": 0.7093999981880188,
+                    "prediction_agreement": 0.5834000110626221
+                },
+                "9": {
+                    "num_samples": 5000,
+                    "fedEraser_accuracy": 0.4984000027179718,
+                    "retraining_accuracy": 0.7121999859809875,
+                    "prediction_agreement": 0.5752000212669373
+                }
+            }
+        }
+    ]
+}

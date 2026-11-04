@@ -1,0 +1,11 @@
+{
+  "available": true,
+  "signed": 41,
+  "verified": 41,
+  "failed": 0,
+  "skipped": 0,
+  "notes": [
+    "Generated a new Ed25519 keypair. Protect the private key; do not commit it.",
+    "Ed25519 signatures are separate sidecars; original certificate JSON files were not modified."
+  ]
+}

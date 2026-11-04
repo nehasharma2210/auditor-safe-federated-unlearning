@@ -4,7 +4,7 @@ models/cnn.py
 Simple CNN for CIFAR-10 used as the global federated model.
 
 Architecture decision:
-    Two conv blocks followed by three FC layers gives ~0.5 M parameters —
+    Two conv blocks followed by three FC layers gives ~2.18 M parameters —
     large enough to learn CIFAR-10 structure but small enough to train
     quickly on CPU for research iteration.  This matches the "small CNN"
     baseline common in federated-unlearning literature so later
@@ -19,6 +19,8 @@ Research note:
 
 import torch
 import torch.nn as nn
+
+MODEL_VERSION = "cifar10-cnn-v1"
 
 
 class CIFAR10CNN(nn.Module):

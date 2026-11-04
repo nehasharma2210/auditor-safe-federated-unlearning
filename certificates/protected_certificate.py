@@ -65,8 +65,6 @@ Certificate fields (protected variant)
   NOTE: no raw metric values, no salt, no client_id integer
 """
 
-import hashlib
-import hmac
 import json
 import os
 import re
@@ -77,11 +75,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from certificates.certificate import (
-    _sha256_bytes,
     _check_thresholds,
     hash_model_file,
     hash_deletion_request,
     DEFAULT_THRESHOLDS,
+    MODEL_VERSION,
+)
+from certificates.commitments import (
+    _metric_commitment,
+    commit_client_id,
+    open_metric_commitments as _open_metric_commitments,
+    verify_client_commitment as verify_client_commitment,
+    verify_metric_commitment as verify_metric_commitment,
 )
 
 LEGACY_PROTECTED_SCHEMA_VERSION = "1.0-protected"
@@ -105,46 +110,6 @@ PROTECTED_REQUIRED_FIELDS = {
 # ---------------------------------------------------------------------------
 # Commitment helpers
 # ---------------------------------------------------------------------------
-
-def _hmac_commit(salt_bytes: bytes, message: str) -> str:
-    """Return hex HMAC-SHA256(salt_bytes, message.encode())."""
-    return hmac.new(salt_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest()
-
-
-def _metric_commitment(metric_name: str, value: float, salt_hex: str) -> str:
-    """
-    Commit to a metric value as SHA-256(f"{metric_name}:{value:.8f}:{salt_hex}").
-
-    Using 8 decimal places so the commitment is invertible given the salt
-    and the claimed value up to floating-point precision.
-    """
-    payload = f"{metric_name}:{value:.8f}:{salt_hex}"
-    return _sha256_bytes(payload.encode("utf-8"))
-
-
-def commit_client_id(client_id: int, salt_bytes: bytes) -> str:
-    """Return HMAC-SHA256(salt_bytes, "client_{client_id}")."""
-    return _hmac_commit(salt_bytes, f"client_{client_id}")
-
-
-def verify_client_commitment(
-    client_id: int, commitment: str, salt_bytes: bytes
-) -> bool:
-    """
-    Return True iff the commitment matches HMAC(salt, "client_{client_id}").
-    Uses hmac.compare_digest for constant-time comparison.
-    """
-    expected = commit_client_id(client_id, salt_bytes)
-    return hmac.compare_digest(expected, commitment)
-
-
-def verify_metric_commitment(
-    metric_name: str, value: float, commitment: str, salt_hex: str
-) -> bool:
-    """Return True iff the metric commitment is valid."""
-    expected = _metric_commitment(metric_name, value, salt_hex)
-    return hmac.compare_digest(expected, commitment)
-
 
 # ---------------------------------------------------------------------------
 # Certificate generation
@@ -229,6 +194,7 @@ def generate_protected_certificate(
         "event_sequence":        event_sequence,
         "timestamp":             timestamp,
         "method":                method,
+        "model_version":         MODEL_VERSION,
         "client_commitment":     client_commitment,
         "deletion_request_hash": deletion_hash,
         "original_model_hash":   orig_hash,
@@ -248,6 +214,8 @@ def open_metric_commitments(
     certificate: Dict,
     revealed_metrics: Dict[str, float],
     salt_hex: str,
+    *,
+    require_complete: bool = False,
 ) -> Dict[str, bool]:
     """
     Verify that *revealed_metrics* match the commitments in the certificate.
@@ -259,14 +227,12 @@ def open_metric_commitments(
     Returns:
         {metric_name: True/False} — True means commitment verified.
     """
-    results = {}
-    for name, value in revealed_metrics.items():
-        if name not in certificate.get("metric_commitments", {}):
-            results[name] = False
-            continue
-        commitment = certificate["metric_commitments"][name]
-        results[name] = verify_metric_commitment(name, value, commitment, salt_hex)
-    return results
+    return _open_metric_commitments(
+        certificate,
+        revealed_metrics,
+        salt_hex,
+        require_complete=require_complete,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -374,6 +340,11 @@ def validate_protected_certificate(certificate: Dict) -> Dict[str, Any]:
                 f"verification_outcome must be one of {allowed}, "
                 f"got '{certificate['verification_outcome']}'"
             )
+    if "model_version" in certificate and (
+        not isinstance(certificate["model_version"], str)
+        or not certificate["model_version"]
+    ):
+        errors.append("model_version must be a non-empty string when present")
 
     if "metric_commitments" in certificate:
         if not isinstance(certificate["metric_commitments"], dict):

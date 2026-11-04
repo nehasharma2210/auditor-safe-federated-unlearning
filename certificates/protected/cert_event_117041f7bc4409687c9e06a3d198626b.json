@@ -1,0 +1,29 @@
+{
+  "client_commitment": "4fd4cb6f448baca523b378b514c3413fbb76f0d522887b3d60feae333107a29a",
+  "deletion_request_hash": "1ade3f59e30b364dc429b47610e4406478dccf00bdfbcfc93f832fde4939b13b",
+  "event_id": "117041f7bc4409687c9e06a3d198626b",
+  "event_sequence": 8,
+  "method": "federaser",
+  "metric_commitments": {
+    "forget_client_id": "ec77099ec9124d747c9593981da10eccd205d46275a364a2dd6844d25c32dffe",
+    "forget_client_num_samples": "e7d2f27f360a17c25620f2c55f9495f32b86c414d3c6088bc60e1a3944a95315",
+    "forgetting_score": "4e5a4d068e66d15b7f3c58b2d0c89061f3aa80e86f62ef7f736769ebe9282a97",
+    "original_forget_accuracy": "674f483093e1a451be1044e770c21a9eb0ba0da93eb45984f3f924eb5be4331e",
+    "original_forget_f1": "f0c5b912bdce240d28016f3d1b989be8740b8ceb2b72c58ee761d87a2cdb47f8",
+    "original_global_accuracy": "9b0451bbf493149567fbd3b2e45f47406b58a154d5ddba23d700e0eadf064f8d",
+    "original_global_f1": "e5c903101726ab08beadc8086e3b55b5209cfdcf1d72a9de003132d595d6c958",
+    "original_global_loss": "04c90980aa7b3757e37ef60a4f54c862bbc5764681dd0f5f3a838875153a7165",
+    "prediction_agreement_forget_set": "78d39cb70f954556f9db62932cdb8bd3af99e9b120a3fffe5fabb04341f3367c",
+    "unlearned_forget_accuracy": "5501bd83d666b291fa603be2364dfd00255ee37b9a22638a8e69df7e8fd700b5",
+    "unlearned_forget_f1": "ea49ce7da3a9f693c669d3e010bb8f8322584767c6afbcdaf8338eed9c6c8d1a",
+    "unlearned_global_accuracy": "626ab73ad06f08468db5e4802301953b976ec1afaccf28e09c991a18586fd401",
+    "unlearned_global_f1": "1081c95e1f9d1eeb5f49e2ae46b9823ab3dcee21bc8263d15d7f6e8c8245aa06",
+    "unlearned_global_loss": "1fb70cf84e11e252e63055819243b27956b2683af7c7cbbb215d06d988edade8",
+    "weight_divergence_mean_l2": "0330a84566879d99ce99ecb19f328286d6fff05f1a97411bb5222476402a2bae"
+  },
+  "original_model_hash": "6b6e8240ae4ec5356b07a761191f814cb74ff7a0a0acdb38abca03a1ff91d780",
+  "schema_version": "2.0-protected",
+  "timestamp": "2026-11-04T10:10:19.123586+00:00",
+  "unlearned_model_hash": "d801db24f859c1bedffd3cce304d1586a3b595053902e47eeede1ce68e20856f",
+  "verification_outcome": "PASS"
+}

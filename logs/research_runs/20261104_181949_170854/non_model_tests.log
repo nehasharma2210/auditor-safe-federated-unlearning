@@ -1,0 +1,34 @@
+...F                                                                     [100%]
+================================== FAILURES ===================================
+______ TestPlotSingleVsComposed.test_plots_one_event_composition_result _______
+
+self = <tests.test_leakage_analysis.TestPlotSingleVsComposed testMethod=test_plots_one_event_composition_result>
+
+    def test_plots_one_event_composition_result(self):
+        result = {
+            "leakage_advantage_nonadaptive": {"1": {"mean": 0.1, "std": 0.0}},
+            "leakage_auc_nonadaptive": {"1": {"mean": 0.6, "std": 0.0}},
+            "leakage_advantage_adaptive": {"1": {"mean": 0.1, "std": 0.0}},
+            "leakage_auc_adaptive": {"1": {"mean": 0.6, "std": 0.0}},
+        }
+    
+        with tempfile.TemporaryDirectory() as tmpdir:
+            output = Path(tmpdir) / "single_vs_composed.png"
+    
+>           plot_single_vs_composed(result, output)
+
+tests\test_leakage_analysis.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+analysis\leakage_analysis.py:121: in plot_single_vs_composed
+    plt = _get_plt()
+          ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _get_plt():
+>       import matplotlib
+E       ModuleNotFoundError: No module named 'matplotlib'
+
+analysis\leakage_analysis.py:38: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_leakage_analysis.py::TestPlotSingleVsComposed::test_plots_one_event_composition_result
+1 failed, 3 passed in 1.16s

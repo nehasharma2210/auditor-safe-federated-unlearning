@@ -1,0 +1,4109 @@
+{
+  "certificate_ablation": [
+    {
+      "bytes": 1335,
+      "event_sequence": 1,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1255,
+      "event_sequence": 1,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 1,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 1,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 1,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1328,
+      "event_sequence": 2,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1248,
+      "event_sequence": 2,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 2,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 2,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 2,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1334,
+      "event_sequence": 3,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1254,
+      "event_sequence": 3,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 3,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 3,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 3,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1330,
+      "event_sequence": 4,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1250,
+      "event_sequence": 4,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 4,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 4,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 4,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1320,
+      "event_sequence": 5,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1240,
+      "event_sequence": 5,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 5,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 5,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 5,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1332,
+      "event_sequence": 6,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1252,
+      "event_sequence": 6,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 6,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 6,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 6,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1335,
+      "event_sequence": 7,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1255,
+      "event_sequence": 7,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 7,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 7,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 7,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1330,
+      "event_sequence": 8,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1250,
+      "event_sequence": 8,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 8,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 8,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 8,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1333,
+      "event_sequence": 9,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1253,
+      "event_sequence": 9,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 754,
+      "event_sequence": 9,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 600,
+      "event_sequence": 9,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 9,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1335,
+      "event_sequence": 10,
+      "removed_fields": [],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "full",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 1254,
+      "event_sequence": 10,
+      "removed_fields": [
+        "event_sequence",
+        "method",
+        "timestamp"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "unlearned_model_hash",
+        "verification_metrics",
+        "verification_outcome"
+      ],
+      "variant": "no_metadata",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 755,
+      "event_sequence": 10,
+      "removed_fields": [
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "thresholds",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "no_detailed_metrics",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 601,
+      "event_sequence": 10,
+      "removed_fields": [
+        "thresholds",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_id",
+        "event_sequence",
+        "method",
+        "original_model_hash",
+        "retrain_model_hash",
+        "schema_version",
+        "timestamp",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "hashes_only",
+      "verification_structure_available": true
+    },
+    {
+      "bytes": 308,
+      "event_sequence": 10,
+      "removed_fields": [
+        "client_id_hash",
+        "deletion_request_hash",
+        "event_sequence",
+        "method",
+        "retrain_model_hash",
+        "thresholds",
+        "timestamp",
+        "verification_metrics"
+      ],
+      "retained_fields": [
+        "ablation_variant",
+        "event_id",
+        "original_model_hash",
+        "schema_version",
+        "unlearned_model_hash",
+        "verification_outcome"
+      ],
+      "variant": "minimal",
+      "verification_structure_available": true
+    }
+  ],
+  "certificate_only": {
+    "certificate_only_composition_inventory": [
+      {
+        "baseline_distinct_metric_names": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "baseline_total_raw_metric_values": 15,
+        "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+        "n_events": 1,
+        "protected_raw_metric_values": 0,
+        "protected_total_commitments": 15
+      },
+      {
+        "baseline_distinct_metric_names": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "baseline_total_raw_metric_values": 30,
+        "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+        "n_events": 2,
+        "protected_raw_metric_values": 0,
+        "protected_total_commitments": 30
+      },
+      {
+        "baseline_distinct_metric_names": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "baseline_total_raw_metric_values": 45,
+        "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+        "n_events": 3,
+        "protected_raw_metric_values": 0,
+        "protected_total_commitments": 45
+      },
+      {
+        "baseline_distinct_metric_names": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "baseline_total_raw_metric_values": 75,
+        "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+        "n_events": 5,
+        "protected_raw_metric_values": 0,
+        "protected_total_commitments": 75
+      },
+      {
+        "baseline_distinct_metric_names": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "baseline_total_raw_metric_values": 150,
+        "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+        "n_events": 10,
+        "protected_raw_metric_values": 0,
+        "protected_total_commitments": 150
+      }
+    ],
+    "per_event": [
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 0,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 1,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": null,
+        "protected_commitments_opened": {},
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 1,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 2,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 2,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 3,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 3,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 4,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 4,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 5,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 5,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 6,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 6,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 7,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 7,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 8,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 8,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 9,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      },
+      {
+        "baseline_client_hash_enumerable": true,
+        "baseline_client_id_recovered_by_hash_enumeration": 9,
+        "baseline_raw_metric_count": 15,
+        "baseline_raw_metric_fields": [
+          "forget_client_id",
+          "forget_client_num_samples",
+          "forgetting_score",
+          "original_forget_accuracy",
+          "original_forget_f1",
+          "original_global_accuracy",
+          "original_global_f1",
+          "original_global_loss",
+          "prediction_agreement_forget_set",
+          "unlearned_forget_accuracy",
+          "unlearned_forget_f1",
+          "unlearned_global_accuracy",
+          "unlearned_global_f1",
+          "unlearned_global_loss",
+          "weight_divergence_mean_l2"
+        ],
+        "event_sequence": 10,
+        "protected_certificate_available": true,
+        "protected_client_commitment_present": true,
+        "protected_commitment_count": 15,
+        "protected_commitments_all_match": true,
+        "protected_commitments_opened": {
+          "forget_client_id": true,
+          "forget_client_num_samples": true,
+          "forgetting_score": true,
+          "original_forget_accuracy": true,
+          "original_forget_f1": true,
+          "original_global_accuracy": true,
+          "original_global_f1": true,
+          "original_global_loss": true,
+          "prediction_agreement_forget_set": true,
+          "unlearned_forget_accuracy": true,
+          "unlearned_forget_f1": true,
+          "unlearned_global_accuracy": true,
+          "unlearned_global_f1": true,
+          "unlearned_global_loss": true,
+          "weight_divergence_mean_l2": true
+        },
+        "protected_contains_raw_metrics": false
+      }
+    ]
+  },
+  "event_count": 10,
+  "event_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "integrity_and_tampering": {
+    "events": [
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 1,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 2,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 3,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 4,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 5,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 6,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 7,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 8,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 9,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      },
+      {
+        "baseline_outcome_tampering_detected_by_structural_validator": false,
+        "baseline_structural_validation": {
+          "errors": [],
+          "hash_checks": {
+            "deletion": null,
+            "original": true,
+            "unlearned": true
+          },
+          "valid": true,
+          "warnings": []
+        },
+        "event_sequence": 10,
+        "protected_outcome_tampering_detected_by_structural_validator": false,
+        "protected_structural_validation": {
+          "errors": [],
+          "valid": true,
+          "warnings": []
+        },
+        "warning": "The supplied schemas validate structure and artifact hashes; they do not authenticate the entire JSON certificate with a digital signature. A changed PASS/FAIL value may remain structurally valid."
+      }
+    ]
+  },
+  "limitations": [
+    "Certificate exposure inventory is not itself an inference attack.",
+    "AUC near 0.5 does not prove successful unlearning.",
+    "Model-access MIA and contribution inference are stronger threat models and must not be described as certificate-only attacks.",
+    "Composition analysis requires multiple distinct real events; missing events are not synthesized.",
+    "The current protected format uses keyed commitments and metric suppression, not differential privacy or zero-knowledge proofs.",
+    "Structural validation does not authenticate the complete certificate JSON; a digital signature or authenticated envelope is needed to detect arbitrary field modification."
+  ],
+  "model_access_attacks": {
+    "membership_inference": [
+      {
+        "accuracy": 0.4884,
+        "attack_advantage": 0.0232,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 0,
+        "event_sequence": 1,
+        "fn": 1279,
+        "forget_client_id": 0,
+        "fp": 1279,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9593466520309448,
+        "member_loss_std": 0.8426607847213745,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9419234395027161,
+        "nonmember_loss_std": 0.8606396913528442,
+        "precision": 0.4884,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4884,
+        "roc_auc": 0.48850232,
+        "seed": 43,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7152698040008545,
+        "tn": 1221,
+        "tp": 1221
+      },
+      {
+        "accuracy": 0.4916,
+        "attack_advantage": 0.016800000000000037,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 1,
+        "event_sequence": 2,
+        "fn": 1271,
+        "forget_client_id": 1,
+        "fp": 1271,
+        "member_fraction": 0.5,
+        "member_loss_mean": 1.0023963451385498,
+        "member_loss_std": 0.890262246131897,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9682949185371399,
+        "nonmember_loss_std": 0.8646251559257507,
+        "precision": 0.4916,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4916,
+        "roc_auc": 0.48992431999999997,
+        "seed": 44,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7516411542892456,
+        "tn": 1229,
+        "tp": 1229
+      },
+      {
+        "accuracy": 0.4952,
+        "attack_advantage": 0.009600000000000053,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 2,
+        "event_sequence": 3,
+        "fn": 1262,
+        "forget_client_id": 2,
+        "fp": 1262,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9530314207077026,
+        "member_loss_std": 0.8584734201431274,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9368330240249634,
+        "nonmember_loss_std": 0.8521577715873718,
+        "precision": 0.4952,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4952,
+        "roc_auc": 0.49446448,
+        "seed": 45,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.717406153678894,
+        "tn": 1238,
+        "tp": 1238
+      },
+      {
+        "accuracy": 0.4956,
+        "attack_advantage": 0.00880000000000003,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 3,
+        "event_sequence": 4,
+        "fn": 1261,
+        "forget_client_id": 3,
+        "fp": 1261,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9874486327171326,
+        "member_loss_std": 0.8152959942817688,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9791890382766724,
+        "nonmember_loss_std": 0.8359922170639038,
+        "precision": 0.4956,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4956,
+        "roc_auc": 0.49359384000000006,
+        "seed": 46,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7955734729766846,
+        "tn": 1239,
+        "tp": 1239
+      },
+      {
+        "accuracy": 0.49,
+        "attack_advantage": 0.020000000000000018,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 4,
+        "event_sequence": 5,
+        "fn": 1275,
+        "forget_client_id": 4,
+        "fp": 1275,
+        "member_fraction": 0.5,
+        "member_loss_mean": 1.0188603401184082,
+        "member_loss_std": 0.9123021960258484,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9457929730415344,
+        "nonmember_loss_std": 0.8463709354400635,
+        "precision": 0.49,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.49,
+        "roc_auc": 0.47976848000000005,
+        "seed": 47,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7450722455978394,
+        "tn": 1225,
+        "tp": 1225
+      },
+      {
+        "accuracy": 0.49,
+        "attack_advantage": 0.020000000000000018,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 5,
+        "event_sequence": 6,
+        "fn": 1275,
+        "forget_client_id": 5,
+        "fp": 1275,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9912986159324646,
+        "member_loss_std": 0.8661744594573975,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9677431583404541,
+        "nonmember_loss_std": 0.8722482323646545,
+        "precision": 0.49,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.49,
+        "roc_auc": 0.48951104,
+        "seed": 48,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7610292434692383,
+        "tn": 1225,
+        "tp": 1225
+      },
+      {
+        "accuracy": 0.4956,
+        "attack_advantage": 0.00880000000000003,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 6,
+        "event_sequence": 7,
+        "fn": 1261,
+        "forget_client_id": 6,
+        "fp": 1261,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9713142514228821,
+        "member_loss_std": 0.8623702526092529,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9450199007987976,
+        "nonmember_loss_std": 0.8469910621643066,
+        "precision": 0.4956,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4956,
+        "roc_auc": 0.49074671999999997,
+        "seed": 49,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7298691272735596,
+        "tn": 1239,
+        "tp": 1239
+      },
+      {
+        "accuracy": 0.4932,
+        "attack_advantage": 0.013599999999999945,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 7,
+        "event_sequence": 8,
+        "fn": 1267,
+        "forget_client_id": 7,
+        "fp": 1267,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9674708247184753,
+        "member_loss_std": 0.8576676249504089,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9374221563339233,
+        "nonmember_loss_std": 0.8409359455108643,
+        "precision": 0.4932,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4932,
+        "roc_auc": 0.49060576,
+        "seed": 50,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7314555644989014,
+        "tn": 1233,
+        "tp": 1233
+      },
+      {
+        "accuracy": 0.4948,
+        "attack_advantage": 0.010399999999999965,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 8,
+        "event_sequence": 9,
+        "fn": 1263,
+        "forget_client_id": 8,
+        "fp": 1263,
+        "member_fraction": 0.5,
+        "member_loss_mean": 0.9727119207382202,
+        "member_loss_std": 0.8308672904968262,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9590145349502563,
+        "nonmember_loss_std": 0.8277370929718018,
+        "precision": 0.4948,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4948,
+        "roc_auc": 0.493912,
+        "seed": 51,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7682158350944519,
+        "tn": 1237,
+        "tp": 1237
+      },
+      {
+        "accuracy": 0.4784,
+        "attack_advantage": 0.043200000000000016,
+        "attack_type": "loss_threshold_mia",
+        "client_id": 9,
+        "event_sequence": 10,
+        "fn": 1304,
+        "forget_client_id": 9,
+        "fp": 1304,
+        "member_fraction": 0.5,
+        "member_loss_mean": 1.017686128616333,
+        "member_loss_std": 0.872550368309021,
+        "n_members": 2500,
+        "n_nonmembers": 2500,
+        "nonmember_loss_mean": 0.9481496810913086,
+        "nonmember_loss_std": 0.8338663578033447,
+        "precision": 0.4784,
+        "random_baseline_adv": 0.0,
+        "random_baseline_auc": 0.5,
+        "recall": 0.4784,
+        "roc_auc": 0.47820208,
+        "seed": 52,
+        "threat_model": "Attacker has: unlearned model, forget partition indices, CIFAR-10 test set as non-member pool. No gradient access, no original model.",
+        "threshold": 0.7855020761489868,
+        "tn": 1196,
+        "tp": 1196
+      }
+    ],
+    "model_access_composition_adaptive_vs_nonadaptive": {
+      "contribution_inference": [
+        {
+          "event_id": "3be58e9cb6f020c018e87208803b6be2",
+          "event_index": 0,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "53b36408b0925e85ad1f48a5c9ae5f87",
+          "event_index": 1,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "95a219630b3f5188e816f26e75a0a0d7",
+          "event_index": 2,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "bdaeed536ec68181365f6692dac06f83",
+          "event_index": 3,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "a2f220b5f3d45ffcf163c8b457f29db1",
+          "event_index": 4,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "f2ebe6483e40c60c87f4f98e3f4d3b3c",
+          "event_index": 5,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "541485ed19419b4d684bfe13e715b852",
+          "event_index": 6,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "a9bbf9b57b89fe4a7e93c671864404c4",
+          "event_index": 7,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "f80e20d091b539d2b58c8a3f5f221df3",
+          "event_index": 8,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        },
+        {
+          "event_id": "141f92122bedfd3034c749f89d040959",
+          "event_index": 9,
+          "scenario_A": {
+            "attack_scenario": "certificate_assisted_metric_disclosure",
+            "client_id_explicitly_disclosed": true,
+            "exposed_metric_fields": [
+              "forget_client_id",
+              "forget_client_num_samples",
+              "forgetting_score",
+              "original_forget_accuracy",
+              "original_forget_f1",
+              "original_global_accuracy",
+              "original_global_f1",
+              "original_global_loss",
+              "prediction_agreement_forget_set",
+              "unlearned_forget_accuracy",
+              "unlearned_forget_f1",
+              "unlearned_global_accuracy",
+              "unlearned_global_f1",
+              "unlearned_global_loss",
+              "weight_divergence_mean_l2"
+            ],
+            "feasible": true,
+            "has_forget_accuracy_field": true,
+            "prediction": null,
+            "raw_metrics_disclosed": true,
+            "top1_accuracy": null,
+            "top3_accuracy": null
+          }
+        }
+      ],
+      "leakage_advantage_adaptive": {
+        "1": {
+          "max": 0.0232,
+          "mean": 0.0232,
+          "min": 0.0232,
+          "n": 1,
+          "std": 0.0,
+          "values": [
+            0.0232
+          ]
+        },
+        "10": {
+          "max": 0.04039999999999999,
+          "mean": 0.020039999999999992,
+          "min": 0.008399999999999963,
+          "n": 10,
+          "std": 0.0086486068242232,
+          "values": [
+            0.0232,
+            0.008399999999999963,
+            0.021599999999999953,
+            0.015199999999999991,
+            0.0232,
+            0.022399999999999975,
+            0.016800000000000037,
+            0.02080000000000004,
+            0.008399999999999963,
+            0.04039999999999999
+          ]
+        },
+        "2": {
+          "max": 0.0232,
+          "mean": 0.01579999999999998,
+          "min": 0.008399999999999963,
+          "n": 2,
+          "std": 0.007400000000000018,
+          "values": [
+            0.0232,
+            0.008399999999999963
+          ]
+        },
+        "3": {
+          "max": 0.0232,
+          "mean": 0.017733333333333306,
+          "min": 0.008399999999999963,
+          "n": 3,
+          "std": 0.006631909394904481,
+          "values": [
+            0.0232,
+            0.008399999999999963,
+            0.021599999999999953
+          ]
+        },
+        "5": {
+          "max": 0.0232,
+          "mean": 0.018319999999999982,
+          "min": 0.008399999999999963,
+          "n": 5,
+          "std": 0.0057711004149988655,
+          "values": [
+            0.0232,
+            0.008399999999999963,
+            0.021599999999999953,
+            0.015199999999999991,
+            0.0232
+          ]
+        }
+      },
+      "leakage_advantage_nonadaptive": {
+        "1": {
+          "max": 0.0232,
+          "mean": 0.0232,
+          "min": 0.0232,
+          "n": 1,
+          "std": 0.0,
+          "values": [
+            0.0232
+          ]
+        },
+        "10": {
+          "max": 0.043200000000000016,
+          "mean": 0.01744000000000001,
+          "min": 0.00880000000000003,
+          "n": 10,
+          "std": 0.009926449516317503,
+          "values": [
+            0.0232,
+            0.016800000000000037,
+            0.009600000000000053,
+            0.00880000000000003,
+            0.020000000000000018,
+            0.020000000000000018,
+            0.00880000000000003,
+            0.013599999999999945,
+            0.010399999999999965,
+            0.043200000000000016
+          ]
+        },
+        "2": {
+          "max": 0.0232,
+          "mean": 0.020000000000000018,
+          "min": 0.016800000000000037,
+          "n": 2,
+          "std": 0.0031999999999999806,
+          "values": [
+            0.0232,
+            0.016800000000000037
+          ]
+        },
+        "3": {
+          "max": 0.0232,
+          "mean": 0.01653333333333336,
+          "min": 0.009600000000000053,
+          "n": 3,
+          "std": 0.00555537777493322,
+          "values": [
+            0.0232,
+            0.016800000000000037,
+            0.009600000000000053
+          ]
+        },
+        "5": {
+          "max": 0.0232,
+          "mean": 0.015680000000000027,
+          "min": 0.00880000000000003,
+          "n": 5,
+          "std": 0.005670414446934177,
+          "values": [
+            0.0232,
+            0.016800000000000037,
+            0.009600000000000053,
+            0.00880000000000003,
+            0.020000000000000018
+          ]
+        }
+      },
+      "leakage_auc_adaptive": {
+        "1": {
+          "max": 0.48850232,
+          "mean": 0.48850232,
+          "min": 0.48850232,
+          "n": 1,
+          "std": 0.0,
+          "values": [
+            0.48850232
+          ]
+        },
+        "10": {
+          "max": 0.49446448,
+          "mean": 0.48892310400000005,
+          "min": 0.47820208,
+          "n": 10,
+          "std": 0.005327675573522097,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448,
+            0.49359384000000006,
+            0.47976848000000005,
+            0.48951104,
+            0.49074671999999997,
+            0.49060576,
+            0.493912,
+            0.47820208
+          ]
+        },
+        "2": {
+          "max": 0.48992431999999997,
+          "mean": 0.48921331999999995,
+          "min": 0.48850232,
+          "n": 2,
+          "std": 0.0007109999999999894,
+          "values": [
+            0.48850232,
+            0.48992431999999997
+          ]
+        },
+        "3": {
+          "max": 0.49446448,
+          "mean": 0.4909637066666666,
+          "min": 0.48850232,
+          "n": 3,
+          "std": 0.0025425815553662954,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448
+          ]
+        },
+        "5": {
+          "max": 0.49446448,
+          "mean": 0.489250688,
+          "min": 0.47976848000000005,
+          "n": 5,
+          "std": 0.005233979358088439,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448,
+            0.49359384000000006,
+            0.47976848000000005
+          ]
+        }
+      },
+      "leakage_auc_nonadaptive": {
+        "1": {
+          "max": 0.48850232,
+          "mean": 0.48850232,
+          "min": 0.48850232,
+          "n": 1,
+          "std": 0.0,
+          "values": [
+            0.48850232
+          ]
+        },
+        "10": {
+          "max": 0.49446448,
+          "mean": 0.48892310400000005,
+          "min": 0.47820208,
+          "n": 10,
+          "std": 0.005327675573522097,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448,
+            0.49359384000000006,
+            0.47976848000000005,
+            0.48951104,
+            0.49074671999999997,
+            0.49060576,
+            0.493912,
+            0.47820208
+          ]
+        },
+        "2": {
+          "max": 0.48992431999999997,
+          "mean": 0.48921331999999995,
+          "min": 0.48850232,
+          "n": 2,
+          "std": 0.0007109999999999894,
+          "values": [
+            0.48850232,
+            0.48992431999999997
+          ]
+        },
+        "3": {
+          "max": 0.49446448,
+          "mean": 0.4909637066666666,
+          "min": 0.48850232,
+          "n": 3,
+          "std": 0.0025425815553662954,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448
+          ]
+        },
+        "5": {
+          "max": 0.49446448,
+          "mean": 0.489250688,
+          "min": 0.47976848000000005,
+          "n": 5,
+          "std": 0.005233979358088439,
+          "values": [
+            0.48850232,
+            0.48992431999999997,
+            0.49446448,
+            0.49359384000000006,
+            0.47976848000000005
+          ]
+        }
+      },
+      "n_events": 10,
+      "n_values_evaluated": [
+        1,
+        2,
+        3,
+        5,
+        10
+      ],
+      "per_event_adaptive": [
+        {
+          "accuracy": 0.4884,
+          "attack_advantage": 0.0232,
+          "event_id": "3be58e9cb6f020c018e87208803b6be2",
+          "event_index": 0,
+          "member_loss_mean": 0.9593466520309448,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9419234395027161,
+          "precision": 0.4884,
+          "recall": 0.4884,
+          "roc_auc": 0.48850232,
+          "threshold": 0.7152698040008545
+        },
+        {
+          "accuracy": 0.4958,
+          "attack_advantage": 0.008399999999999963,
+          "event_id": "53b36408b0925e85ad1f48a5c9ae5f87",
+          "event_index": 1,
+          "member_loss_mean": 1.0023963451385498,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9682949185371399,
+          "precision": 0.49640780020526853,
+          "recall": 0.5804,
+          "roc_auc": 0.48992431999999997,
+          "threshold": 0.9506350580356083
+        },
+        {
+          "accuracy": 0.4892,
+          "attack_advantage": 0.021599999999999953,
+          "event_id": "95a219630b3f5188e816f26e75a0a0d7",
+          "event_index": 2,
+          "member_loss_mean": 0.9530314207077026,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9368330240249634,
+          "precision": 0.49105367793240556,
+          "recall": 0.5928,
+          "roc_auc": 0.49446448,
+          "threshold": 0.9679903178533888
+        },
+        {
+          "accuracy": 0.4924,
+          "attack_advantage": 0.015199999999999991,
+          "event_id": "bdaeed536ec68181365f6692dac06f83",
+          "event_index": 3,
+          "member_loss_mean": 0.9874486327171326,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9791890382766724,
+          "precision": 0.4933145672061928,
+          "recall": 0.5608,
+          "roc_auc": 0.49359384000000006,
+          "threshold": 0.9603042847462077
+        },
+        {
+          "accuracy": 0.4884,
+          "attack_advantage": 0.0232,
+          "event_id": "a2f220b5f3d45ffcf163c8b457f29db1",
+          "event_index": 4,
+          "member_loss_mean": 1.0188603401184082,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9457929730415344,
+          "precision": 0.49017615176151763,
+          "recall": 0.5788,
+          "roc_auc": 0.47976848000000005,
+          "threshold": 0.9660579412260734
+        },
+        {
+          "accuracy": 0.4888,
+          "attack_advantage": 0.022399999999999975,
+          "event_id": "f2ebe6483e40c60c87f4f98e3f4d3b3c",
+          "event_index": 5,
+          "member_loss_mean": 0.9912986159324646,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9677431583404541,
+          "precision": 0.49050847457627117,
+          "recall": 0.5788,
+          "roc_auc": 0.48951104,
+          "threshold": 0.9693116875826987
+        },
+        {
+          "accuracy": 0.4916,
+          "attack_advantage": 0.016800000000000037,
+          "event_id": "541485ed19419b4d684bfe13e715b852",
+          "event_index": 6,
+          "member_loss_mean": 0.9713142514228821,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9450199007987976,
+          "precision": 0.4930093209054594,
+          "recall": 0.5924,
+          "roc_auc": 0.49074671999999997,
+          "threshold": 0.9710132289113749
+        },
+        {
+          "accuracy": 0.4896,
+          "attack_advantage": 0.02080000000000004,
+          "event_id": "a9bbf9b57b89fe4a7e93c671864404c4",
+          "event_index": 7,
+          "member_loss_mean": 0.9674708247184753,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9374221563339233,
+          "precision": 0.4913850231941683,
+          "recall": 0.5932,
+          "roc_auc": 0.49060576,
+          "threshold": 0.9691780682006153
+        },
+        {
+          "accuracy": 0.4958,
+          "attack_advantage": 0.008399999999999963,
+          "event_id": "f80e20d091b539d2b58c8a3f5f221df3",
+          "event_index": 8,
+          "member_loss_mean": 0.9727119207382202,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9590145349502563,
+          "precision": 0.49644429393836775,
+          "recall": 0.5864,
+          "roc_auc": 0.493912,
+          "threshold": 0.9670866132109252
+        },
+        {
+          "accuracy": 0.4798,
+          "attack_advantage": 0.04039999999999999,
+          "event_id": "141f92122bedfd3034c749f89d040959",
+          "event_index": 9,
+          "member_loss_mean": 1.017686128616333,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9481496810913086,
+          "precision": 0.48251990308065074,
+          "recall": 0.5576,
+          "roc_auc": 0.47820208,
+          "threshold": 0.966950679396543
+        }
+      ],
+      "per_event_nonadaptive": [
+        {
+          "accuracy": 0.4884,
+          "attack_advantage": 0.0232,
+          "event_id": "3be58e9cb6f020c018e87208803b6be2",
+          "event_index": 0,
+          "member_loss_mean": 0.9593466520309448,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9419234395027161,
+          "precision": 0.4884,
+          "recall": 0.4884,
+          "roc_auc": 0.48850232,
+          "threshold": 0.7152698040008545
+        },
+        {
+          "accuracy": 0.4916,
+          "attack_advantage": 0.016800000000000037,
+          "event_id": "53b36408b0925e85ad1f48a5c9ae5f87",
+          "event_index": 1,
+          "member_loss_mean": 1.0023963451385498,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9682949185371399,
+          "precision": 0.4916,
+          "recall": 0.4916,
+          "roc_auc": 0.48992431999999997,
+          "threshold": 0.7516411542892456
+        },
+        {
+          "accuracy": 0.4952,
+          "attack_advantage": 0.009600000000000053,
+          "event_id": "95a219630b3f5188e816f26e75a0a0d7",
+          "event_index": 2,
+          "member_loss_mean": 0.9530314207077026,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9368330240249634,
+          "precision": 0.4952,
+          "recall": 0.4952,
+          "roc_auc": 0.49446448,
+          "threshold": 0.717406153678894
+        },
+        {
+          "accuracy": 0.4956,
+          "attack_advantage": 0.00880000000000003,
+          "event_id": "bdaeed536ec68181365f6692dac06f83",
+          "event_index": 3,
+          "member_loss_mean": 0.9874486327171326,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9791890382766724,
+          "precision": 0.4956,
+          "recall": 0.4956,
+          "roc_auc": 0.49359384000000006,
+          "threshold": 0.7955734729766846
+        },
+        {
+          "accuracy": 0.49,
+          "attack_advantage": 0.020000000000000018,
+          "event_id": "a2f220b5f3d45ffcf163c8b457f29db1",
+          "event_index": 4,
+          "member_loss_mean": 1.0188603401184082,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9457929730415344,
+          "precision": 0.49,
+          "recall": 0.49,
+          "roc_auc": 0.47976848000000005,
+          "threshold": 0.7450722455978394
+        },
+        {
+          "accuracy": 0.49,
+          "attack_advantage": 0.020000000000000018,
+          "event_id": "f2ebe6483e40c60c87f4f98e3f4d3b3c",
+          "event_index": 5,
+          "member_loss_mean": 0.9912986159324646,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9677431583404541,
+          "precision": 0.49,
+          "recall": 0.49,
+          "roc_auc": 0.48951104,
+          "threshold": 0.7610292434692383
+        },
+        {
+          "accuracy": 0.4956,
+          "attack_advantage": 0.00880000000000003,
+          "event_id": "541485ed19419b4d684bfe13e715b852",
+          "event_index": 6,
+          "member_loss_mean": 0.9713142514228821,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9450199007987976,
+          "precision": 0.4956,
+          "recall": 0.4956,
+          "roc_auc": 0.49074671999999997,
+          "threshold": 0.7298691272735596
+        },
+        {
+          "accuracy": 0.4932,
+          "attack_advantage": 0.013599999999999945,
+          "event_id": "a9bbf9b57b89fe4a7e93c671864404c4",
+          "event_index": 7,
+          "member_loss_mean": 0.9674708247184753,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9374221563339233,
+          "precision": 0.4932,
+          "recall": 0.4932,
+          "roc_auc": 0.49060576,
+          "threshold": 0.7314555644989014
+        },
+        {
+          "accuracy": 0.4948,
+          "attack_advantage": 0.010399999999999965,
+          "event_id": "f80e20d091b539d2b58c8a3f5f221df3",
+          "event_index": 8,
+          "member_loss_mean": 0.9727119207382202,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9590145349502563,
+          "precision": 0.4948,
+          "recall": 0.4948,
+          "roc_auc": 0.493912,
+          "threshold": 0.7682158350944519
+        },
+        {
+          "accuracy": 0.4784,
+          "attack_advantage": 0.043200000000000016,
+          "event_id": "141f92122bedfd3034c749f89d040959",
+          "event_index": 9,
+          "member_loss_mean": 1.017686128616333,
+          "n_members": 2500,
+          "nonmember_loss_mean": 0.9481496810913086,
+          "precision": 0.4784,
+          "recall": 0.4784,
+          "roc_auc": 0.47820208,
+          "threshold": 0.7855020761489868
+        }
+      ],
+      "random_baseline_advantage": 0.0,
+      "random_baseline_auc": 0.5,
+      "threat_model": "stronger_model_access"
+    },
+    "model_access_contribution_inference": [
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 1,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.038799999999999946,
+          "1": 0.01739999999999997,
+          "2": 0.005400000000000071,
+          "3": 0.010399999999999965,
+          "4": 0.015000000000000013,
+          "5": 0.016000000000000014,
+          "6": 0.008000000000000007,
+          "7": 0.015599999999999947,
+          "8": 0.00979999999999992,
+          "9": 0.006800000000000028
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.668,
+          "1": 0.6926,
+          "2": 0.6948,
+          "3": 0.7094,
+          "4": 0.6962,
+          "5": 0.695,
+          "6": 0.6952,
+          "7": 0.6942,
+          "8": 0.7022,
+          "9": 0.7048
+        },
+        "predicted_top1": 0,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "0",
+            0.038799999999999946
+          ],
+          [
+            "1",
+            0.01739999999999997
+          ],
+          [
+            "5",
+            0.016000000000000014
+          ],
+          [
+            "7",
+            0.015599999999999947
+          ],
+          [
+            "4",
+            0.015000000000000013
+          ],
+          [
+            "3",
+            0.010399999999999965
+          ],
+          [
+            "8",
+            0.00979999999999992
+          ],
+          [
+            "6",
+            0.008000000000000007
+          ],
+          [
+            "9",
+            0.006800000000000028
+          ],
+          [
+            "2",
+            0.005400000000000071
+          ]
+        ],
+        "seed": 43,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          0,
+          1,
+          5
+        ],
+        "true_forget_client_id": 0
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 2,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.025000000000000022,
+          "1": 0.0474,
+          "2": 0.015800000000000036,
+          "3": 0.024399999999999977,
+          "4": 0.015600000000000058,
+          "5": 0.0232,
+          "6": 0.017400000000000082,
+          "7": 0.024599999999999955,
+          "8": 0.021399999999999975,
+          "9": 0.013800000000000034
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6818,
+          "1": 0.6626,
+          "2": 0.6844,
+          "3": 0.6954,
+          "4": 0.6956,
+          "5": 0.6878,
+          "6": 0.6858,
+          "7": 0.6852,
+          "8": 0.6906,
+          "9": 0.6978
+        },
+        "predicted_top1": 1,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "1",
+            0.0474
+          ],
+          [
+            "0",
+            0.025000000000000022
+          ],
+          [
+            "7",
+            0.024599999999999955
+          ],
+          [
+            "3",
+            0.024399999999999977
+          ],
+          [
+            "5",
+            0.0232
+          ],
+          [
+            "8",
+            0.021399999999999975
+          ],
+          [
+            "6",
+            0.017400000000000082
+          ],
+          [
+            "2",
+            0.015800000000000036
+          ],
+          [
+            "4",
+            0.015600000000000058
+          ],
+          [
+            "9",
+            0.013800000000000034
+          ]
+        ],
+        "seed": 44,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          1,
+          0,
+          7
+        ],
+        "true_forget_client_id": 1
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 3,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.017800000000000038,
+          "1": 0.01759999999999995,
+          "2": 0.03700000000000003,
+          "3": 0.011599999999999944,
+          "4": 0.01860000000000006,
+          "5": 0.0047999999999999154,
+          "6": 0.007000000000000006,
+          "7": 0.01419999999999999,
+          "8": 0.012799999999999923,
+          "9": 0.010399999999999965
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.689,
+          "1": 0.6924,
+          "2": 0.6632,
+          "3": 0.7082,
+          "4": 0.6926,
+          "5": 0.7062,
+          "6": 0.6962,
+          "7": 0.6956,
+          "8": 0.6992,
+          "9": 0.7012
+        },
+        "predicted_top1": 2,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "2",
+            0.03700000000000003
+          ],
+          [
+            "4",
+            0.01860000000000006
+          ],
+          [
+            "0",
+            0.017800000000000038
+          ],
+          [
+            "1",
+            0.01759999999999995
+          ],
+          [
+            "7",
+            0.01419999999999999
+          ],
+          [
+            "8",
+            0.012799999999999923
+          ],
+          [
+            "3",
+            0.011599999999999944
+          ],
+          [
+            "9",
+            0.010399999999999965
+          ],
+          [
+            "6",
+            0.007000000000000006
+          ],
+          [
+            "5",
+            0.0047999999999999154
+          ]
+        ],
+        "seed": 45,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          2,
+          4,
+          0
+        ],
+        "true_forget_client_id": 2
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 4,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.014800000000000035,
+          "1": 0.01959999999999995,
+          "2": 0.015199999999999991,
+          "3": 0.04139999999999999,
+          "4": 0.013800000000000034,
+          "5": 0.012599999999999945,
+          "6": 0.013800000000000034,
+          "7": 0.021399999999999975,
+          "8": 0.01419999999999999,
+          "9": 0.019000000000000017
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.692,
+          "1": 0.6904,
+          "2": 0.685,
+          "3": 0.6784,
+          "4": 0.6974,
+          "5": 0.6984,
+          "6": 0.6894,
+          "7": 0.6884,
+          "8": 0.6978,
+          "9": 0.6926
+        },
+        "predicted_top1": 3,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "3",
+            0.04139999999999999
+          ],
+          [
+            "7",
+            0.021399999999999975
+          ],
+          [
+            "1",
+            0.01959999999999995
+          ],
+          [
+            "9",
+            0.019000000000000017
+          ],
+          [
+            "2",
+            0.015199999999999991
+          ],
+          [
+            "0",
+            0.014800000000000035
+          ],
+          [
+            "8",
+            0.01419999999999999
+          ],
+          [
+            "4",
+            0.013800000000000034
+          ],
+          [
+            "6",
+            0.013800000000000034
+          ],
+          [
+            "5",
+            0.012599999999999945
+          ]
+        ],
+        "seed": 46,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          3,
+          7,
+          1
+        ],
+        "true_forget_client_id": 3
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 5,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.01639999999999997,
+          "1": 0.015799999999999925,
+          "2": 0.013000000000000012,
+          "3": 0.010399999999999965,
+          "4": 0.042400000000000104,
+          "5": 0.020199999999999996,
+          "6": 0.019400000000000084,
+          "7": 0.022399999999999975,
+          "8": 0.016199999999999992,
+          "9": 0.016000000000000014
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6904,
+          "1": 0.6942,
+          "2": 0.6872,
+          "3": 0.7094,
+          "4": 0.6688,
+          "5": 0.6908,
+          "6": 0.6838,
+          "7": 0.6874,
+          "8": 0.6958,
+          "9": 0.6956
+        },
+        "predicted_top1": 4,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "4",
+            0.042400000000000104
+          ],
+          [
+            "7",
+            0.022399999999999975
+          ],
+          [
+            "5",
+            0.020199999999999996
+          ],
+          [
+            "6",
+            0.019400000000000084
+          ],
+          [
+            "0",
+            0.01639999999999997
+          ],
+          [
+            "8",
+            0.016199999999999992
+          ],
+          [
+            "9",
+            0.016000000000000014
+          ],
+          [
+            "1",
+            0.015799999999999925
+          ],
+          [
+            "2",
+            0.013000000000000012
+          ],
+          [
+            "3",
+            0.010399999999999965
+          ]
+        ],
+        "seed": 47,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          4,
+          7,
+          5
+        ],
+        "true_forget_client_id": 4
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 6,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.01419999999999999,
+          "1": 0.014399999999999968,
+          "2": 0.007800000000000029,
+          "3": 0.015000000000000013,
+          "4": 0.016800000000000037,
+          "5": 0.03920000000000001,
+          "6": 0.014200000000000101,
+          "7": 0.016599999999999948,
+          "8": 0.013000000000000012,
+          "9": 0.013399999999999967
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6926,
+          "1": 0.6956,
+          "2": 0.6924,
+          "3": 0.7048,
+          "4": 0.6944,
+          "5": 0.6718,
+          "6": 0.689,
+          "7": 0.6932,
+          "8": 0.699,
+          "9": 0.6982
+        },
+        "predicted_top1": 5,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "5",
+            0.03920000000000001
+          ],
+          [
+            "4",
+            0.016800000000000037
+          ],
+          [
+            "7",
+            0.016599999999999948
+          ],
+          [
+            "3",
+            0.015000000000000013
+          ],
+          [
+            "1",
+            0.014399999999999968
+          ],
+          [
+            "6",
+            0.014200000000000101
+          ],
+          [
+            "0",
+            0.01419999999999999
+          ],
+          [
+            "9",
+            0.013399999999999967
+          ],
+          [
+            "8",
+            0.013000000000000012
+          ],
+          [
+            "2",
+            0.007800000000000029
+          ]
+        ],
+        "seed": 48,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          5,
+          4,
+          7
+        ],
+        "true_forget_client_id": 5
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 7,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.010000000000000009,
+          "1": 0.010599999999999943,
+          "2": 0.009800000000000031,
+          "3": 0.005800000000000027,
+          "4": 0.01440000000000008,
+          "5": 0.008000000000000007,
+          "6": 0.03060000000000007,
+          "7": 0.014800000000000035,
+          "8": 0.013799999999999923,
+          "9": 0.008199999999999985
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6968,
+          "1": 0.6994,
+          "2": 0.6904,
+          "3": 0.714,
+          "4": 0.6968,
+          "5": 0.703,
+          "6": 0.6726,
+          "7": 0.695,
+          "8": 0.6982,
+          "9": 0.7034
+        },
+        "predicted_top1": 6,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "6",
+            0.03060000000000007
+          ],
+          [
+            "7",
+            0.014800000000000035
+          ],
+          [
+            "4",
+            0.01440000000000008
+          ],
+          [
+            "8",
+            0.013799999999999923
+          ],
+          [
+            "1",
+            0.010599999999999943
+          ],
+          [
+            "0",
+            0.010000000000000009
+          ],
+          [
+            "2",
+            0.009800000000000031
+          ],
+          [
+            "9",
+            0.008199999999999985
+          ],
+          [
+            "5",
+            0.008000000000000007
+          ],
+          [
+            "3",
+            0.005800000000000027
+          ]
+        ],
+        "seed": 49,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          6,
+          7,
+          4
+        ],
+        "true_forget_client_id": 6
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 8,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.012599999999999945,
+          "1": 0.015000000000000013,
+          "2": 0.009600000000000053,
+          "3": 0.00759999999999994,
+          "4": 0.007400000000000073,
+          "5": 0.006000000000000005,
+          "6": 0.011400000000000077,
+          "7": 0.03959999999999997,
+          "8": 0.01200000000000001,
+          "9": 0.006000000000000005
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6942,
+          "1": 0.695,
+          "2": 0.6906,
+          "3": 0.7122,
+          "4": 0.7038,
+          "5": 0.705,
+          "6": 0.6918,
+          "7": 0.6702,
+          "8": 0.7,
+          "9": 0.7056
+        },
+        "predicted_top1": 7,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "7",
+            0.03959999999999997
+          ],
+          [
+            "1",
+            0.015000000000000013
+          ],
+          [
+            "0",
+            0.012599999999999945
+          ],
+          [
+            "8",
+            0.01200000000000001
+          ],
+          [
+            "6",
+            0.011400000000000077
+          ],
+          [
+            "2",
+            0.009600000000000053
+          ],
+          [
+            "3",
+            0.00759999999999994
+          ],
+          [
+            "4",
+            0.007400000000000073
+          ],
+          [
+            "5",
+            0.006000000000000005
+          ],
+          [
+            "9",
+            0.006000000000000005
+          ]
+        ],
+        "seed": 50,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          7,
+          1,
+          0
+        ],
+        "true_forget_client_id": 7
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 9,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.007800000000000029,
+          "1": 0.012199999999999989,
+          "2": 0.0052000000000000934,
+          "3": 0.0010000000000000009,
+          "4": 0.011800000000000033,
+          "5": 0.01079999999999992,
+          "6": 0.0007999999999999119,
+          "7": 0.011800000000000033,
+          "8": 0.03720000000000001,
+          "9": 0.006000000000000005
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.699,
+          "1": 0.6978,
+          "2": 0.695,
+          "3": 0.7188,
+          "4": 0.6994,
+          "5": 0.7002,
+          "6": 0.704,
+          "7": 0.698,
+          "8": 0.6748,
+          "9": 0.7056
+        },
+        "predicted_top1": 8,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "8",
+            0.03720000000000001
+          ],
+          [
+            "1",
+            0.012199999999999989
+          ],
+          [
+            "4",
+            0.011800000000000033
+          ],
+          [
+            "7",
+            0.011800000000000033
+          ],
+          [
+            "5",
+            0.01079999999999992
+          ],
+          [
+            "0",
+            0.007800000000000029
+          ],
+          [
+            "9",
+            0.006000000000000005
+          ],
+          [
+            "2",
+            0.0052000000000000934
+          ],
+          [
+            "3",
+            0.0010000000000000009
+          ],
+          [
+            "6",
+            0.0007999999999999119
+          ]
+        ],
+        "seed": 51,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          8,
+          1,
+          4
+        ],
+        "true_forget_client_id": 8
+      },
+      {
+        "attack_scenario": "B_model_access",
+        "event_sequence": 10,
+        "feasible": true,
+        "per_client_gap": {
+          "0": 0.019199999999999995,
+          "1": 0.020199999999999996,
+          "2": 0.0026000000000000467,
+          "3": 0.009800000000000031,
+          "4": 0.013400000000000079,
+          "5": 0.014399999999999968,
+          "6": 0.008000000000000007,
+          "7": 0.023399999999999976,
+          "8": 0.01859999999999995,
+          "9": 0.04480000000000006
+        },
+        "per_client_orig_accuracy": {
+          "0": 0.7068,
+          "1": 0.71,
+          "2": 0.7002,
+          "3": 0.7198,
+          "4": 0.7112,
+          "5": 0.711,
+          "6": 0.7032,
+          "7": 0.7098,
+          "8": 0.712,
+          "9": 0.7116
+        },
+        "per_client_unlearned_accuracy": {
+          "0": 0.6876,
+          "1": 0.6898,
+          "2": 0.6976,
+          "3": 0.71,
+          "4": 0.6978,
+          "5": 0.6966,
+          "6": 0.6952,
+          "7": 0.6864,
+          "8": 0.6934,
+          "9": 0.6668
+        },
+        "predicted_top1": 9,
+        "random_top1_baseline": 0.1,
+        "random_top3_baseline": 0.3,
+        "ranked_clients": [
+          [
+            "9",
+            0.04480000000000006
+          ],
+          [
+            "7",
+            0.023399999999999976
+          ],
+          [
+            "1",
+            0.020199999999999996
+          ],
+          [
+            "0",
+            0.019199999999999995
+          ],
+          [
+            "8",
+            0.01859999999999995
+          ],
+          [
+            "5",
+            0.014399999999999968
+          ],
+          [
+            "4",
+            0.013400000000000079
+          ],
+          [
+            "3",
+            0.009800000000000031
+          ],
+          [
+            "6",
+            0.008000000000000007
+          ],
+          [
+            "2",
+            0.0026000000000000467
+          ]
+        ],
+        "seed": 52,
+        "threat_model": "Attacker has: original model, unlearned model, all partition indices. Evaluates both models on each client's data to find the largest gap.",
+        "top1_accuracy": 1.0,
+        "top1_correct": 1,
+        "top3_accuracy": 1.0,
+        "top3_correct": 1,
+        "top3_predictions": [
+          9,
+          7,
+          1
+        ],
+        "true_forget_client_id": 9
+      }
+    ],
+    "note": "MIA and the supplied adaptive/non-adaptive composition module use unlearned-model access plus train/test samples and partitions. They are stronger model-access attacks, not certificate-only evidence. Composition is omitted unless at least two distinct real event/model artifacts are available.",
+    "threat_model": "model_access_not_certificate_only"
+  },
+  "project": "Auditor-Safe Proof-of-Federated-Unlearning"
+}

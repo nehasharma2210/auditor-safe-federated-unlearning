@@ -1,0 +1,178 @@
+{
+  "events": 10,
+  "event_sequences": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "composition_inventory": [
+    {
+      "baseline_distinct_metric_names": [
+        "forget_client_id",
+        "forget_client_num_samples",
+        "forgetting_score",
+        "original_forget_accuracy",
+        "original_forget_f1",
+        "original_global_accuracy",
+        "original_global_f1",
+        "original_global_loss",
+        "prediction_agreement_forget_set",
+        "unlearned_forget_accuracy",
+        "unlearned_forget_f1",
+        "unlearned_global_accuracy",
+        "unlearned_global_f1",
+        "unlearned_global_loss",
+        "weight_divergence_mean_l2"
+      ],
+      "baseline_total_raw_metric_values": 15,
+      "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+      "n_events": 1,
+      "protected_raw_metric_values": 0,
+      "protected_total_commitments": 15
+    },
+    {
+      "baseline_distinct_metric_names": [
+        "forget_client_id",
+        "forget_client_num_samples",
+        "forgetting_score",
+        "original_forget_accuracy",
+        "original_forget_f1",
+        "original_global_accuracy",
+        "original_global_f1",
+        "original_global_loss",
+        "prediction_agreement_forget_set",
+        "unlearned_forget_accuracy",
+        "unlearned_forget_f1",
+        "unlearned_global_accuracy",
+        "unlearned_global_f1",
+        "unlearned_global_loss",
+        "weight_divergence_mean_l2"
+      ],
+      "baseline_total_raw_metric_values": 30,
+      "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+      "n_events": 2,
+      "protected_raw_metric_values": 0,
+      "protected_total_commitments": 30
+    },
+    {
+      "baseline_distinct_metric_names": [
+        "forget_client_id",
+        "forget_client_num_samples",
+        "forgetting_score",
+        "original_forget_accuracy",
+        "original_forget_f1",
+        "original_global_accuracy",
+        "original_global_f1",
+        "original_global_loss",
+        "prediction_agreement_forget_set",
+        "unlearned_forget_accuracy",
+        "unlearned_forget_f1",
+        "unlearned_global_accuracy",
+        "unlearned_global_f1",
+        "unlearned_global_loss",
+        "weight_divergence_mean_l2"
+      ],
+      "baseline_total_raw_metric_values": 45,
+      "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+      "n_events": 3,
+      "protected_raw_metric_values": 0,
+      "protected_total_commitments": 45
+    },
+    {
+      "baseline_distinct_metric_names": [
+        "forget_client_id",
+        "forget_client_num_samples",
+        "forgetting_score",
+        "original_forget_accuracy",
+        "original_forget_f1",
+        "original_global_accuracy",
+        "original_global_f1",
+        "original_global_loss",
+        "prediction_agreement_forget_set",
+        "unlearned_forget_accuracy",
+        "unlearned_forget_f1",
+        "unlearned_global_accuracy",
+        "unlearned_global_f1",
+        "unlearned_global_loss",
+        "weight_divergence_mean_l2"
+      ],
+      "baseline_total_raw_metric_values": 75,
+      "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+      "n_events": 5,
+      "protected_raw_metric_values": 0,
+      "protected_total_commitments": 75
+    },
+    {
+      "baseline_distinct_metric_names": [
+        "forget_client_id",
+        "forget_client_num_samples",
+        "forgetting_score",
+        "original_forget_accuracy",
+        "original_forget_f1",
+        "original_global_accuracy",
+        "original_global_f1",
+        "original_global_loss",
+        "prediction_agreement_forget_set",
+        "unlearned_forget_accuracy",
+        "unlearned_forget_f1",
+        "unlearned_global_accuracy",
+        "unlearned_global_f1",
+        "unlearned_global_loss",
+        "weight_divergence_mean_l2"
+      ],
+      "baseline_total_raw_metric_values": 150,
+      "interpretation": "Exposure inventory only; not an inference accuracy or proof of composition leakage.",
+      "n_events": 10,
+      "protected_raw_metric_values": 0,
+      "protected_total_commitments": 150
+    }
+  ],
+  "baseline_raw_metrics_per_event": 15,
+  "protected_raw_metrics_per_event": 0,
+  "protected_commitments_per_event": 15,
+  "membership_inference": {
+    "n_events": 10,
+    "mean_accuracy": 0.49128,
+    "mean_roc_auc": 0.488923104,
+    "mean_advantage": 0.01744000000000001,
+    "roc_auc_values": [
+      0.48850232,
+      0.48992431999999997,
+      0.49446448,
+      0.49359384000000006,
+      0.47976848000000005,
+      0.48951104,
+      0.49074671999999997,
+      0.49060576,
+      0.493912,
+      0.47820208
+    ]
+  },
+  "contribution_inference": {
+    "n_events": 0,
+    "mean_top1_accuracy": null,
+    "mean_top3_accuracy": null
+  },
+  "authentication": {
+    "authenticated_snapshots": 20,
+    "tamper_tests": 20,
+    "tampering_detected": 20
+  },
+  "commitment_opening": {
+    "available_events": 9,
+    "total_events": 10,
+    "all_available_sets_match": true
+  },
+  "ablation": {
+    "records": 50,
+    "structurally_sufficient": 50,
+    "independently_recomputable": 20
+  }
+}

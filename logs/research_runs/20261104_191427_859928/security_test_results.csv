@@ -1,0 +1,21 @@
+test_id,test,expected_result,actual_result,pass_fail,threat_model,explanation
+01,test_01_modified_verification_outcome,Rejected,REJECTED,PASS,Certificate collector,The signature binds the published verification outcome.
+02,test_02_modified_client_commitment,Rejected,REJECTED,PASS,Certificate collector,The complete protected certificate is authenticated.
+03,test_03_modified_metric_commitment,Rejected,REJECTED,PASS,Certificate collector,A changed commitment changes the signed certificate digest.
+04,test_04_modified_event_id,Rejected,REJECTED,PASS,Cross-event linkage attacker,The opaque event identifier is included in the signed payload.
+05,test_05_modified_event_sequence,Rejected,REJECTED,PASS,Replay attacker,The monotonic event sequence is included in the signed payload.
+06,test_06_modified_timestamp,Rejected,REJECTED,PASS,Certificate collector,The event timestamp is part of the authenticated certificate.
+07,test_07_modified_model_version,Rejected,REJECTED,PASS,Malicious server,The model version is included in the authenticated certificate.
+08,test_08_wrong_hmac_key,Rejected,REJECTED,PASS,Commitment verifier with an incorrect key,A client commitment cannot be opened with a different salt.
+09,test_09_wrong_ed25519_public_key,Rejected,REJECTED,PASS,Independent auditor,A signature is accepted only under its matching public key.
+10,test_10_invalid_ed25519_signature,Rejected,REJECTED,PASS,Certificate collector,An invalid detached signature raises InvalidSignature.
+11,test_11_replayed_certificate,Rejected,REJECTED,PASS,Replay attacker,Event identifiers and sequence numbers must be unique.
+12,test_12_duplicate_event_sequence,Rejected,REJECTED,PASS,Malicious server,Two certificates cannot claim the same event sequence.
+13,test_13_deleted_registry_entry,Rejected,REJECTED,PASS,Registry modifier,A missing entry breaks the chain or trusted-head checkpoint.
+14,test_14_reordered_events,Rejected,REJECTED,PASS,Registry modifier,"Reordering breaks the sequence, chain link, and signature."
+15,test_15_incorrect_client_opening,Rejected,REJECTED,PASS,Commitment opener,A commitment opened for a different client does not match.
+16,test_16_incorrect_metric_opening,Rejected,REJECTED,PASS,Commitment opener,A changed metric value does not match its commitment.
+17,test_17_incorrect_salt,Rejected,REJECTED,PASS,Commitment opener,A commitment opened with an incorrect salt does not match.
+18,test_18_partial_opening,Rejected,REJECTED,PASS,Commitment opener,Strict opening requires every committed metric exactly once.
+19,test_19_malicious_server_forge,Rejected,REJECTED,PASS,Malicious server without the trusted signing key,A fabricated PASS outcome cannot be substituted into a signed certificate.
+20,test_20_unauthorized_certificate_modification,Rejected,REJECTED,PASS,Unauthorized certificate modifier,Any changed certificate field invalidates the signed snapshot.

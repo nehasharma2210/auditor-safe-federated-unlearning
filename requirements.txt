@@ -25,5 +25,8 @@ matplotlib>=3.7.0
 # Configuration
 PyYAML>=6.0
 
+# Certificate authentication
+cryptography>=44.0
+
 # Testing
 pytest>=8.0.0

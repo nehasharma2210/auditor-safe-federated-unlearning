@@ -1,0 +1,82 @@
+{
+  "experiment": "cumulative_sequential_federaser",
+  "stage": 2,
+  "newly_deleted_client": 1,
+  "deletion_order": [
+    0,
+    1
+  ],
+  "cumulative_deleted_clients": [
+    0,
+    1
+  ],
+  "request_file": "data\\deletion_requests\\sequential\\event_2_deletion_client_1.json",
+  "federaser": {
+    "stage": 2,
+    "deleted_clients": [
+      0,
+      1
+    ],
+    "remaining_clients": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "num_rounds": 10,
+    "calibration_factors": {
+      "2": 0.8999999761581421,
+      "3": 0.8999999761581421,
+      "4": 0.8999999761581421,
+      "5": 0.8999999761581421,
+      "6": 0.8999999761581421,
+      "7": 0.8999999761581421,
+      "8": 0.8999999761581421,
+      "9": 0.8999999761581421
+    },
+    "unlearned_global_accuracy": 0.4972,
+    "unlearned_global_loss": 1.5733726678848268,
+    "reconstruction_time_sec": 0.25681567192077637,
+    "model_path": "models\\saved\\sequential\\sequential_model_after_stage_2.pt"
+  },
+  "verification_by_deleted_client": {
+    "0": {
+      "forget_client_id": 0,
+      "forget_client_num_samples": 5000,
+      "original_global_accuracy": 0.7009,
+      "original_global_loss": 0.8577010608673096,
+      "original_global_f1": 0.6973072446146655,
+      "unlearned_global_accuracy": 0.4972,
+      "unlearned_global_loss": 1.5733726678848268,
+      "unlearned_global_f1": 0.48103905461263424,
+      "original_forget_accuracy": 0.675,
+      "original_forget_f1": 0.670220418245869,
+      "unlearned_forget_accuracy": 0.4606,
+      "unlearned_forget_f1": 0.44577055850065833,
+      "forgetting_score": 0.21440000000000003,
+      "weight_divergence_mean_l2": 0.42349177068616783,
+      "prediction_agreement_forget_set": 0.5244
+    },
+    "1": {
+      "forget_client_id": 1,
+      "forget_client_num_samples": 5000,
+      "original_global_accuracy": 0.7009,
+      "original_global_loss": 0.8577010608673096,
+      "original_global_f1": 0.6973072446146655,
+      "unlearned_global_accuracy": 0.4972,
+      "unlearned_global_loss": 1.5733726678848268,
+      "unlearned_global_f1": 0.48103905461263424,
+      "original_forget_accuracy": 0.6752,
+      "original_forget_f1": 0.6721947439274737,
+      "unlearned_forget_accuracy": 0.4622,
+      "unlearned_forget_f1": 0.44792511117689243,
+      "forgetting_score": 0.21300000000000002,
+      "weight_divergence_mean_l2": 0.42349177068616783,
+      "prediction_agreement_forget_set": 0.5176
+    }
+  }
+}

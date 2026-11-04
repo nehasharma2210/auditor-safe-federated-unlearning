@@ -1,4 +1,5 @@
 # Step 2 Verification Note
+
 ## Files Created
 
 | File | Status |
@@ -41,6 +42,7 @@ Training log saved to: C:\MLDEMO\federated-unlearning\logs\training_log.json
 
 Step 2 complete. Ready for federated unlearning implementation.
 ```
+
 ## Artifact Verification
 
 | Check | Result |

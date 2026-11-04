@@ -1,0 +1,914 @@
+{
+    "dataset": "CIFAR-10",
+    "number_of_test_samples": 10000,
+    "number_of_classes": 10,
+    "device": "cpu",
+    "models": [
+        {
+            "model_name": "FedEraser_delete_0_1_alpha_1",
+            "model_path": "models\\saved\\calibration_ablation\\experiment_B_delete_0_1_alpha_1.pt",
+            "overall_accuracy": 0.10000000149011612,
+            "average_prediction_confidence": NaN,
+            "prediction_statistics": {
+                "distribution": {
+                    "airplane": {
+                        "count": 10000,
+                        "percentage": 100.0
+                    },
+                    "automobile": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "bird": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "cat": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "deer": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "dog": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "frog": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "horse": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "ship": {
+                        "count": 0,
+                        "percentage": 0.0
+                    },
+                    "truck": {
+                        "count": 0,
+                        "percentage": 0.0
+                    }
+                },
+                "entropy": -0.0,
+                "normalized_entropy": -0.0,
+                "effective_number_of_classes": 1.0,
+                "number_of_classes_predicted": 1,
+                "majority_class": "airplane",
+                "majority_class_percentage": 100.0
+            },
+            "actual_class_distribution": {
+                "airplane": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "automobile": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "bird": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "cat": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "deer": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "dog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "frog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "horse": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "ship": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "truck": {
+                    "count": 1000,
+                    "percentage": 10.0
+                }
+            },
+            "class_metrics": {
+                "airplane": {
+                    "true_samples": 1000,
+                    "predicted_samples": 10000,
+                    "true_positive": 1000,
+                    "precision": 0.1,
+                    "recall": 1.0,
+                    "f1_score": 0.18181818181818182
+                },
+                "automobile": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "bird": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "cat": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "deer": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "dog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "frog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "horse": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "ship": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                },
+                "truck": {
+                    "true_samples": 1000,
+                    "predicted_samples": 0,
+                    "true_positive": 0,
+                    "precision": 0.0,
+                    "recall": 0.0,
+                    "f1_score": 0.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ],
+                [
+                    1000,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            ]
+        },
+        {
+            "model_name": "FedEraser_delete_0_1_alpha_0.9",
+            "model_path": "models\\saved\\calibration_ablation\\experiment_C_delete_0_1_current_alpha.pt",
+            "overall_accuracy": 0.49720001220703125,
+            "average_prediction_confidence": 0.5850237011909485,
+            "prediction_statistics": {
+                "distribution": {
+                    "airplane": {
+                        "count": 2050,
+                        "percentage": 20.5
+                    },
+                    "automobile": {
+                        "count": 1218,
+                        "percentage": 12.179999351501465
+                    },
+                    "bird": {
+                        "count": 705,
+                        "percentage": 7.050000190734863
+                    },
+                    "cat": {
+                        "count": 682,
+                        "percentage": 6.820000171661377
+                    },
+                    "deer": {
+                        "count": 187,
+                        "percentage": 1.8700000047683716
+                    },
+                    "dog": {
+                        "count": 1238,
+                        "percentage": 12.380000114440918
+                    },
+                    "frog": {
+                        "count": 580,
+                        "percentage": 5.799999713897705
+                    },
+                    "horse": {
+                        "count": 309,
+                        "percentage": 3.0899999141693115
+                    },
+                    "ship": {
+                        "count": 978,
+                        "percentage": 9.779999732971191
+                    },
+                    "truck": {
+                        "count": 2053,
+                        "percentage": 20.530000686645508
+                    }
+                },
+                "entropy": 2.109462261199951,
+                "normalized_entropy": 0.9161278071002518,
+                "effective_number_of_classes": 8.243806838989258,
+                "number_of_classes_predicted": 10,
+                "majority_class": "truck",
+                "majority_class_percentage": 20.530000686645508
+            },
+            "actual_class_distribution": {
+                "airplane": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "automobile": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "bird": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "cat": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "deer": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "dog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "frog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "horse": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "ship": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "truck": {
+                    "count": 1000,
+                    "percentage": 10.0
+                }
+            },
+            "class_metrics": {
+                "airplane": {
+                    "true_samples": 1000,
+                    "predicted_samples": 2050,
+                    "true_positive": 756,
+                    "precision": 0.36878048780487804,
+                    "recall": 0.756,
+                    "f1_score": 0.49573770491803276
+                },
+                "automobile": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1218,
+                    "true_positive": 729,
+                    "precision": 0.5985221674876847,
+                    "recall": 0.729,
+                    "f1_score": 0.6573489630297565
+                },
+                "bird": {
+                    "true_samples": 1000,
+                    "predicted_samples": 705,
+                    "true_positive": 373,
+                    "precision": 0.5290780141843971,
+                    "recall": 0.373,
+                    "f1_score": 0.4375366568914956
+                },
+                "cat": {
+                    "true_samples": 1000,
+                    "predicted_samples": 682,
+                    "true_positive": 308,
+                    "precision": 0.45161290322580644,
+                    "recall": 0.308,
+                    "f1_score": 0.36623067776456597
+                },
+                "deer": {
+                    "true_samples": 1000,
+                    "predicted_samples": 187,
+                    "true_positive": 152,
+                    "precision": 0.8128342245989305,
+                    "recall": 0.152,
+                    "f1_score": 0.2561078348778433
+                },
+                "dog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1238,
+                    "true_positive": 609,
+                    "precision": 0.49192245557350567,
+                    "recall": 0.609,
+                    "f1_score": 0.5442359249329758
+                },
+                "frog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 580,
+                    "true_positive": 474,
+                    "precision": 0.8172413793103448,
+                    "recall": 0.474,
+                    "f1_score": 0.6
+                },
+                "horse": {
+                    "true_samples": 1000,
+                    "predicted_samples": 309,
+                    "true_positive": 226,
+                    "precision": 0.7313915857605178,
+                    "recall": 0.226,
+                    "f1_score": 0.34530175706646293
+                },
+                "ship": {
+                    "true_samples": 1000,
+                    "predicted_samples": 978,
+                    "true_positive": 637,
+                    "precision": 0.6513292433537833,
+                    "recall": 0.637,
+                    "f1_score": 0.6440849342770475
+                },
+                "truck": {
+                    "true_samples": 1000,
+                    "predicted_samples": 2053,
+                    "true_positive": 708,
+                    "precision": 0.34486117876278616,
+                    "recall": 0.708,
+                    "f1_score": 0.4638060923681624
+                }
+            },
+            "confusion_matrix": [
+                [
+                    756,
+                    47,
+                    14,
+                    14,
+                    1,
+                    2,
+                    3,
+                    0,
+                    88,
+                    75
+                ],
+                [
+                    41,
+                    729,
+                    0,
+                    4,
+                    0,
+                    3,
+                    3,
+                    0,
+                    37,
+                    183
+                ],
+                [
+                    230,
+                    31,
+                    373,
+                    63,
+                    10,
+                    113,
+                    30,
+                    9,
+                    46,
+                    95
+                ],
+                [
+                    127,
+                    36,
+                    41,
+                    308,
+                    5,
+                    254,
+                    15,
+                    6,
+                    35,
+                    173
+                ],
+                [
+                    267,
+                    24,
+                    153,
+                    73,
+                    152,
+                    88,
+                    47,
+                    51,
+                    35,
+                    110
+                ],
+                [
+                    69,
+                    14,
+                    47,
+                    82,
+                    1,
+                    609,
+                    4,
+                    16,
+                    19,
+                    139
+                ],
+                [
+                    73,
+                    35,
+                    47,
+                    103,
+                    3,
+                    40,
+                    474,
+                    1,
+                    33,
+                    191
+                ],
+                [
+                    241,
+                    25,
+                    28,
+                    26,
+                    15,
+                    120,
+                    3,
+                    226,
+                    16,
+                    300
+                ],
+                [
+                    194,
+                    75,
+                    2,
+                    7,
+                    0,
+                    6,
+                    0,
+                    0,
+                    637,
+                    79
+                ],
+                [
+                    52,
+                    202,
+                    0,
+                    2,
+                    0,
+                    3,
+                    1,
+                    0,
+                    32,
+                    708
+                ]
+            ]
+        },
+        {
+            "model_name": "Retraining_delete_0_1",
+            "model_path": "models\\saved\\retraining_reference\\retrain_excluding_clients_0_1.pt",
+            "overall_accuracy": 0.6980000138282776,
+            "average_prediction_confidence": 0.6745527982711792,
+            "prediction_statistics": {
+                "distribution": {
+                    "airplane": {
+                        "count": 1072,
+                        "percentage": 10.719999313354492
+                    },
+                    "automobile": {
+                        "count": 1025,
+                        "percentage": 10.25
+                    },
+                    "bird": {
+                        "count": 799,
+                        "percentage": 7.989999771118164
+                    },
+                    "cat": {
+                        "count": 887,
+                        "percentage": 8.869999885559082
+                    },
+                    "deer": {
+                        "count": 902,
+                        "percentage": 9.019999504089355
+                    },
+                    "dog": {
+                        "count": 1044,
+                        "percentage": 10.440000534057617
+                    },
+                    "frog": {
+                        "count": 1189,
+                        "percentage": 11.890000343322754
+                    },
+                    "horse": {
+                        "count": 986,
+                        "percentage": 9.859999656677246
+                    },
+                    "ship": {
+                        "count": 1098,
+                        "percentage": 10.980000495910645
+                    },
+                    "truck": {
+                        "count": 998,
+                        "percentage": 9.979999542236328
+                    }
+                },
+                "entropy": 2.296715497970581,
+                "normalized_entropy": 0.9974508534189461,
+                "effective_number_of_classes": 9.941475868225098,
+                "number_of_classes_predicted": 10,
+                "majority_class": "frog",
+                "majority_class_percentage": 11.890000343322754
+            },
+            "actual_class_distribution": {
+                "airplane": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "automobile": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "bird": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "cat": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "deer": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "dog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "frog": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "horse": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "ship": {
+                    "count": 1000,
+                    "percentage": 10.0
+                },
+                "truck": {
+                    "count": 1000,
+                    "percentage": 10.0
+                }
+            },
+            "class_metrics": {
+                "airplane": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1072,
+                    "true_positive": 753,
+                    "precision": 0.7024253731343284,
+                    "recall": 0.753,
+                    "f1_score": 0.726833976833977
+                },
+                "automobile": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1025,
+                    "true_positive": 834,
+                    "precision": 0.8136585365853658,
+                    "recall": 0.834,
+                    "f1_score": 0.8237037037037036
+                },
+                "bird": {
+                    "true_samples": 1000,
+                    "predicted_samples": 799,
+                    "true_positive": 502,
+                    "precision": 0.6282853566958698,
+                    "recall": 0.502,
+                    "f1_score": 0.5580878265703167
+                },
+                "cat": {
+                    "true_samples": 1000,
+                    "predicted_samples": 887,
+                    "true_positive": 472,
+                    "precision": 0.532130777903044,
+                    "recall": 0.472,
+                    "f1_score": 0.5002649708532061
+                },
+                "deer": {
+                    "true_samples": 1000,
+                    "predicted_samples": 902,
+                    "true_positive": 585,
+                    "precision": 0.6485587583148559,
+                    "recall": 0.585,
+                    "f1_score": 0.6151419558359622
+                },
+                "dog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1044,
+                    "true_positive": 616,
+                    "precision": 0.5900383141762452,
+                    "recall": 0.616,
+                    "f1_score": 0.6027397260273972
+                },
+                "frog": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1189,
+                    "true_positive": 833,
+                    "precision": 0.7005887300252313,
+                    "recall": 0.833,
+                    "f1_score": 0.7610781178620374
+                },
+                "horse": {
+                    "true_samples": 1000,
+                    "predicted_samples": 986,
+                    "true_positive": 745,
+                    "precision": 0.755578093306288,
+                    "recall": 0.745,
+                    "f1_score": 0.7502517623363545
+                },
+                "ship": {
+                    "true_samples": 1000,
+                    "predicted_samples": 1098,
+                    "true_positive": 847,
+                    "precision": 0.7714025500910747,
+                    "recall": 0.847,
+                    "f1_score": 0.80743565300286
+                },
+                "truck": {
+                    "true_samples": 1000,
+                    "predicted_samples": 998,
+                    "true_positive": 793,
+                    "precision": 0.7945891783567134,
+                    "recall": 0.793,
+                    "f1_score": 0.7937937937937938
+                }
+            },
+            "confusion_matrix": [
+                [
+                    753,
+                    22,
+                    28,
+                    14,
+                    10,
+                    4,
+                    11,
+                    7,
+                    112,
+                    39
+                ],
+                [
+                    21,
+                    834,
+                    5,
+                    9,
+                    0,
+                    0,
+                    11,
+                    2,
+                    32,
+                    86
+                ],
+                [
+                    97,
+                    5,
+                    502,
+                    57,
+                    106,
+                    81,
+                    94,
+                    30,
+                    15,
+                    13
+                ],
+                [
+                    30,
+                    12,
+                    69,
+                    472,
+                    54,
+                    192,
+                    107,
+                    33,
+                    15,
+                    16
+                ],
+                [
+                    41,
+                    5,
+                    58,
+                    54,
+                    585,
+                    43,
+                    87,
+                    106,
+                    18,
+                    3
+                ],
+                [
+                    18,
+                    3,
+                    57,
+                    178,
+                    44,
+                    616,
+                    22,
+                    45,
+                    12,
+                    5
+                ],
+                [
+                    6,
+                    2,
+                    34,
+                    46,
+                    41,
+                    20,
+                    833,
+                    5,
+                    10,
+                    3
+                ],
+                [
+                    20,
+                    4,
+                    35,
+                    35,
+                    53,
+                    80,
+                    10,
+                    745,
+                    2,
+                    16
+                ],
+                [
+                    61,
+                    37,
+                    6,
+                    8,
+                    2,
+                    5,
+                    7,
+                    3,
+                    847,
+                    24
+                ],
+                [
+                    25,
+                    101,
+                    5,
+                    14,
+                    7,
+                    3,
+                    7,
+                    10,
+                    35,
+                    793
+                ]
+            ]
+        }
+    ]
+}
