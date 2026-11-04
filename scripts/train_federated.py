@@ -55,6 +55,7 @@ from models.cnn import get_model
 from training.local_train import local_train
 from training.fedavg import fedavg_aggregate
 from training.evaluate import evaluate
+from utils.results_log import append_training_result
 
 
 # ---------------------------------------------------------------------------
@@ -179,6 +180,22 @@ def main() -> None:
             "test_loss":      test_loss,
             "elapsed_sec":    elapsed,
         })
+        append_training_result(
+            PROJECT_ROOT / cfg.get(
+                "results_markdown_path", "./logs/experiment_results.md"
+            ),
+            method="FedAvg",
+            phase="training",
+            round_idx=str(round_idx),
+            train_loss=avg_train_loss,
+            test_accuracy=accuracy,
+            test_loss=test_loss,
+            elapsed_sec=elapsed,
+            details=(
+                f"clients={num_clients}; local_epochs={cfg['local_epochs']}; "
+                f"learning_rate={cfg['learning_rate']}"
+            ),
+        )
 
     print("=" * 65)
 

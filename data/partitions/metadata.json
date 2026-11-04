@@ -1,9 +1,0 @@
-{
-  "dataset": "CIFAR10",
-  "num_clients": 10,
-  "partition_type": "iid",
-  "seed": 42,
-  "num_train": 50000,
-  "num_test": 10000,
-  "num_classes": 10
-}

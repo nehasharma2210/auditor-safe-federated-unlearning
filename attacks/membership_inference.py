@@ -1,19 +1,17 @@
 """
 attacks/membership_inference.py
 --------------------------------
-Membership inference attack against a certificate-exposed unlearning event.
+Model-access membership inference against an unlearned model.
 
 Threat model
 ------------
 Attacker knowledge:
-  - One baseline certificate (the "audit record" the attacker can read).
-  - The unlearned model state (loadable via unlearned_model_hash lookup
-    or direct path — in our experimental setting the attacker is given
-    the model path as a proxy for full certificate-based access).
-  - A reference dataset drawn from the same distribution (CIFAR-10 public
-    test set), but NOT the forget client's actual training data.
-  - The attacker does NOT have the original model weights, client gradients,
-    or training data. It uses only what the certificate exposes.
+  - The unlearned model checkpoint.
+  - The forget-client partition indices to select member candidates.
+  - A public test set as the non-member pool.
+  - No original model weights or client gradients.
+
+This is a stronger model-access experiment, not a certificate-only attack.
 
 Attacker goal:
   Predict whether a candidate sample s was in the forget client's

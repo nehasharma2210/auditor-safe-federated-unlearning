@@ -344,7 +344,7 @@ def federaser_unlearn(
     # ------------------------------------------------------------------
     unlearned_model = get_model(num_classes=int(config.get("num_classes", 10)))
     unlearned_model.load_state_dict(reconstructed_sd)
-    accuracy, _ = evaluate(unlearned_model, test_dataset, config)
+    accuracy, test_loss = evaluate(unlearned_model, test_dataset, config)
     print(f"[FedEraser] Unlearned model test accuracy: {accuracy * 100:.2f}%")
 
     # ------------------------------------------------------------------
@@ -364,5 +364,6 @@ def federaser_unlearn(
         "calibration_factors":      calibration_factors,
         "reconstruction_time_sec":  reconstruction_time,
         "unlearned_global_accuracy": accuracy,
+        "unlearned_global_loss":     test_loss,
         "calibration_epochs":       int(config.get("calibration_epochs", 1)),
     }

@@ -1,13 +1,12 @@
 """
 attacks/composition_attack.py
 ------------------------------
-Multi-certificate composition attack (central experiment).
+Multi-event model-access composition experiment (stronger threat model).
 
 Research question
 -----------------
-Does an auditor accumulate more information about forgotten clients as the
-number of unlearning certificates increases? Do attacks become stronger as
-n grows?
+Does an auditor with access to unlearned models and certificates perform
+better as the number of unlearning events grows? This is not certificate-only.
 
 Experimental design
 -------------------
@@ -17,8 +16,8 @@ certificate (baseline or protected). We then evaluate the attack at
 n = 1, 2, 3, 5, 10 certificates.
 
 For MIA (primary leakage metric):
-  - The composed attacker's view at n certificates is the union of n
-    unlearned models and their certificates.
+  - The composed attacker's view at n events includes n unlearned models and
+    their certificates.
   - We evaluate MIA on each forget client's member/non-member split as
     before, but now the attacker also uses the accumulated certificates as
     prior information.
@@ -105,12 +104,16 @@ class UnlearningEvent:
         certificate: Dict,
         event_index: int,
         seed: int = 42,
+        include_client_id_in_results: bool = False,
+        public_event_id: Optional[str] = None,
     ):
         self.client_id            = client_id
         self.unlearned_model_path = Path(unlearned_model_path)
         self.certificate          = certificate
         self.event_index          = event_index
         self.seed                 = seed
+        self.include_client_id_in_results = include_client_id_in_results
+        self.public_event_id      = public_event_id
 
 
 # ---------------------------------------------------------------------------
@@ -169,9 +172,8 @@ def _attack_single_event(
     roc_auc     = _roc_auc_from_scores(labels, -all_losses)
     advantage   = 2.0 * abs(cls_metrics["accuracy"] - 0.5)
 
-    return {
+    result = {
         "event_index":        event.event_index,
-        "client_id":          event.client_id,
         "n_members":          n_members,
         "threshold":          threshold,
         "accuracy":           cls_metrics["accuracy"],
@@ -184,6 +186,11 @@ def _attack_single_event(
         "member_losses_raw":  member_losses.tolist(),     # kept for adaptive calibration
         "nonmember_losses_raw": nonmember_losses.tolist(),
     }
+    if event.include_client_id_in_results:
+        result["client_id"] = event.client_id
+    if event.public_event_id is not None:
+        result["event_id"] = event.public_event_id
+    return result
 
 
 def _update_prior_stats(stats: Dict, event_result: Dict) -> Dict:
@@ -271,12 +278,16 @@ def run_composition_experiment(
     # --- Contribution inference (Scenario A per event) ---
     contrib_results: List[Dict] = []
     for event in events:
-        ca = certificate_metrics_attack(event.certificate, event.client_id)
-        contrib_results.append({
+        ca = certificate_metrics_attack(event.certificate)
+        contribution_result = {
             "event_index":   event.event_index,
-            "client_id":     event.client_id,
             "scenario_A":    ca,
-        })
+        }
+        if event.include_client_id_in_results:
+            contribution_result["client_id"] = event.client_id
+        if event.public_event_id is not None:
+            contribution_result["event_id"] = event.public_event_id
+        contrib_results.append(contribution_result)
 
     # --- L(n) curves ---
     def _leakage_curve(per_event: List[Dict], metric: str = "attack_advantage") -> Dict[int, Dict]:
@@ -309,6 +320,7 @@ def run_composition_experiment(
         return cleaned
 
     return {
+        "threat_model":                    "stronger_model_access",
         "n_events":                        len(events),
         "n_values_evaluated":              n_values,
         "per_event_nonadaptive":           _clean(per_event_results_nonadaptive),

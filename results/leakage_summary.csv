@@ -1,0 +1,2 @@
+n,adv_nonadaptive_mean,adv_nonadaptive_std,auc_nonadaptive_mean,auc_nonadaptive_std,adv_adaptive_mean,adv_adaptive_std,auc_adaptive_mean,auc_adaptive_std,random_baseline_adv,random_baseline_auc
+1,0.05679999999999996,0.0,0.452206,0.0,0.05679999999999996,0.0,0.45579544,0.0,0.0,0.5

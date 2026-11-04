@@ -21,6 +21,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -146,6 +148,30 @@ class TestHashModelFile(unittest.TestCase):
             h = hash_model_file(p)
         self.assertEqual(len(h), 64)
         self.assertTrue(all(c in "0123456789abcdef" for c in h))
+
+    def test_generate_certificate_accepts_numpy_real_metrics(self):
+        with tempfile.TemporaryDirectory() as d:
+            orig = Path(d) / "orig.pt"
+            unl = Path(d) / "unl.pt"
+            req = Path(d) / "req.json"
+            _write_model(orig, seed=5)
+            _write_model(unl, seed=6)
+            _write_deletion_request(req, client_id=4)
+            cert = generate_certificate(
+                client_id=4,
+                deletion_request_path=req,
+                original_model_path=orig,
+                unlearned_model_path=unl,
+                verification_metrics={
+                    "unlearned_global_accuracy": np.float64(0.67),
+                    "original_global_accuracy": np.float64(0.69),
+                    "weight_divergence_mean_l2": np.float32(0.1),
+                },
+                method="federaser",
+                event_sequence=1,
+            )
+            self.assertIn("unlearned_global_accuracy", cert["verification_metrics"])
+            self.assertEqual(cert["verification_metrics"]["unlearned_global_accuracy"], 0.67)
 
 
 # ---------------------------------------------------------------------------

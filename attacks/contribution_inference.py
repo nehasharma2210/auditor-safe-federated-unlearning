@@ -2,7 +2,8 @@
 attacks/contribution_inference.py
 -----------------------------------
 Contribution inference attack: can the auditor distinguish which client
-was forgotten based on information in the certificate?
+was forgotten using model behavior, and what raw metrics do certificates
+disclose?
 
 Threat model
 ------------
@@ -18,9 +19,9 @@ Attacker goal:
   Given a certificate for an unlearning event, infer which client (0–9)
   was the forget client.
 
-Attack design
--------------
-We implement a model-behaviour distinguishing attack:
+Experiment design
+-----------------
+The model-behavior attack is a stronger-threat-model experiment:
 
   Feature construction:
     For each candidate client c in {0, ..., num_clients-1}:
@@ -30,24 +31,12 @@ We implement a model-behaviour distinguishing attack:
     (the unlearned model should behave differently on the actual forget
     client's data vs. on other clients' data).
 
-  This attack uses the metric values exposed in the certificate
-  (specifically forget-set accuracy) PLUS direct model access.
+  - Evaluate both models on all client partitions.
+  - Predict forget client = argmax(accuracy gap).
+  - This is not a certificate-only attack.
 
-  We evaluate two scenarios:
-    A. Attacker uses certificate metrics only (no model access):
-       - Read forget-set accuracy from verification_metrics.
-       - Try all 10 client positions; the one whose "unlearned_forget_accuracy"
-         diverges most from "original_forget_accuracy" is predicted as the
-         forget client.
-       - In the baseline certificate, this is trivially recoverable because
-         the certificate stores the exact forget-set accuracy.
-       - In the protected certificate, metric values are not available;
-         this attack fails.
-
-    B. Attacker uses model access (stronger):
-       - Evaluate both models on all client partitions.
-       - Predict forget client = argmax(accuracy gap).
-       - This attack is independent of whether metrics are in the certificate.
+Separately, :func:`certificate_metrics_attack` inventories certificate
+fields. It does not infer client identity or report classification metrics.
 
 Evaluation protocol
 -------------------
@@ -55,15 +44,11 @@ Evaluation protocol
     identified on the first guess).
   - Report top-3 accuracy (correct client in top-3 candidates).
   - Random baseline: 1/num_clients = 10% for top-1.
-  - For Scenario A: if verification_metrics is absent from the certificate,
-    the attack is marked INFEASIBLE and the result records that outcome.
-
 Limitations:
   - Under IID with equal client sizes, the accuracy gap may be near-zero
-    for all clients (mild memorisation). High top-1 accuracy from Scenario A
-    is primarily an information-disclosure finding, not a memorisation one.
-  - Scenario B is included to show the upper bound when the attacker has
-    model access regardless of the certificate design.
+    for all clients (mild memorisation).
+  - The model-behavior experiment requires private model checkpoints and client
+    partitions and must be reported separately from certificate-only results.
 """
 
 import json
@@ -104,79 +89,117 @@ def _eval_accuracy_on_indices(
 
 
 # ---------------------------------------------------------------------------
-# Scenario A: certificate-metrics-only attack
+# Scenario A: certificate-assisted metric disclosure
 # ---------------------------------------------------------------------------
 
 def certificate_metrics_attack(
     certificate: Dict,
-    true_forget_client_id: int,
 ) -> Dict:
     """
-    Attempt to infer the forget client from certificate metric values alone.
+    Inventory raw metric disclosure in a certificate.
 
-    This attack works ONLY if 'verification_metrics' is present in the
-    certificate (baseline variant).  For protected certificates (which omit
-    raw metrics), the attack is INFEASIBLE.
-
-    The attack is trivial for the baseline certificate because:
-      - The certificate embeds forget_client_id indirectly via
-        forget-set accuracy values.
-      - Given the unlearned_forget_accuracy, the attacker knows exactly
-        what accuracy the unlearned model achieves on the forget set.
-      - By evaluating all 10 clients against the exposed accuracy, they can
-        identify which client's data produces that accuracy.
-    NOTE: In this simulated setting we record that the information
-    exposure directly identifies the forget client (top-1 = 1.0 when
-    verification_metrics is present with forget accuracy).
-
-    Args:
-        certificate:           Certificate dict to analyse.
-        true_forget_client_id: Ground-truth forget client (for evaluation).
-
-    Returns:
-        Dict with attack results and feasibility flag.
+    This function does not infer client identity: metric disclosure alone
+    provides neither a prediction rule nor evaluation labels. Model- and
+    partition-based inference is handled separately by
+    :func:`model_access_attack`.
     """
     metrics = certificate.get("verification_metrics")
-    if not metrics:
+    if not isinstance(metrics, dict) or not metrics:
         return {
-            "attack_scenario": "A_certificate_metrics_only",
+            "attack_scenario": "certificate_assisted_metric_disclosure",
             "feasible":        False,
             "reason":          "verification_metrics not present in certificate",
+            "exposed_metric_fields": [],
+            "has_forget_accuracy_field": False,
+            "client_id_explicitly_disclosed": False,
+            "raw_metrics_disclosed": False,
             "top1_accuracy":   None,
             "top3_accuracy":   None,
             "prediction":      None,
-            "true_client_id":  true_forget_client_id,
         }
 
-    # The certificate directly exposes the forget-set accuracy.
-    # An attacker who can run the model on all 10 clients' data would
-    # find the client that matches the exposed value.
-    # We conservatively record this as FEASIBLE and note that the
-    # exact accuracy value pins down the forget client when the
-    # attacker has access to the full training data.
     has_forget_acc = (
         "original_forget_accuracy"  in metrics and
         "unlearned_forget_accuracy" in metrics
     )
 
     return {
-        "attack_scenario":           "A_certificate_metrics_only",
+        "attack_scenario": "certificate_assisted_metric_disclosure",
         "feasible":                  True,
+        "exposed_metric_fields":     sorted(metrics),
         "has_forget_accuracy_field": has_forget_acc,
-        "note": (
-            "Baseline certificate exposes forget-set accuracy. "
-            "An attacker with partition access can enumerate all 10 clients, "
-            "evaluate each, and identify the forget client. "
-            "This is a DIRECT INFORMATION DISCLOSURE finding."
-            if has_forget_acc
-            else
-            "Forget accuracy not exposed; inference requires model access."
+        "client_id_explicitly_disclosed": "forget_client_id" in metrics,
+        "raw_metrics_disclosed":     True,
+        "top1_accuracy":             None,
+        "top3_accuracy":             None,
+        "prediction":                None,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Public-only baseline: unlearning-status inference
+# ---------------------------------------------------------------------------
+
+
+def infer_unlearning_status(
+    certificate: Dict,
+    *,
+    allow_model_access: bool = False,
+    original_model_path: Optional[Path] = None,
+    unlearned_model_path: Optional[Path] = None,
+) -> Dict:
+    """
+    Infer the unlearning status from certificate metadata alone.
+
+    Threat model:
+      - Public-only baseline: the attacker may read only the certificate.
+      - Private model weights, client partitions, gradients, and data are
+        not permitted unless the caller explicitly opts into `allow_model_access`.
+
+    Returns a structured result with a categorical status ∈ {likely_unlearned,
+    likely_not_unlearned, inconclusive}. The status is derived from the public
+    verification_outcome field, and—when allowed—can be refined using model
+    access. The public-only baseline is intentionally conservative and never
+    reads non-public artifacts.
+    """
+    if original_model_path is not None or unlearned_model_path is not None:
+        if not allow_model_access:
+            raise ValueError(
+                "Private model access is not allowed for the public-only status inference baseline. "
+                "Set allow_model_access=True only for a stronger threat model."
+            )
+
+    outcome = certificate.get("verification_outcome")
+    metrics = certificate.get("verification_metrics")
+
+    if outcome == "PASS":
+        status = "likely_unlearned"
+        explanation = "Public certificate indicates the verification thresholds passed."
+    elif outcome == "FAIL":
+        status = "likely_not_unlearned"
+        explanation = "Public certificate indicates the verification thresholds were not met."
+    elif outcome == "INCONCLUSIVE":
+        status = "inconclusive"
+        explanation = "Public certificate does not support a confident status conclusion."
+    else:
+        status = "inconclusive"
+        explanation = "Certificate lacks a public verification outcome; status remains inconclusive."
+
+    return {
+        "attack_scenario": "public_only_status_inference",
+        "feasible": True,
+        "allowed_private_access": allow_model_access,
+        "independent_private_fact": False,
+        "public_signal_used": ["verification_outcome"],
+        "threat_model": (
+            "Certificate-only/public baseline. No private checkpoints, gradients, partition files, "
+            "or dataset contents are read unless allow_model_access=True."
         ),
-        "information_leaked":        has_forget_acc,
-        "top1_accuracy":             1.0 if has_forget_acc else None,
-        "top3_accuracy":             1.0 if has_forget_acc else None,
-        "prediction":                true_forget_client_id if has_forget_acc else None,
-        "true_client_id":            true_forget_client_id,
+        "verification_outcome": outcome,
+        "status": status,
+        "explanation": explanation,
+        "has_public_metrics": bool(metrics),
+        "derived_from_disclosed_verification": True,
     }
 
 
@@ -293,7 +316,7 @@ def run_contribution_inference(
     """
     Run both contribution inference scenarios and return combined results.
     """
-    result_a = certificate_metrics_attack(certificate, true_forget_client_id)
+    result_a = certificate_metrics_attack(certificate)
     result_b = model_access_attack(
         original_model_path=original_model_path,
         unlearned_model_path=unlearned_model_path,

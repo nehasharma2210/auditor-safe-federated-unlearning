@@ -46,6 +46,7 @@ from data.partition import load_partitions, ClientPartition
 from unlearning.deletion_request import DeletionRequest, save_deletion_request
 from unlearning.retrain import retrain_without_client
 from unlearning.verify_unlearning import compare_models, save_comparison_report
+from utils.results_log import append_experiment_result
 
 
 # ---------------------------------------------------------------------------
@@ -196,6 +197,29 @@ def main() -> None:
     # 7. Save comparison report
     save_comparison_report(report, report_path)
     print(f"Comparison report saved to: {report_path}")
+    append_experiment_result(
+        PROJECT_ROOT / cfg.get(
+            "results_markdown_path", "./logs/experiment_results.md"
+        ),
+        stage="Verification",
+        method="Retrain",
+        event=f"forget client {client_id}",
+        metrics={
+            "verification_metrics_recorded": True,
+            "original_accuracy_percent":
+                f"{report['original_global_accuracy'] * 100:.2f}%",
+            "unlearned_accuracy_percent":
+                f"{report['unlearned_global_accuracy'] * 100:.2f}%",
+            "original_loss": report["original_global_loss"],
+            "unlearned_loss": report["unlearned_global_loss"],
+            "forgetting_score": report["forgetting_score"],
+            "weight_divergence_mean_l2":
+                report["weight_divergence_mean_l2"],
+            "prediction_agreement_forget_set":
+                report["prediction_agreement_forget_set"],
+        },
+        artifact=str(report_path.relative_to(PROJECT_ROOT)),
+    )
 
     # 8. Print table
     print_verification_table(report)

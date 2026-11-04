@@ -13,10 +13,16 @@ Tests cover:
 """
 
 import json
+import hashlib
 import sys
 import tempfile
 import unittest
+from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -34,7 +40,9 @@ from certificates.protected_certificate import (
     validate_protected_certificate,
     open_metric_commitments,
     PROTECTED_SCHEMA_VERSION,
+    LEGACY_PROTECTED_SCHEMA_VERSION,
 )
+from certificates.issuer_registry import IssuerEventRegistry
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +225,101 @@ class TestGenerateProtectedCertificate(unittest.TestCase):
         # With overwhelming probability salts differ
         self.assertNotEqual(salt1, salt2)
 
+    def test_saved_public_certificate_excludes_client_and_salt(self):
+        cert, salt_hex = self._gen()
+        public_path = self._tmpdir.name
+        cert_path = Path(public_path) / f"cert_event_{cert['event_id']}.json"
+        salt_path = Path(public_path) / "private" / "salts" / f"{cert['event_id']}.json"
+        save_protected_certificate(cert, cert_path, salt_hex, salt_path)
+        contents = cert_path.read_text(encoding="utf-8")
+        self.assertNotIn('"client_id"', contents)
+        self.assertNotIn(salt_hex, contents)
+        self.assertNotIn("client_", cert_path.name)
+        self.assertNotEqual(cert_path.parent, salt_path.parent)
+
+    def test_event_ids_are_random_not_client_sequence_or_method_hashes(self):
+        certificates = [
+            generate_protected_certificate(
+                client_id=client_id,
+                deletion_request_path=self.del_path,
+                original_model_path=self.orig_path,
+                unlearned_model_path=self.unl_path,
+                verification_metrics=self.metrics,
+                method=method,
+                event_sequence=sequence,
+            )[0]
+            for client_id, sequence, method in (
+                (2, 1, "federaser"),
+                (2, 2, "federaser"),
+                (3, 1, "federaser"),
+                (2, 1, "retrain"),
+            )
+        ]
+        event_ids = [cert["event_id"] for cert in certificates]
+        self.assertEqual(len(event_ids), len(set(event_ids)))
+        deterministic = hashlib.sha256(b"2:1:federaser").hexdigest()[:32]
+        self.assertNotIn(deterministic, event_ids)
+
+    def test_explicit_event_id_and_salt_are_reused_on_reissue(self):
+        event_id = "a" * 32
+        salt_hex = "b" * 64
+        first, _ = generate_protected_certificate(
+            client_id=2,
+            deletion_request_path=self.del_path,
+            original_model_path=self.orig_path,
+            unlearned_model_path=self.unl_path,
+            verification_metrics=self.metrics,
+            method="federaser",
+            event_sequence=1,
+            event_id=event_id,
+            salt_hex=salt_hex,
+        )
+        second, _ = generate_protected_certificate(
+            client_id=2,
+            deletion_request_path=self.del_path,
+            original_model_path=self.orig_path,
+            unlearned_model_path=self.unl_path,
+            verification_metrics=self.metrics,
+            method="federaser",
+            event_sequence=1,
+            event_id=event_id,
+            salt_hex=salt_hex,
+        )
+        self.assertEqual(first["event_id"], second["event_id"])
+        self.assertEqual(first["client_commitment"], second["client_commitment"])
+        self.assertEqual(first["metric_commitments"], second["metric_commitments"])
+
+    def test_opaque_id_does_not_remove_other_linkage_fields(self):
+        first, _ = self._gen()
+        second, _ = self._gen()
+        self.assertNotEqual(first["event_id"], second["event_id"])
+        self.assertEqual(first["event_sequence"], second["event_sequence"])
+        self.assertEqual(first["method"], second["method"])
+        for field in (
+            "deletion_request_hash",
+            "original_model_hash",
+            "unlearned_model_hash",
+        ):
+            self.assertEqual(first[field], second[field])
+        self.assertIsInstance(datetime.fromisoformat(first["timestamp"]), datetime)
+        self.assertIsInstance(datetime.fromisoformat(second["timestamp"]), datetime)
+
+    def test_accepts_numpy_real_metrics(self):
+        cert, _ = generate_protected_certificate(
+            client_id=2,
+            deletion_request_path=self.del_path,
+            original_model_path=self.orig_path,
+            unlearned_model_path=self.unl_path,
+            verification_metrics={
+                "unlearned_global_accuracy": np.float64(0.67),
+                "original_global_accuracy": np.float64(0.69),
+                "roc_auc": np.float32(0.52),
+            },
+            method="federaser",
+            event_sequence=1,
+        )
+        self.assertIn("roc_auc", cert["metric_commitments"])
+
     def test_open_metric_commitments(self):
         """Auditor can verify revealed metrics against stored commitments."""
         cert, salt_hex = self._gen()
@@ -349,6 +452,148 @@ class TestValidateProtectedCertificate(unittest.TestCase):
         bad["metric_commitments"] = {"accuracy": "tooshort"}
         result = validate_protected_certificate(bad)
         self.assertFalse(result["valid"])
+
+    def test_historical_protected_certificate_remains_readable_and_valid(self):
+        historical_path = (
+            PROJECT_ROOT / "certificates" / "protected"
+            / "cert_event_1_client_0.json"
+        )
+        historical = load_protected_certificate(historical_path)
+        self.assertEqual(
+            historical["schema_version"], LEGACY_PROTECTED_SCHEMA_VERSION
+        )
+        self.assertTrue(validate_protected_certificate(historical)["valid"])
+
+    def test_legacy_event_id_validation_behavior_is_preserved(self):
+        legacy = dict(self.cert)
+        legacy["schema_version"] = LEGACY_PROTECTED_SCHEMA_VERSION
+        legacy["event_id"] = "legacy-id-format"
+        self.assertTrue(validate_protected_certificate(legacy)["valid"])
+
+    def test_v2_public_certificate_has_no_client_id_or_salt(self):
+        cert, salt_hex = self.cert, self.salt
+        encoded = json.dumps(cert)
+        self.assertNotIn('"client_id"', encoded)
+        self.assertNotIn(salt_hex, encoded)
+        self.assertEqual(cert["schema_version"], PROTECTED_SCHEMA_VERSION)
+
+
+class TestIssuerEventRegistry(unittest.TestCase):
+
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmpdir.name)
+        self.registry = IssuerEventRegistry(
+            self.root / "private" / "issuer_registry.sqlite3"
+        )
+        self.common = {
+            "client_id": 2,
+            "method": "federaser",
+            "deletion_request_hash": "d" * 64,
+            "original_model_hash": "o" * 64,
+            "unlearned_model_hash": "u" * 64,
+            "unlearned_model_path": "models/unlearned.pt",
+            "first_sequence": 20,
+            "baseline_dir": self.root / "baseline",
+            "protected_dir": self.root / "protected",
+            "private_dir": self.root / "private",
+        }
+
+    def tearDown(self):
+        self._tmpdir.cleanup()
+
+    def test_same_logical_event_reuses_id_sequence_and_salt(self):
+        first = self.registry.get_or_create_event(**self.common)
+        second = self.registry.get_or_create_event(**self.common)
+        for field in ("protected_event_id", "event_sequence", "salt_hex"):
+            self.assertEqual(first[field], second[field])
+
+    def test_distinct_events_have_unique_ids_and_neutral_paths(self):
+        first = self.registry.get_or_create_event(**self.common)
+        second_common = dict(self.common)
+        second_common["client_id"] = 3
+        second_common["unlearned_model_hash"] = "v" * 64
+        second = self.registry.get_or_create_event(**second_common)
+        self.assertNotEqual(first["protected_event_id"], second["protected_event_id"])
+        self.assertEqual(
+            len({row["protected_event_id"] for row in self.registry.events()}), 2
+        )
+        for row in (first, second):
+            self.assertNotIn("client_", Path(row["protected_certificate_path"]).name)
+            self.assertNotIn("client_", Path(row["salt_path"]).name)
+            self.assertEqual(Path(row["salt_path"]).parent.name, "salts")
+
+    def test_registry_rejects_opaque_id_collision(self):
+        second = dict(self.common)
+        second["client_id"] = 3
+        second["unlearned_model_hash"] = "v" * 64
+        with patch("certificates.issuer_registry.secrets.token_hex", return_value="a" * 32):
+            self.registry.get_or_create_event(**self.common)
+            with self.assertRaises(RuntimeError):
+                self.registry.get_or_create_event(**second)
+
+    def test_registry_retries_an_id_collision_without_overwriting(self):
+        second = dict(self.common)
+        second["client_id"] = 3
+        second["unlearned_model_hash"] = "v" * 64
+        with patch(
+            "certificates.issuer_registry.secrets.token_hex",
+            side_effect=[
+                "a" * 32, "c" * 64,
+                "a" * 32, "d" * 64,
+                "b" * 32, "e" * 64,
+            ],
+        ):
+            first = self.registry.get_or_create_event(**self.common)
+            recovered = self.registry.get_or_create_event(**second)
+        self.assertEqual(first["protected_event_id"], "a" * 32)
+        self.assertEqual(recovered["protected_event_id"], "b" * 32)
+        self.assertEqual(len(self.registry.events()), 2)
+
+    def test_concurrent_creation_serializes_and_reuses_identity(self):
+        with ThreadPoolExecutor(max_workers=6) as executor:
+            events = list(
+                executor.map(
+                    lambda _: self.registry.get_or_create_event(**self.common),
+                    range(6),
+                )
+            )
+        self.assertEqual(
+            len({event["protected_event_id"] for event in events}), 1
+        )
+        self.assertEqual(len(self.registry.events()), 1)
+
+    def test_concurrent_distinct_events_have_unique_ids_and_sequences(self):
+        requests = []
+        for client_id in range(6):
+            request = dict(self.common)
+            request["client_id"] = client_id
+            request["unlearned_model_hash"] = f"{client_id:x}" * 64
+            requests.append(request)
+        with ThreadPoolExecutor(max_workers=6) as executor:
+            events = list(
+                executor.map(
+                    lambda request: self.registry.get_or_create_event(**request),
+                    requests,
+                )
+            )
+        self.assertEqual(
+            len({event["protected_event_id"] for event in events}), 6
+        )
+        self.assertEqual(
+            len({event["event_sequence"] for event in events}), 6
+        )
+
+    def test_registry_skips_existing_baseline_filename(self):
+        existing_path = (
+            self.common["baseline_dir"] / "cert_event_20_client_2.json"
+        )
+        existing_path.parent.mkdir(parents=True, exist_ok=True)
+        existing_path.write_text("historical", encoding="utf-8")
+        event = self.registry.get_or_create_event(**self.common)
+        self.assertEqual(event["event_sequence"], 21)
+        self.assertEqual(existing_path.read_text(encoding="utf-8"), "historical")
+        self.assertNotEqual(Path(event["baseline_certificate_path"]), existing_path)
 
 
 if __name__ == "__main__":

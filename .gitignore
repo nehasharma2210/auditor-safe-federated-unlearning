@@ -15,6 +15,11 @@ models/saved/
 # Deletion request files (contain timestamps — exclude from repo)
 data/deletion_requests/
 
+# New protected-certificate issuer mappings and salts are private.
+certificates/private/
+# Historical v1 salt files are sensitive even though their certificates are legacy.
+certificates/protected/salt_*.json
+
 # Python bytecode
 __pycache__/
 *.py[cod]
@@ -35,3 +40,12 @@ Thumbs.db
 # Editor
 .vscode/
 *.swp
+
+# Private issuer registry metadata
+certificates/registry.json
+
+# Client partition assignments contain membership information
+data/partitions/
+
+# Redundant timestamped experiment snapshots
+results/comparison_runs/

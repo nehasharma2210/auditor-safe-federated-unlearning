@@ -47,6 +47,7 @@ from data.partition import load_partitions, ClientPartition
 from unlearning.deletion_request import DeletionRequest, save_deletion_request
 from unlearning.verify_unlearning import compare_models, save_comparison_report
 from unlearning.federaser import HistoricalUpdates, federaser_unlearn
+from utils.results_log import append_experiment_result, append_training_result
 
 
 # ---------------------------------------------------------------------------
@@ -226,6 +227,46 @@ def main() -> None:
     )
     federaser_report["method"] = "federaser"
     federaser_report["federaser_log"] = federaser_log
+    append_experiment_result(
+        PROJECT_ROOT / cfg.get(
+            "results_markdown_path", "./logs/experiment_results.md"
+        ),
+        stage="Verification",
+        method="FedEraser",
+        event=f"forget client {client_id}",
+        metrics={
+            "verification_metrics_recorded": True,
+            "original_accuracy_percent":
+                f"{federaser_report['original_global_accuracy'] * 100:.2f}%",
+            "unlearned_accuracy_percent":
+                f"{federaser_report['unlearned_global_accuracy'] * 100:.2f}%",
+            "original_loss": federaser_report["original_global_loss"],
+            "unlearned_loss": federaser_report["unlearned_global_loss"],
+            "forgetting_score": federaser_report["forgetting_score"],
+            "weight_divergence_mean_l2":
+                federaser_report["weight_divergence_mean_l2"],
+            "prediction_agreement_forget_set":
+                federaser_report["prediction_agreement_forget_set"],
+        },
+        artifact=f"logs/federaser_report_client_{client_id}.json",
+    )
+    append_training_result(
+        PROJECT_ROOT / cfg.get(
+            "results_markdown_path", "./logs/experiment_results.md"
+        ),
+        method="FedEraser",
+        phase="unlearning",
+        round_idx="final",
+        train_loss=None,
+        test_accuracy=federaser_log["unlearned_global_accuracy"],
+        test_loss=federaser_log["unlearned_global_loss"],
+        elapsed_sec=federaser_log["reconstruction_time_sec"],
+        details=(
+            f"forget_client={client_id}; "
+            f"calibration_epochs={federaser_log['calibration_epochs']}; "
+            "verification_metrics=recorded"
+        ),
+    )
 
     # 8. Compare original vs retrain-unlearned (Step 3 baseline) if available
     retrain_report: Optional[dict] = None
@@ -250,6 +291,23 @@ def main() -> None:
     log_dir.mkdir(parents=True, exist_ok=True)
     save_comparison_report(full_report, report_path)
     print(f"FedEraser report saved to: {report_path}")
+    append_experiment_result(
+        PROJECT_ROOT / cfg.get(
+            "results_markdown_path", "./logs/experiment_results.md"
+        ),
+        stage="FedEraser",
+        method="FedEraser",
+        event=f"forget client {client_id}",
+        metrics={
+            "test_accuracy_percent":
+                f"{federaser_log['unlearned_global_accuracy'] * 100:.2f}%",
+            "test_loss": federaser_log["unlearned_global_loss"],
+            "reconstruction_time_sec":
+                federaser_log["reconstruction_time_sec"],
+            "calibration_epochs": federaser_log["calibration_epochs"],
+        },
+        artifact=str(report_path.relative_to(PROJECT_ROOT)),
+    )
 
     # 10. Print comparison table
     print_federaser_table(federaser_report, retrain_report)

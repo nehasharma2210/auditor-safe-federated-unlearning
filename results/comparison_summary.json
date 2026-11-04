@@ -1,0 +1,39 @@
+{
+  "n_events_processed": 1,
+  "per_event": [
+    {
+      "event_key": "event_1_client_0",
+      "client_id": 0,
+      "seq": 1,
+      "mia_advantage": 0.06479999999999997,
+      "mia_auc": 0.45376144000000007,
+      "contrib_baseline": true,
+      "contrib_protected": null
+    }
+  ],
+  "aggregate_baseline": {
+    "cert_type": "baseline",
+    "attack_type": "MIA",
+    "attack_advantage_mean": 0.06479999999999997,
+    "attack_advantage_std": 0.0,
+    "roc_auc_mean": 0.45376144000000007,
+    "roc_auc_std": 0.0,
+    "verification_correct": true,
+    "contrib_top1": 1.0
+  },
+  "aggregate_protected": {
+    "cert_type": "protected",
+    "attack_type": "MIA",
+    "attack_advantage_mean": 0.06479999999999997,
+    "attack_advantage_std": 0.0,
+    "roc_auc_mean": 0.45376144000000007,
+    "roc_auc_std": 0.0,
+    "verification_correct": true,
+    "contrib_top1": 0.0
+  },
+  "composition_n_values": [
+    1
+  ],
+  "leakage_at_n1_adv_nonadaptive": 0.05679999999999996,
+  "leakage_at_nmax_adv_nonadaptive": 0.05679999999999996
+}

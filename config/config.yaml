@@ -20,15 +20,17 @@ data_dir: ./data/raw
 partition_dir: ./data/partitions
 
 # Training hyperparameters (Step 2)
-num_rounds: 5
+num_rounds: 10
 local_epochs: 2
 batch_size: 64
-learning_rate: 0.01
+learning_rate: 0.02
 momentum: 0.9
+weight_decay: 0.0005
 
 # Output directories (Step 2)
 model_save_dir: ./models/saved
 log_dir: ./logs
+results_markdown_path: ./logs/experiment_results.md
 
 # Unlearning directories (Step 3)
 deletion_request_dir: ./data/deletion_requests

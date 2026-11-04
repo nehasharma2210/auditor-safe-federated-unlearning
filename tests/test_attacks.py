@@ -111,6 +111,344 @@ class TestMIAHelpers(unittest.TestCase):
             self.assertLessEqual(adv, 1.0)
 
 
+class TestPublicOnlyStatusInference(unittest.TestCase):
+
+    def test_status_inference_from_public_certificate_only(self):
+        from attacks.contribution_inference import infer_unlearning_status
+        result = infer_unlearning_status({"verification_outcome": "PASS"})
+        self.assertEqual(result["status"], "likely_unlearned")
+        self.assertTrue(result["feasible"])
+        self.assertFalse(result["independent_private_fact"])
+        self.assertIn("verification_outcome", result["public_signal_used"])
+        self.assertIn("Certificate-only/public baseline", result["threat_model"])
+
+    def test_status_inference_rejects_private_model_access_by_default(self):
+        from attacks.contribution_inference import infer_unlearning_status
+        with self.assertRaises(ValueError):
+            infer_unlearning_status(
+                {"verification_outcome": "PASS"},
+                original_model_path=Path("models/saved/global_model_final.pt"),
+            )
+
+    def test_status_inference_allows_stronger_threat_model_when_explicit(self):
+        from attacks.contribution_inference import infer_unlearning_status
+        result = infer_unlearning_status(
+            {"verification_outcome": "FAIL"},
+            allow_model_access=True,
+            original_model_path=Path("models/saved/global_model_final.pt"),
+        )
+        self.assertEqual(result["status"], "likely_not_unlearned")
+        self.assertTrue(result["allowed_private_access"])
+
+
+class TestCertificateComparisonVerification(unittest.TestCase):
+
+    def setUp(self):
+        self.baseline_cert = {
+            "event_id": "event",
+            "deletion_request_hash": "deletion",
+            "original_model_hash": "original",
+            "unlearned_model_hash": "unlearned",
+            "verification_metrics": {
+                "original_global_accuracy": 0.69,
+                "unlearned_global_accuracy": 0.67,
+            },
+            "thresholds": {
+                "min_unlearned_global_accuracy": 0.5,
+                "max_global_accuracy_drop": 0.1,
+                "max_weight_divergence_l2": None,
+                "max_prediction_agreement": None,
+            },
+            "verification_outcome": "PASS",
+        }
+        self.protected_cert = {
+            key: self.baseline_cert[key]
+            for key in (
+                "event_id",
+                "deletion_request_hash",
+                "original_model_hash",
+                "unlearned_model_hash",
+                "verification_outcome",
+            )
+        }
+        from certificates.protected_certificate import (
+            _metric_commitment,
+            commit_client_id,
+        )
+        self.protected_salt_hex = "c" * 64
+        salt_bytes = bytes.fromhex(self.protected_salt_hex)
+        self.protected_cert["client_commitment"] = commit_client_id(1, salt_bytes)
+        self.protected_cert["metric_commitments"] = {
+            name: _metric_commitment(name, value, self.protected_salt_hex)
+            for name, value in self.baseline_cert["verification_metrics"].items()
+        }
+        self.baseline_validation = {
+            "valid": True,
+            "hash_checks": {
+                "original": True,
+                "unlearned": True,
+                "deletion": True,
+            },
+        }
+        self.protected_validation = {"valid": True}
+
+    def test_reports_pass_only_when_hashes_and_outcome_match(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+            ),
+            (True, True),
+        )
+
+    def test_rejects_changed_protected_model_hash(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.protected_cert["unlearned_model_hash"] = "tampered"
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+            ),
+            (True, False),
+        )
+
+    def test_private_registry_pairs_different_public_event_ids(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.protected_cert["schema_version"] = "2.0-protected"
+        self.protected_cert["event_id"] = "a" * 32
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                expected_protected_event_id="a" * 32,
+                paired_by_private_registry=True,
+                expected_client_id=1,
+                protected_salt_hex=self.protected_salt_hex,
+            ),
+            (True, True),
+        )
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+            ),
+            (True, False),
+        )
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                expected_protected_event_id="b" * 32,
+                paired_by_private_registry=True,
+                expected_client_id=1,
+                protected_salt_hex=self.protected_salt_hex,
+            ),
+            (True, False),
+        )
+        self.protected_cert["metric_commitments"]["original_global_accuracy"] = (
+            "0" * 64
+        )
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                expected_protected_event_id="a" * 32,
+                paired_by_private_registry=True,
+                expected_client_id=1,
+                protected_salt_hex=self.protected_salt_hex,
+            ),
+            (True, False),
+        )
+
+    def test_private_registry_detects_client_commitment_and_metadata_tampering(self):
+        from scripts.compare_baseline_protected import _verification_results
+        from certificates.protected_certificate import commit_client_id
+
+        self.protected_cert.update({
+            "schema_version": "2.0-protected",
+            "event_id": "a" * 32,
+            "event_sequence": 1,
+            "method": "federaser",
+        })
+        arguments = {
+            "expected_protected_event_id": "a" * 32,
+            "paired_by_private_registry": True,
+            "expected_client_id": 1,
+            "protected_salt_hex": self.protected_salt_hex,
+        }
+        self.protected_cert["client_commitment"] = "0" * 64
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                **arguments,
+            ),
+            (True, False),
+        )
+        self.protected_cert["client_commitment"] = commit_client_id(
+            1, bytes.fromhex(self.protected_salt_hex)
+        )
+        self.protected_cert["method"] = "retrain"
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                **arguments,
+            ),
+            (True, False),
+        )
+        self.protected_cert["method"] = "federaser"
+        self.protected_cert["schema_version"] = "1.0-protected"
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                **arguments,
+            ),
+            (True, False),
+        )
+
+    def test_v2_certificate_without_private_registry_fails_closed(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.protected_cert["schema_version"] = "2.0-protected"
+        self.protected_cert["event_id"] = "a" * 32
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+            ),
+            (True, False),
+        )
+
+    def test_unmapped_v2_certificate_is_explicitly_detected(self):
+        from scripts.compare_baseline_protected import _unmapped_v2_certificates
+
+        with tempfile.TemporaryDirectory() as directory:
+            protected_dir = Path(directory)
+            path = protected_dir / "cert_event_opaque.json"
+            path.write_text(
+                json.dumps({
+                    "schema_version": "2.0-protected",
+                    "event_id": "a" * 32,
+                }),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                _unmapped_v2_certificates(protected_dir, []), [path]
+            )
+            mapped = {
+                "protected_certificate_path": str(path),
+            }
+            self.assertEqual(
+                _unmapped_v2_certificates(protected_dir, [mapped]), []
+            )
+
+    def test_baseline_client_identity_tampering_is_detected(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.baseline_cert.update({
+            "event_id": "d" * 32,
+            "event_sequence": 1,
+            "method": "federaser",
+            "client_id_hash": "wrong",
+        })
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                expected_client_id=1,
+            ),
+            (False, False),
+        )
+
+    def test_private_registry_mapping_supplies_salt_only_to_verifier(self):
+        from scripts.compare_baseline_protected import (
+            _private_comparison_event,
+            _verification_results,
+        )
+
+        self.protected_cert["schema_version"] = "2.0-protected"
+        self.protected_cert["event_id"] = "a" * 32
+        event = _private_comparison_event({
+            "event_sequence": 2,
+            "client_id": 1,
+            "method": "federaser",
+            "baseline_certificate_path": "baseline.json",
+            "protected_certificate_path": "protected.json",
+            "unlearned_model_path": "model.pt",
+            "protected_event_id": "a" * 32,
+            "salt_hex": self.protected_salt_hex,
+        })
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+                expected_protected_event_id=event["private_event_id"],
+                paired_by_private_registry=event["paired_by_private_registry"],
+                expected_client_id=event["client_id"],
+                protected_salt_hex=event["salt_hex"],
+            ),
+            (True, True),
+        )
+        self.assertNotIn("salt_hex", self.protected_cert)
+        self.assertNotIn("client_id", self.protected_cert)
+
+    def test_public_verification_log_contains_no_private_metrics(self):
+        from scripts.generate_certificates import _public_verification_log_metrics
+
+        public_metrics = _public_verification_log_metrics({
+            "original_global_accuracy": 0.69,
+            "unlearned_global_accuracy": 0.67,
+            "forgetting_score": 0.8,
+        })
+        self.assertEqual(
+            public_metrics, {"verification_metrics_recorded": True}
+        )
+
+    def test_rejects_inconsistent_outcome(self):
+        from scripts.compare_baseline_protected import _verification_results
+
+        self.baseline_cert["verification_outcome"] = "FAIL"
+        self.assertEqual(
+            _verification_results(
+                self.baseline_cert,
+                self.protected_cert,
+                self.baseline_validation,
+                self.protected_validation,
+            ),
+            (False, False),
+        )
+
+
 # ---------------------------------------------------------------------------
 # MIA result structure
 # ---------------------------------------------------------------------------
@@ -232,18 +570,32 @@ class TestContributionInferenceScenarioA(unittest.TestCase):
             "verification_metrics": {
                 "original_forget_accuracy":  0.72,
                 "unlearned_forget_accuracy": 0.68,
+                "forget_client_id": 3.0,
             }
         }
-        result = certificate_metrics_attack(cert, true_forget_client_id=3)
+        result = certificate_metrics_attack(cert)
         self.assertTrue(result["feasible"])
         self.assertTrue(result["has_forget_accuracy_field"])
-        self.assertTrue(result["information_leaked"])
+        self.assertTrue(result["client_id_explicitly_disclosed"])
+        self.assertTrue(result["raw_metrics_disclosed"])
+        self.assertIsNone(result["prediction"])
+        self.assertIsNone(result["top1_accuracy"])
+        self.assertNotIn("true_client_id", result)
+
+    def test_metric_disclosure_inventory_does_not_accept_ground_truth(self):
+        from attacks.contribution_inference import certificate_metrics_attack
+
+        with self.assertRaises(TypeError):
+            certificate_metrics_attack(
+                {"verification_metrics": {"unlearned_global_accuracy": 0.7}},
+                true_forget_client_id=3,
+            )
 
     def test_infeasible_when_metrics_absent(self):
         from attacks.contribution_inference import certificate_metrics_attack
         # Protected certificate — no verification_metrics key
         cert = {"verification_outcome": "PASS"}
-        result = certificate_metrics_attack(cert, true_forget_client_id=3)
+        result = certificate_metrics_attack(cert)
         self.assertFalse(result["feasible"])
         self.assertIsNone(result["top1_accuracy"])
 
@@ -251,7 +603,7 @@ class TestContributionInferenceScenarioA(unittest.TestCase):
         from attacks.contribution_inference import certificate_metrics_attack
         # An empty dict is treated same as absent (no metrics = infeasible)
         cert = {"verification_metrics": {}}
-        result = certificate_metrics_attack(cert, true_forget_client_id=5)
+        result = certificate_metrics_attack(cert)
         # `not {}` is True in Python → same code path as missing key → feasible=False
         self.assertFalse(result["feasible"])
         self.assertIsNone(result["top1_accuracy"])
@@ -259,8 +611,10 @@ class TestContributionInferenceScenarioA(unittest.TestCase):
     def test_result_has_scenario_label(self):
         from attacks.contribution_inference import certificate_metrics_attack
         cert = {"verification_metrics": {}}
-        result = certificate_metrics_attack(cert, true_forget_client_id=0)
-        self.assertEqual(result["attack_scenario"], "A_certificate_metrics_only")
+        result = certificate_metrics_attack(cert)
+        self.assertEqual(
+            result["attack_scenario"], "certificate_assisted_metric_disclosure"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -409,6 +763,9 @@ class TestCompositionAttack(unittest.TestCase):
         self.assertIn("per_event_nonadaptive",         result)
         self.assertIn("per_event_adaptive",            result)
         self.assertIn("contribution_inference",        result)
+        self.assertEqual(result["threat_model"], "stronger_model_access")
+        self.assertNotIn("client_id", result["per_event_nonadaptive"][0])
+        self.assertNotIn("client_id", result["contribution_inference"][0])
 
     def test_n_values_subset(self):
         from attacks.composition_attack import run_composition_experiment
@@ -452,6 +809,24 @@ class TestCompositionAttack(unittest.TestCase):
         )
         self.assertEqual(len(result["per_event_nonadaptive"]), len(self.events))
         self.assertEqual(len(result["per_event_adaptive"]),    len(self.events))
+
+    def test_opaque_event_results_omit_private_client_mapping(self):
+        from attacks.composition_attack import run_composition_experiment
+
+        event = self.events[0]
+        event.include_client_id_in_results = False
+        event.public_event_id = "a" * 32
+        result = run_composition_experiment(
+            events=[event],
+            forget_partitions=self.partitions,
+            train_dataset=self.train_ds,
+            test_dataset=self.test_ds,
+            config=self.cfg,
+            n_values=[1],
+        )
+        self.assertNotIn("client_id", result["per_event_nonadaptive"][0])
+        self.assertNotIn("client_id", result["contribution_inference"][0])
+        self.assertEqual(result["per_event_nonadaptive"][0]["event_id"], "a" * 32)
 
     def test_empty_events_raises(self):
         from attacks.composition_attack import run_composition_experiment

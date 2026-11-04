@@ -123,16 +123,6 @@ def plot_single_vs_composed(
     all_n = sorted(int(k) for k in composition_result["leakage_advantage_nonadaptive"])
     n_max = max(all_n)
 
-    def _get(key_prefix: str, metric: str, n: int) -> Tuple[float, float]:
-        bucket = composition_result[f"{key_prefix}_{metric}"][str(n)]
-        return bucket["mean"], bucket["std"]
-
-    adv_na_1,  adv_na_1e  = _get("leakage_advantage_nonadaptive", "nonadaptive", 1)
-    adv_na_m,  adv_na_me  = _get("leakage_advantage_nonadaptive", "nonadaptive", n_max)
-    adv_ad_1,  adv_ad_1e  = _get("leakage_advantage_adaptive",    "adaptive",    1)
-    adv_ad_m,  adv_ad_me  = _get("leakage_advantage_adaptive",    "adaptive",    n_max)
-
-    # Fix key names — they follow the composition_result structure
     def _g(full_key: str, n: int) -> Tuple[float, float]:
         b = composition_result[full_key][str(n)]
         return b["mean"], b["std"]
@@ -299,7 +289,8 @@ def plot_baseline_vs_protected(
 
     *comparison_rows* — list of dicts with keys:
       cert_type, attack_type, attack_advantage_mean, attack_advantage_std,
-      roc_auc_mean, roc_auc_std, verification_correct, contrib_top1
+      roc_auc_mean, roc_auc_std, verification_correct,
+      raw_metrics_disclosed_rate
     """
     plt = _get_plt()
 
@@ -356,7 +347,7 @@ def plot_baseline_vs_protected(
         "cert_type", "attack_type",
         "attack_advantage_mean", "attack_advantage_std",
         "roc_auc_mean", "roc_auc_std",
-        "verification_correct", "contrib_top1",
+        "verification_correct", "raw_metrics_disclosed_rate",
     ]
     with csv_path.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")

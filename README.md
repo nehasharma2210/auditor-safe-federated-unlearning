@@ -31,7 +31,7 @@ The core contributions are:
 CIFAR-10
 → IID client partitioning (10 clients)
 → Local CNN training
-→ FedAvg (5 rounds)
+→ FedAvg (10 rounds, with random-crop and horizontal-flip augmentation)
 → Training-history storage (per-client per-round weight deltas)
 → Client deletion request
 → Federated unlearning: FedEraser (approximate) + Full retrain (reference)
@@ -136,8 +136,12 @@ Saves:
 - `models/saved/global_model_final.pt`
 - `models/saved/historical_updates.pkl`
 - `logs/training_log.json`
+- `logs/experiment_results.md` (consolidated results from the pipeline)
 
-> Expected: ~69% test accuracy after 5 rounds.
+Training accuracy and loss vary by seed and environment; use the per-round
+metrics in `logs/experiment_results.md` to compare runs. The configured run uses
+10 rounds, SGD weight decay, and CIFAR-10 training augmentation to improve
+generalization over the original five-round, non-augmented setup.
 
 ### Step 3 — Retrain-from-scratch unlearning (reference)
 
@@ -160,6 +164,7 @@ python scripts/request_deletion_federaser.py --client_id 3
 Saves:
 - `models/saved/federaser_unlearned_client_3.pt`
 - `logs/federaser_report_client_3.json`
+- `logs/experiment_results.md` (FedEraser accuracy, loss, and verification metrics)
 
 For multiple events (needed for composition experiment — all 10 clients):
 
@@ -175,6 +180,9 @@ for ($i = 0; $i -lt 10; $i++) {
 python scripts/generate_certificates.py
 ```
 
+Certificate validation and generation outcomes are appended to
+`logs/experiment_results.md`.
+
 Or for specific clients:
 
 ```powershell
@@ -184,7 +192,7 @@ python scripts/generate_certificates.py --client_ids 0 1 2 3 4
 Saves:
 - `certificates/baseline/cert_event_N_client_M.json`
 - `certificates/protected/cert_event_N_client_M.json`
-- `certificates/protected/salt_event_N_client_M.json` ← **keep private**
+- `certificates/private/salts/<opaque-event-id>.json` ← **keep private**
 - `certificates/registry.json`
 - `logs/verification_metrics.csv`
 
@@ -194,7 +202,7 @@ Saves:
 python -m pytest tests/ -v
 ```
 
-All 114 tests should pass.
+Run the complete test suite with `python -m pytest tests/ -q`.
 
 ### Step 7 — Certificate ablation study
 
@@ -213,6 +221,9 @@ Saves:
 python scripts/compare_baseline_protected.py
 ```
 
+Per-event membership/contribution attack metrics and composition leakage
+summaries are also appended to `logs/experiment_results.md`.
+
 Or with custom n values:
 
 ```powershell
@@ -227,6 +238,11 @@ Saves:
 - `results/leakage_summary.csv`
 - `results/composition_result.json`
 - `results/comparison_summary.json`
+
+When v2 opaque-ID events are present, comparison outputs are written to a new
+timestamped directory under `results/opaque_event_ids/` so prior experiment
+results are not replaced. The generator reads the historical
+`certificates/registry.json` but does not update it for v2 events.
 
 ---
 
@@ -255,6 +271,9 @@ unlearned model hash, verification metrics (floats), verification outcome, thres
 
 **Security note:** SHA-256 provides integrity/fingerprinting, not proof of unlearning.
 The certificate is valid because the verification conditions hold, not because a hash exists.
+The baseline format remains unchanged and its client hash is enumerable; baseline
+metrics may also disclose client-related values. Opaque IDs apply only to new
+protected certificates and do not sanitize the paired baseline release.
 
 ### Protected Certificate
 
@@ -263,15 +282,50 @@ Reduces disclosure by:
 - Using keyed client commitment HMAC-SHA256(salt, "client_{id}") instead of plain hash
 - Publishing only the verification **outcome** (PASS/FAIL), not the metric values
 
-The salt is kept private by the certificate issuer.
-An auditor with the salt can verify any committed metric value.
+New certificates use schema `2.0-protected` and a random opaque event ID.
+The issuer persists that ID and its private client/baseline pairing in the
+ignored `certificates/private/issuer_registry.sqlite3`; reissuing the same
+logical event reuses its ID and commitment salt. New protected-certificate
+filenames contain the opaque ID, not the client ID. Historical
+`1.0-protected` certificates remain readable and are not rewritten.
+
+The issuer registry and salts are private. An auditor with a disclosed salt
+and alleged metric value can verify the corresponding commitment. Protected
+certificates still expose sequence numbers, timestamps, method labels,
+deletion-request hashes, and model hashes. These fields can correlate events
+or link releases when an observer has related artifacts. Opaque IDs and
+commitments do not guarantee unlinkability, differential privacy, or issuer
+authenticity. Structural validation, artifact-hash verification, and metric
+commitment verification are distinct checks; certificates are not signed.
+New v2 verification metrics, issuer mappings, and salts are kept under the
+ignored `certificates/private/` directory rather than appended to public logs.
+Restrict the private directory with filesystem ACLs to the issuer service
+account; `.gitignore` is not an access-control mechanism. Back up the issuer
+database and salt files together using encrypted, access-controlled backups.
+The historical `1.0-protected` salt file in `certificates/protected/` has
+already disclosed its corresponding commitment key and must be treated as
+exposed; it is retained unchanged as a historical artifact and must not be
+redistributed. The ignore rule only prevents future accidental additions to
+Git and does not secure local access or remove previously tracked copies.
+Previously written shared experiment logs may likewise contain raw
+verification values; this change prevents new generator entries from
+repeating those values but does not rewrite historical logs.
+
+Existing `results/composition_result.json` and
+`results/comparison_summary.json` are historical, pre-labeling outputs. They
+contain one event only and include model-access metrics (and the composition
+artifact contains a legacy client-identification result). Do not interpret
+them as certificate-only evidence or as cumulative multi-event results; they
+are retained unchanged.
 
 ---
 
 ## Attack Evaluation
 
 ### Membership Inference Attack (MIA)
-Loss-threshold attack: predict MEMBER if loss < median threshold.
+Loss-threshold attack with unlearned-model access: predict MEMBER if loss <
+median threshold. This is a stronger model-access threat model, not a
+certificate-only result.
 - Random baseline: AUC = 0.5, advantage = 0.0
 - Under IID with 5000 samples/client, expect near-random performance (mild memorisation)
 
@@ -280,8 +334,16 @@ Loss-threshold attack: predict MEMBER if loss < median threshold.
 - **Scenario B** (model access): evaluate all 10 clients' accuracy gap to predict forget client
 
 ### Composition Experiment L(n)
-Evaluates attack advantage as n = 1, 2, 3, 5, 10 certificates accumulate.
-Reports non-adaptive and adaptive auditor variants.
+The existing composition experiment uses unlearned models and certificate
+metadata; it is a stronger model-access experiment, not certificate-only
+leakage. It evaluates only counts supported by the available valid events.
+The current checked-in registry contains one event, so it cannot support
+cumulative 2/3/5/10-event claims. A valid future certificate-only experiment
+requires multiple genuine, independently generated events; an independent
+private target and evaluation-only labels; the same held-out examples and
+public resources across conditions; no model/checkpoint/partition/raw-update
+access in the attacker; and enough per-event baseline/protected pairs for
+predeclared held-out evaluation and uncertainty estimates.
 
 ---
 
@@ -325,8 +387,9 @@ Reports non-adaptive and adaptive auditor variants.
 | Retrain reference model | `models/saved/unlearned_model_client_N.pt` |
 | Historical updates | `models/saved/historical_updates.pkl` |
 | Baseline certificates | `certificates/baseline/cert_event_*.json` |
-| Protected certificates | `certificates/protected/cert_event_*.json` |
+| Protected certificates | `certificates/protected/cert_event_<opaque-id>.json` |
 | Certificate registry | `certificates/registry.json` |
+| Private v2 issuer mapping | `certificates/private/issuer_registry.sqlite3` (ignored; do not distribute) |
 | Verification metrics CSV | `logs/verification_metrics.csv` |
 | L(n) leakage plot | `results/leakage_vs_n.png` |
 | Single vs. composed plot | `results/single_vs_composed.png` |

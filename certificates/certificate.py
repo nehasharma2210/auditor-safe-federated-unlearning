@@ -42,6 +42,7 @@ import hashlib
 import json
 import uuid
 from datetime import datetime, timezone
+from numbers import Real
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -254,6 +255,12 @@ def generate_certificate(
     # --- Timestamp ---
     timestamp = datetime.now(tz=timezone.utc).isoformat()
 
+    serialisable_metrics = {
+        k: float(v)
+        for k, v in verification_metrics.items()
+        if not isinstance(v, bool) and isinstance(v, Real)
+    }
+
     certificate = {
         "schema_version":        CERTIFICATE_SCHEMA_VERSION,
         "event_id":              event_id,
@@ -265,10 +272,7 @@ def generate_certificate(
         "original_model_hash":   orig_hash,
         "unlearned_model_hash":  unlearned_hash,
         "retrain_model_hash":    retrain_hash,
-        "verification_metrics":  {
-            k: float(v) for k, v in verification_metrics.items()
-            if isinstance(v, (int, float))
-        },
+        "verification_metrics":  serialisable_metrics,
         "thresholds":            {
             k: v for k, v in thresholds.items()
         },

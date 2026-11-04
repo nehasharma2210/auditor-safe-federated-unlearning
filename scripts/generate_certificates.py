@@ -13,8 +13,7 @@ For each client id where an unlearned model file exists, it:
   4. Generates a protected certificate (with private salt).
   5. Saves both to certificates/ directory.
   6. Validates each certificate structurally.
-  7. Saves a combined certificate registry JSON.
-  8. Appends verification metrics to logs/verification_metrics.csv.
+  7. Stores issuer mappings and verification metrics privately.
 
 Usage
 -----
@@ -40,10 +39,9 @@ Prerequisites
 Output locations
 ----------------
   certificates/baseline/cert_event_{seq}_client_{id}.json
-  certificates/protected/cert_event_{seq}_client_{id}.json
-  certificates/protected/salt_event_{seq}_client_{id}.json  ← keep private
-  certificates/registry.json
-  logs/verification_metrics.csv
+  certificates/protected/cert_event_{opaque_id}.json
+  certificates/private/issuer_registry.sqlite3  ← keep private
+  certificates/private/salts/{opaque_id}.json  ← keep private
 """
 
 import argparse
@@ -66,17 +64,26 @@ from certificates.certificate import (
     save_certificate,
     validate_certificate,
     DEFAULT_THRESHOLDS,
+    hash_model_file,
+    hash_deletion_request,
 )
 from certificates.protected_certificate import (
     generate_protected_certificate,
     save_protected_certificate,
     validate_protected_certificate,
 )
+from certificates.issuer_registry import IssuerEventRegistry
+from utils.results_log import append_experiment_result
 
 
 def load_config(path: Path) -> dict:
     with path.open("r") as f:
         return yaml.safe_load(f)
+
+
+def _public_verification_log_metrics(metrics: Dict) -> Dict:
+    """Keep per-event measurements in the private verification CSV only."""
+    return {"verification_metrics_recorded": True}
 
 
 def _get_unlearned_model_path(method: str, client_id: int, model_save_dir: Path) -> Optional[Path]:
@@ -122,7 +129,11 @@ def main() -> None:
     cert_baseline_dir    = PROJECT_ROOT / "certificates" / "baseline"
     cert_protected_dir   = PROJECT_ROOT / "certificates" / "protected"
     registry_path        = PROJECT_ROOT / "certificates" / "registry.json"
-    verification_csv     = log_dir / "verification_metrics.csv"
+    private_registry_path = (
+        PROJECT_ROOT / "certificates" / "private" / "issuer_registry.sqlite3"
+    )
+    private_dir           = PROJECT_ROOT / "certificates" / "private"
+    verification_csv     = private_dir / "verification_metrics_v2.csv"
 
     cert_baseline_dir.mkdir(parents=True, exist_ok=True)
     cert_protected_dir.mkdir(parents=True, exist_ok=True)
@@ -149,8 +160,17 @@ def main() -> None:
         with registry_path.open("r") as f:
             registry = json.load(f)
 
-    # Determine next event sequence number
-    event_sequence = max((v.get("event_sequence", 0) for v in registry.values()), default=0) + 1
+    # New protected mappings stay outside the historical/public registry.
+    issuer_registry = IssuerEventRegistry(private_registry_path)
+    legacy_max_sequence = max(
+        (v.get("event_sequence", 0) for v in registry.values()),
+        default=0,
+    )
+    private_max_sequence = max(
+        (row["event_sequence"] for row in issuer_registry.events()),
+        default=0,
+    )
+    next_sequence = max(legacy_max_sequence, private_max_sequence) + 1
 
     certified_count = 0
     for client_id in client_ids:
@@ -187,13 +207,46 @@ def main() -> None:
 
         # Append to CSV
         append_verification_csv(metrics, verification_csv)
+        append_experiment_result(
+            PROJECT_ROOT / cfg.get(
+                "results_markdown_path", "./logs/experiment_results.md"
+            ),
+            stage="Verification",
+            method=method,
+            event="verification metrics recorded",
+            metrics=_public_verification_log_metrics(metrics),
+            artifact=str(verification_csv.relative_to(PROJECT_ROOT)),
+        )
 
         # --- Retrain reference hash (if available) ---
         retrain_path = model_save_dir / f"unlearned_model_client_{client_id}.pt"
         retrain_model_path = retrain_path if retrain_path.exists() else None
 
+        # Reserve or recover the protected event ID, salt, and private pairing.
+        deletion_hash = hash_deletion_request(deletion_request_path)
+        original_hash = hash_model_file(original_model_path)
+        unlearned_hash = hash_model_file(unlearned_model_path)
+        event_info = issuer_registry.get_or_create_event(
+            client_id=client_id,
+            method=method,
+            deletion_request_hash=deletion_hash,
+            original_model_hash=original_hash,
+            unlearned_model_hash=unlearned_hash,
+            unlearned_model_path=str(
+                unlearned_model_path.relative_to(PROJECT_ROOT)
+            ),
+            first_sequence=next_sequence,
+            baseline_dir=cert_baseline_dir,
+            protected_dir=cert_protected_dir,
+            private_dir=private_dir,
+        )
+        event_sequence = event_info["event_sequence"]
+        next_sequence = max(next_sequence, event_sequence + 1)
+        baseline_cert_path = Path(event_info["baseline_certificate_path"])
+        protected_cert_path = Path(event_info["protected_certificate_path"])
+        salt_path = Path(event_info["salt_path"])
+
         # --- Baseline certificate ---
-        baseline_cert_path = cert_baseline_dir / f"cert_event_{event_sequence}_client_{client_id}.json"
         if not baseline_cert_path.exists():
             print("  Generating baseline certificate …")
             baseline_cert = generate_certificate(
@@ -230,8 +283,6 @@ def main() -> None:
                 baseline_cert = json.load(f)
 
         # --- Protected certificate ---
-        protected_cert_path = cert_protected_dir / f"cert_event_{event_sequence}_client_{client_id}.json"
-        salt_path           = cert_protected_dir / f"salt_event_{event_sequence}_client_{client_id}.json"
         if not protected_cert_path.exists():
             print("  Generating protected certificate …")
             protected_cert, salt_hex = generate_protected_certificate(
@@ -242,6 +293,8 @@ def main() -> None:
                 verification_metrics=metrics,
                 method=method,
                 event_sequence=event_sequence,
+                event_id=event_info["protected_event_id"],
+                salt_hex=event_info["salt_hex"],
             )
             save_protected_certificate(protected_cert, protected_cert_path, salt_hex, salt_path)
             print(f"  Protected cert saved: {protected_cert_path.name}")
@@ -258,28 +311,40 @@ def main() -> None:
             with protected_cert_path.open("r") as f:
                 protected_cert = json.load(f)
 
-        # --- Registry entry ---
-        registry_key = f"event_{event_sequence}_client_{client_id}"
-        registry[registry_key] = {
-            "event_sequence":          event_sequence,
-            "client_id":               client_id,
-            "method":                  method,
-            "baseline_cert_path":      str(baseline_cert_path.relative_to(PROJECT_ROOT)),
-            "protected_cert_path":     str(protected_cert_path.relative_to(PROJECT_ROOT)),
-            "unlearned_model_path":    str(unlearned_model_path.relative_to(PROJECT_ROOT)),
-            "verification_outcome":    baseline_cert.get("verification_outcome"),
-            "unlearned_global_acc":    metrics.get("unlearned_global_accuracy"),
-            "forgetting_score":        metrics.get("forgetting_score"),
-        }
+        val = validate_certificate(
+            baseline_cert,
+            original_model_path=original_model_path,
+            unlearned_model_path=unlearned_model_path,
+            deletion_request_path=deletion_request_path,
+        )
+        val_p = validate_protected_certificate(protected_cert)
 
-        event_sequence += 1
+        append_experiment_result(
+            PROJECT_ROOT / cfg.get(
+                "results_markdown_path", "./logs/experiment_results.md"
+            ),
+            stage="Certificate generation",
+            method=method,
+            event=f"event {event_sequence}, protected {event_info['protected_event_id']}",
+            metrics={
+                "baseline_certificate_valid": val["valid"],
+                "protected_certificate_valid": val_p["valid"],
+                "baseline_verification_outcome":
+                    baseline_cert.get("verification_outcome"),
+                "protected_verification_outcome":
+                    protected_cert.get("verification_outcome"),
+            },
+            artifact=(
+                f"{protected_cert_path.relative_to(PROJECT_ROOT)}"
+            ),
+        )
+
         certified_count += 1
 
-    # Save updated registry
-    registry_path.parent.mkdir(parents=True, exist_ok=True)
-    with registry_path.open("w") as f:
-        json.dump(registry, f, indent=2, sort_keys=True)
-    print(f"\nRegistry updated: {registry_path} ({len(registry)} events total)")
+    print(
+        f"\nHistorical registry preserved: {registry_path} "
+        f"({len(registry)} events); new issuer mappings are private."
+    )
     print(f"Certified {certified_count} event(s) in this run.")
     print("\nStep 5 complete.\n")
 

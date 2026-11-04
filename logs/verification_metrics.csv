@@ -1,0 +1,2 @@
+forget_client_id,forget_client_num_samples,method,original_global_accuracy,original_global_loss,original_global_f1,unlearned_global_accuracy,unlearned_global_loss,unlearned_global_f1,original_forget_accuracy,original_forget_f1,unlearned_forget_accuracy,unlearned_forget_f1,forgetting_score,weight_divergence_mean_l2,prediction_agreement_forget_set
+0,5000,federaser,0.7009,0.8577010608673096,0.6973072446146655,0.6865,0.9447339008331299,0.6818476632574537,0.6746,0.6703016390474034,0.6398,0.6355065314049498,0.03479999999999994,0.35343790651919943,0.7866

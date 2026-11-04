@@ -1,0 +1,103 @@
+{
+  "n_events": 1,
+  "n_values_evaluated": [
+    1
+  ],
+  "per_event_nonadaptive": [
+    {
+      "event_index": 0,
+      "client_id": 0,
+      "n_members": 2500,
+      "threshold": 0.8220970630645752,
+      "accuracy": 0.4716,
+      "precision": 0.4716,
+      "recall": 0.4716,
+      "roc_auc": 0.452206,
+      "attack_advantage": 0.05679999999999996,
+      "member_loss_mean": 1.0673744678497314,
+      "nonmember_loss_mean": 0.9677895307540894
+    }
+  ],
+  "per_event_adaptive": [
+    {
+      "event_index": 0,
+      "client_id": 0,
+      "n_members": 2500,
+      "threshold": 0.8220083713531494,
+      "accuracy": 0.4716,
+      "precision": 0.4716,
+      "recall": 0.4716,
+      "roc_auc": 0.45579544,
+      "attack_advantage": 0.05679999999999996,
+      "member_loss_mean": 1.060288429260254,
+      "nonmember_loss_mean": 0.9677895307540894
+    }
+  ],
+  "contribution_inference": [
+    {
+      "event_index": 0,
+      "client_id": 0,
+      "scenario_A": {
+        "attack_scenario": "A_certificate_metrics_only",
+        "feasible": true,
+        "has_forget_accuracy_field": true,
+        "note": "Baseline certificate exposes forget-set accuracy. An attacker with partition access can enumerate all 10 clients, evaluate each, and identify the forget client. This is a DIRECT INFORMATION DISCLOSURE finding.",
+        "information_leaked": true,
+        "top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "prediction": 0,
+        "true_client_id": 0
+      }
+    }
+  ],
+  "leakage_advantage_nonadaptive": {
+    "1": {
+      "n": 1,
+      "mean": 0.05679999999999996,
+      "std": 0.0,
+      "min": 0.05679999999999996,
+      "max": 0.05679999999999996,
+      "values": [
+        0.05679999999999996
+      ]
+    }
+  },
+  "leakage_auc_nonadaptive": {
+    "1": {
+      "n": 1,
+      "mean": 0.452206,
+      "std": 0.0,
+      "min": 0.452206,
+      "max": 0.452206,
+      "values": [
+        0.452206
+      ]
+    }
+  },
+  "leakage_advantage_adaptive": {
+    "1": {
+      "n": 1,
+      "mean": 0.05679999999999996,
+      "std": 0.0,
+      "min": 0.05679999999999996,
+      "max": 0.05679999999999996,
+      "values": [
+        0.05679999999999996
+      ]
+    }
+  },
+  "leakage_auc_adaptive": {
+    "1": {
+      "n": 1,
+      "mean": 0.45579544,
+      "std": 0.0,
+      "min": 0.45579544,
+      "max": 0.45579544,
+      "values": [
+        0.45579544
+      ]
+    }
+  },
+  "random_baseline_advantage": 0.0,
+  "random_baseline_auc": 0.5
+}

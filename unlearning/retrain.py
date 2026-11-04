@@ -33,6 +33,9 @@ from training.local_train import local_train
 from training.fedavg import fedavg_aggregate
 from training.evaluate import evaluate
 from utils.seed import set_seed
+from utils.results_log import append_training_result
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def retrain_without_client(
@@ -135,6 +138,19 @@ def retrain_without_client(
             "test_loss":      test_loss,
             "elapsed_sec":    elapsed,
         })
+        append_training_result(
+            _PROJECT_ROOT
+            / config.get(
+                "results_markdown_path", "./logs/experiment_results.md"
+            ),
+            method=f"Retrain (forget client {forget_client_id})",
+            phase="training",
+            round_idx=str(round_idx),
+            train_loss=avg_train_loss,
+            test_accuracy=accuracy,
+            test_loss=test_loss,
+            elapsed_sec=elapsed,
+        )
 
     print(f"[RETRAIN] {'=' * 60}")
 

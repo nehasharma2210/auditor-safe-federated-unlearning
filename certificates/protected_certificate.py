@@ -51,8 +51,8 @@ Limitations (clearly stated):
 
 Certificate fields (protected variant)
 ---------------------------------------
-  schema_version          — "1.0-protected"
-  event_id                — same deterministic prefix as baseline
+  schema_version          — "2.0-protected" (legacy "1.0-protected" remains readable)
+  event_id                — random opaque ID persisted by the private issuer registry
   event_sequence          — monotonically increasing counter
   timestamp               — ISO 8601 UTC
   method                  — unlearning method label
@@ -69,23 +69,23 @@ import hashlib
 import hmac
 import json
 import os
+import re
+import secrets
 from datetime import datetime, timezone
+from numbers import Real
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import torch
-
 from certificates.certificate import (
-    CERTIFICATE_SCHEMA_VERSION,
     _sha256_bytes,
     _check_thresholds,
     hash_model_file,
     hash_deletion_request,
     DEFAULT_THRESHOLDS,
-    REQUIRED_FIELDS,
 )
 
-PROTECTED_SCHEMA_VERSION = "1.0-protected"
+LEGACY_PROTECTED_SCHEMA_VERSION = "1.0-protected"
+PROTECTED_SCHEMA_VERSION = "2.0-protected"
 
 PROTECTED_REQUIRED_FIELDS = {
     "schema_version",
@@ -159,6 +159,8 @@ def generate_protected_certificate(
     method: str,
     event_sequence: int,
     thresholds: Optional[Dict] = None,
+    event_id: Optional[str] = None,
+    salt_hex: Optional[str] = None,
 ) -> tuple:
     """
     Generate a protected unlearning certificate.
@@ -172,6 +174,9 @@ def generate_protected_certificate(
         method:                  "retrain" | "federaser".
         event_sequence:          Monotonically increasing event counter.
         thresholds:              Override DEFAULT_THRESHOLDS.
+        event_id:                Issuer-persisted ID for reissues. If omitted,
+                                 a random opaque ID is generated.
+        salt_hex:                Issuer-persisted commitment salt for reissues.
 
     Returns:
         (certificate: Dict, salt_hex: str)
@@ -181,13 +186,17 @@ def generate_protected_certificate(
     if thresholds is None:
         thresholds = DEFAULT_THRESHOLDS.copy()
 
-    # --- Generate random salt (32 bytes = 256 bits) ---
-    salt_bytes = os.urandom(32)
-    salt_hex   = salt_bytes.hex()
+    # Keep reissued certificates on the same private event and commitment salt.
+    if salt_hex is None:
+        salt_hex = os.urandom(32).hex()
+    if not re.fullmatch(r"[0-9a-f]{64}", salt_hex):
+        raise ValueError("salt_hex must be a 64-character lowercase hex string")
+    salt_bytes = bytes.fromhex(salt_hex)
 
-    # --- event_id: same deterministic construction as baseline ---
-    event_id_input = f"{client_id}:{event_sequence}:{method}"
-    event_id = _sha256_bytes(event_id_input.encode("utf-8"))[:32]
+    if event_id is None:
+        event_id = secrets.token_hex(16)
+    if not re.fullmatch(r"[0-9a-f]{32}", event_id):
+        raise ValueError("event_id must be a 32-character lowercase hex string")
 
     # --- Client commitment (keyed hash, not enumerable without salt) ---
     client_commitment = commit_client_id(client_id, salt_bytes)
@@ -201,7 +210,7 @@ def generate_protected_certificate(
     float_metrics = {
         k: float(v)
         for k, v in verification_metrics.items()
-        if isinstance(v, (int, float))
+        if not isinstance(v, bool) and isinstance(v, Real)
     }
     metric_commitments = {
         name: _metric_commitment(name, val, salt_hex)
@@ -335,10 +344,27 @@ def validate_protected_certificate(certificate: Dict) -> Dict[str, Any]:
         errors.append(f"Missing required fields: {sorted(missing)}")
 
     if "schema_version" in certificate:
-        if certificate["schema_version"] != PROTECTED_SCHEMA_VERSION:
+        if certificate["schema_version"] not in {
+            PROTECTED_SCHEMA_VERSION,
+            LEGACY_PROTECTED_SCHEMA_VERSION,
+        }:
             warnings.append(
                 f"schema_version '{certificate['schema_version']}' != "
-                f"current '{PROTECTED_SCHEMA_VERSION}'"
+                f"supported versions "
+                f"'{LEGACY_PROTECTED_SCHEMA_VERSION}' or "
+                f"'{PROTECTED_SCHEMA_VERSION}'"
+            )
+    if "event_id" in certificate:
+        event_id = certificate["event_id"]
+        if (
+            certificate.get("schema_version") == PROTECTED_SCHEMA_VERSION
+            and (
+                not isinstance(event_id, str)
+                or not re.fullmatch(r"[0-9a-f]{32}", event_id)
+            )
+        ):
+            errors.append(
+                "v2 event_id must be a 32-character lowercase hex string"
             )
 
     if "verification_outcome" in certificate:

@@ -70,6 +70,7 @@ def local_train(
         local_model.parameters(),
         lr=float(config["learning_rate"]),
         momentum=float(config["momentum"]),
+        weight_decay=float(config.get("weight_decay", 0.0)),
     )
 
     total_loss = 0.0

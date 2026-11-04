@@ -26,12 +26,13 @@ def get_train_transform() -> transforms.Compose:
     """
     Return the preprocessing pipeline for training samples.
 
-    Currently only applies ToTensor + Normalize (no augmentation) so
-    that the federated learning baseline is clean and comparisons are
-    fair.  Data augmentation can be inserted here later without touching
-    any other module.
+    Random crops and horizontal flips provide label-preserving variation
+    that improves generalization on CIFAR-10. Every client uses the same
+    augmentation and normalization policy.
     """
     return transforms.Compose([
+        transforms.RandomCrop(32, padding=4),
+        transforms.RandomHorizontalFlip(),
         transforms.ToTensor(),
         transforms.Normalize(mean=CIFAR10_MEAN, std=CIFAR10_STD),
     ])
