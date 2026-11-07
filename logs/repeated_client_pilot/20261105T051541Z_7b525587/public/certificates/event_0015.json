@@ -1,0 +1,30 @@
+{
+  "client_commitment": "fc44048d01af0d34ba420ad11984ae54975f4e01ffb1661f2c647ee362619056",
+  "deletion_request_hash": "56c7bc25db5cd5d38564928705c295e0b8902a931107cab0798c58f5c37da051",
+  "event_id": "8ebe2c85c4f6c2daa7ece14354ea6076",
+  "event_sequence": 15,
+  "method": "federaser",
+  "metric_commitments": {
+    "forget_client_id": "14df72c7500dc4856b82e17017d6d3eed55ff8a272ead5ac90176f060c3f7b08",
+    "forget_client_num_samples": "79966b0f1fe94ad9f31a51bdbfa21446b00e0aececb891d1beb06835f7d8bf9a",
+    "forgetting_score": "6786ff22dc34bd6a84381b2483c0bc3cad03eaa511c13cd38f36a0bb30dbed35",
+    "original_forget_accuracy": "68ed89a2ba896b2c827f9cf8e6a7038937312f40a7988d60075588d5bec7b8c7",
+    "original_forget_f1": "c2c10359907ac1fd45b53fc5117847b4904a6f87f27d7e9010e5d8614194b014",
+    "original_global_accuracy": "d38b1c561bbfeb05c5c29caec5ccb1f1d33b54eaa0acd5ef8b4e8823a9999b5c",
+    "original_global_f1": "d10a3100b0072d6c9ce97cbb22f94ae2f62252a6aa05155a5cca27d653ae4cd0",
+    "original_global_loss": "aba26ef4184867d53b89ffd4e4d81a3c966d14dda3fe83f16ac3d350732f4502",
+    "prediction_agreement_forget_set": "3d5dce0a378c30c1de62a5860dc88d6a823f868d920ac67d1b11c41d53bc9d81",
+    "unlearned_forget_accuracy": "0720ab42cf06f0ed46223c3e177ca01649abd8d24dc18c5dcaab75365d8688ac",
+    "unlearned_forget_f1": "9f0890e19f5abaa7db3830d0c9c33facee756f0baf535f50dd179d2127c74d17",
+    "unlearned_global_accuracy": "821bf81f58483299eb6172e7e0698d9e0a83a0e18792a66cbf6ffe467a06e988",
+    "unlearned_global_f1": "7251ac72403bcbbfc2ea8c143613baa4c4c2a23cf3744a2bcc9b74a53c9a687e",
+    "unlearned_global_loss": "e84934b1fd2e40eed6929bd991de6aecfaca1cf9d57110e1dbe62765c8701c9e",
+    "weight_divergence_mean_l2": "2d40a75fa6c223a39cd1ab82defba024e7d3dc760cd5b6eadfdda9de36481011"
+  },
+  "model_version": "cifar10-cnn-v1",
+  "original_model_hash": "25a47a1a31c581b72ca3ba5f33502f64698fb114bba153565c660c7df22d3291",
+  "schema_version": "2.0-protected",
+  "timestamp": "2026-11-05T05:16:07.135919+00:00",
+  "unlearned_model_hash": "e73195b92f052591b9c5500a4bb87fb632289283f94c90d070d5893dc86ce53b",
+  "verification_outcome": "FAIL"
+}

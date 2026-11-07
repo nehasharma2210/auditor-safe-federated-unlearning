@@ -1,0 +1,88 @@
+{
+  "iid": {
+    "fed_e_accuracy_gap_abs_vs_retraining": {
+      "ci95_t": null,
+      "mean": 0.5025,
+      "n": 1,
+      "sample_sd": null
+    },
+    "federaser": {
+      "accuracy": {
+        "ci95_t": null,
+        "mean": 0.1995,
+        "n": 1,
+        "sample_sd": null
+      },
+      "balanced_accuracy": {
+        "ci95_t": null,
+        "mean": 0.19949999999999998,
+        "n": 1,
+        "sample_sd": null
+      },
+      "loss": {
+        "ci95_t": null,
+        "mean": 2.151007440185547,
+        "n": 1,
+        "sample_sd": null
+      },
+      "macro_f1": {
+        "ci95_t": null,
+        "mean": 0.17176082276586407,
+        "n": 1,
+        "sample_sd": null
+      }
+    },
+    "original": {
+      "accuracy": {
+        "ci95_t": null,
+        "mean": 0.691,
+        "n": 1,
+        "sample_sd": null
+      },
+      "balanced_accuracy": {
+        "ci95_t": null,
+        "mean": 0.6910000000000001,
+        "n": 1,
+        "sample_sd": null
+      },
+      "loss": {
+        "ci95_t": null,
+        "mean": 0.8832874013900757,
+        "n": 1,
+        "sample_sd": null
+      },
+      "macro_f1": {
+        "ci95_t": null,
+        "mean": 0.6895990142554045,
+        "n": 1,
+        "sample_sd": null
+      }
+    },
+    "retraining": {
+      "accuracy": {
+        "ci95_t": null,
+        "mean": 0.702,
+        "n": 1,
+        "sample_sd": null
+      },
+      "balanced_accuracy": {
+        "ci95_t": null,
+        "mean": 0.7020000000000001,
+        "n": 1,
+        "sample_sd": null
+      },
+      "loss": {
+        "ci95_t": null,
+        "mean": 0.8585083270072937,
+        "n": 1,
+        "sample_sd": null
+      },
+      "macro_f1": {
+        "ci95_t": null,
+        "mean": 0.7010116655350546,
+        "n": 1,
+        "sample_sd": null
+      }
+    }
+  }
+}

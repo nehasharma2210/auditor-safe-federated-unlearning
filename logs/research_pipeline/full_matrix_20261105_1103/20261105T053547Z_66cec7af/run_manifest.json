@@ -1,0 +1,137 @@
+{
+  "cells": {
+    "dirichlet_alpha_0.1__seed_42": {
+      "completed_at_utc": "2026-11-06T11:36:42.294959+00:00",
+      "started_at_utc": "2026-11-06T10:02:09.495270+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.1__seed_43": {
+      "completed_at_utc": "2026-11-06T14:27:30.881336+00:00",
+      "started_at_utc": "2026-11-06T11:36:42.427861+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.1__seed_44": {
+      "completed_at_utc": "2026-11-06T15:42:00.953495+00:00",
+      "started_at_utc": "2026-11-06T14:27:31.060121+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.1__seed_45": {
+      "completed_at_utc": "2026-11-06T17:12:00.601377+00:00",
+      "started_at_utc": "2026-11-06T15:42:01.029665+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.1__seed_46": {
+      "completed_at_utc": "2026-11-07T04:21:17.650486+00:00",
+      "started_at_utc": "2026-11-06T17:12:00.739524+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.5__seed_42": {
+      "completed_at_utc": "2026-11-05T17:49:00.364540+00:00",
+      "started_at_utc": "2026-11-05T17:12:05.519193+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.5__seed_43": {
+      "completed_at_utc": "2026-11-06T04:06:02.331859+00:00",
+      "started_at_utc": "2026-11-05T17:49:00.385303+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.5__seed_44": {
+      "completed_at_utc": "2026-11-06T05:47:08.664748+00:00",
+      "started_at_utc": "2026-11-06T04:06:02.484867+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.5__seed_45": {
+      "completed_at_utc": "2026-11-06T07:20:39.179123+00:00",
+      "started_at_utc": "2026-11-06T05:47:08.809506+00:00",
+      "status": "complete"
+    },
+    "dirichlet_alpha_0.5__seed_46": {
+      "completed_at_utc": "2026-11-06T10:02:09.396976+00:00",
+      "started_at_utc": "2026-11-06T07:20:39.289301+00:00",
+      "status": "complete"
+    },
+    "iid__seed_42": {
+      "completed_at_utc": "2026-11-05T06:31:21.477210+00:00",
+      "started_at_utc": "2026-11-05T05:42:54.112953+00:00",
+      "status": "complete"
+    },
+    "iid__seed_43": {
+      "completed_at_utc": "2026-11-05T07:17:16.733660+00:00",
+      "started_at_utc": "2026-11-05T06:31:21.500682+00:00",
+      "status": "complete"
+    },
+    "iid__seed_44": {
+      "completed_at_utc": "2026-11-05T14:25:00.902664+00:00",
+      "started_at_utc": "2026-11-05T07:17:16.824290+00:00",
+      "status": "complete"
+    },
+    "iid__seed_45": {
+      "completed_at_utc": "2026-11-05T16:11:56.887028+00:00",
+      "started_at_utc": "2026-11-05T14:25:00.986923+00:00",
+      "status": "complete"
+    },
+    "iid__seed_46": {
+      "completed_at_utc": "2026-11-05T17:12:05.473227+00:00",
+      "started_at_utc": "2026-11-05T16:11:56.983475+00:00",
+      "status": "complete"
+    }
+  },
+  "completed_at_utc": "2026-11-07T04:21:17.785762+00:00",
+  "created_at_utc": "2026-11-05T05:35:47.235702+00:00",
+  "dataset_archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+  "environment": {
+    "cuda_available": false,
+    "logical_cpu_count": 8,
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "yaml": "6.0.3"
+  },
+  "settings": {
+    "config": {
+      "batch_size": 64,
+      "calibration_epochs": 1,
+      "data_dir": "./data/raw",
+      "dataset": "CIFAR10",
+      "deletion_request_dir": "./data/deletion_requests",
+      "historical_updates_path": "./models/saved/historical_updates.pkl",
+      "learning_rate": 0.02,
+      "local_epochs": 2,
+      "log_dir": "./logs",
+      "model_save_dir": "./models/saved",
+      "momentum": 0.9,
+      "num_classes": 10,
+      "num_clients": 10,
+      "num_rounds": 10,
+      "partition_dir": "./data/partitions",
+      "partition_type": "iid",
+      "results_markdown_path": "./logs/experiment_results.md",
+      "save_historical_updates": true,
+      "seed": 42,
+      "unlearning_log_dir": "./logs",
+      "weight_decay": 0.0005
+    },
+    "max_samples_per_client": null,
+    "mode": "full",
+    "partition_types": [
+      "iid",
+      "dirichlet_alpha_0.5",
+      "dirichlet_alpha_0.1"
+    ],
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "test_limit": null
+  },
+  "source_config_sha256": "5d2faec1973e6b80a0f4f8394eb14dc86e670c9d3d145021715911ed81e71ab7",
+  "status": "complete",
+  "training_device": "cpu"
+}

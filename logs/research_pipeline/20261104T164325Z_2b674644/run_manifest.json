@@ -1,0 +1,60 @@
+{
+  "cells": {
+    "iid__seed_42": {
+      "completed_at_utc": "2026-11-04T17:58:01.435670+00:00",
+      "started_at_utc": "2026-11-04T16:43:35.739959+00:00",
+      "status": "complete"
+    }
+  },
+  "completed_at_utc": "2026-11-04T17:58:01.445699+00:00",
+  "created_at_utc": "2026-11-04T16:43:25.596798+00:00",
+  "dataset_archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+  "environment": {
+    "cuda_available": false,
+    "logical_cpu_count": 8,
+    "numpy": "2.5.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "yaml": "6.0.3"
+  },
+  "settings": {
+    "config": {
+      "batch_size": 64,
+      "calibration_epochs": 1,
+      "data_dir": "./data/raw",
+      "dataset": "CIFAR10",
+      "deletion_request_dir": "./data/deletion_requests",
+      "historical_updates_path": "./models/saved/historical_updates.pkl",
+      "learning_rate": 0.02,
+      "local_epochs": 2,
+      "log_dir": "./logs",
+      "model_save_dir": "./models/saved",
+      "momentum": 0.9,
+      "num_classes": 10,
+      "num_clients": 10,
+      "num_rounds": 10,
+      "partition_dir": "./data/partitions",
+      "partition_type": "iid",
+      "results_markdown_path": "./logs/experiment_results.md",
+      "save_historical_updates": true,
+      "seed": 42,
+      "unlearning_log_dir": "./logs",
+      "weight_decay": 0.0005
+    },
+    "max_samples_per_client": null,
+    "mode": "pilot",
+    "partition_types": [
+      "iid"
+    ],
+    "seeds": [
+      42
+    ],
+    "test_limit": null
+  },
+  "source_config_sha256": "be792ec83a4688f8ee41c5dcfbb03ccfa6d7195ae02b7259f9b8c69b5033a5d0",
+  "status": "complete"
+}

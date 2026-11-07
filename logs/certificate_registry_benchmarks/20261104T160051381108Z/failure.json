@@ -1,0 +1,12 @@
+{
+  "benchmark": "synthetic_certificate_registry",
+  "command": "python scripts/benchmark_certificate_registry.py",
+  "status": "FAILED",
+  "exit_code": 1,
+  "completed_event_counts": [1, 10, 50],
+  "failed_event_count": 100,
+  "failed_repeat": 1,
+  "exception": "PermissionError: [WinError 5] Access is denied during atomic checkpoint replacement",
+  "analysis": "The checkpoint temporary filename repeated the full checkpoint filename and triggered a Windows path/replace failure in the nested temporary directory. The temporary prefix was shortened; a long-path regression test passed and the subsequent 1/10/50/100-event benchmark completed.",
+  "partial_outputs_preserved": true
+}

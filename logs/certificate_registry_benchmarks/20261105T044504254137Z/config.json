@@ -1,0 +1,9 @@
+{
+  "benchmark": "synthetic_certificate_registry",
+  "event_counts": [
+    1000
+  ],
+  "repeats": 2,
+  "synthetic_only": true,
+  "timing_unit": "seconds"
+}

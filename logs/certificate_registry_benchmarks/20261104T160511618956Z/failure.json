@@ -1,0 +1,13 @@
+{
+  "benchmark": "synthetic_certificate_registry",
+  "command": "python scripts/benchmark_certificate_registry.py --event-counts 500 --repeats 5",
+  "status": "FAILED",
+  "exit_code": 1,
+  "completed_event_count": 500,
+  "completed_repetitions": 1,
+  "first_repetition_append_seconds": 158.2173,
+  "failure_during": "checkpoint replacement in a later 500-event construction",
+  "exception": "PermissionError: [WinError 5] Access is denied during atomic checkpoint replacement",
+  "partial_results_saved_by_runner": false,
+  "follow_up": "The benchmark runner now flushes each completed repetition to CSV and records failures; checkpoint replacement now uses bounded retries. Rerun is required for a valid 500-event summary."
+}

@@ -1,0 +1,20 @@
+{
+  "auxiliary_registry_entries": 1,
+  "composition_sizes_events": [
+    1,
+    2,
+    3,
+    5,
+    10
+  ],
+  "cpu_count": 8,
+  "created_at_utc": "2026-11-04T14:44:54.931167+00:00",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.4",
+  "paired_event_count": 10,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.5",
+  "repetitions": 1000,
+  "scipy": "1.18.1",
+  "seed": 20261104
+}

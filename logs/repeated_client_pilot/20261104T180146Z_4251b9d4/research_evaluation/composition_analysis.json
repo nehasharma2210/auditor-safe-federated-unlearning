@@ -1,0 +1,284 @@
+{
+  "all_event_pair_metadata_linkage": {
+    "client_commitment_equality_rule": {
+      "advantage_over_balanced_random": 0.0,
+      "balanced_accuracy": 0.5,
+      "confidence_interval_caveat": "Pairs overlap in events and are not independent; intervals are descriptive for this fixed corpus.",
+      "false_negative_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "fn": 450,
+      "fp": 0,
+      "fpr_wilson_95": [
+        0.0,
+        0.0008529294061119083
+      ],
+      "tn": 4500,
+      "tp": 0,
+      "tpr_wilson_95": [
+        8.673617379884035e-19,
+        0.008464318862970662
+      ],
+      "true_positive_rate": 0.0
+    },
+    "original_model_hash_equality_rule": {
+      "advantage_over_balanced_random": -0.04999999999999999,
+      "balanced_accuracy": 0.45,
+      "confidence_interval_caveat": "Pairs overlap in events and are not independent; intervals are descriptive for this fixed corpus.",
+      "false_negative_rate": 1.0,
+      "false_positive_rate": 0.1,
+      "fn": 450,
+      "fp": 450,
+      "fpr_wilson_95": [
+        0.09157304512549652,
+        0.10910929839939301
+      ],
+      "tn": 4050,
+      "tp": 0,
+      "tpr_wilson_95": [
+        8.673617379884035e-19,
+        0.008464318862970662
+      ],
+      "true_positive_rate": 0.0
+    }
+  },
+  "identity_guess": {
+    "accuracy": 0.088,
+    "advantage_over_random": -0.01200000000000001,
+    "attacker": "Uniformly guesses one of ten client IDs without using private ground truth.",
+    "random_chance": 0.1,
+    "successes": 88,
+    "trials": 1000,
+    "wilson_95": [
+      0.07198099794232085,
+      0.10717225104977657
+    ]
+  },
+  "information_exposed": [
+    "opaque event ID and sequence",
+    "timestamp and method",
+    "keyed client commitment",
+    "original and unlearned model hashes",
+    "deletion-request hash",
+    "metric commitments and verification outcome",
+    "signed registry sequence and certificate digest"
+  ],
+  "information_not_exposed": [
+    "raw client ID",
+    "commitment salt",
+    "raw verification metrics",
+    "client training partition",
+    "model weights to the certificate-only attacker"
+  ],
+  "registry_verification": {
+    "event_count": 100,
+    "first_sequence": 1,
+    "head_hash": "175bf112333474a2f9c6f7d71fe9cdc2b97cc04a6afc241fd6cb9e2480a5cf4e",
+    "last_sequence": 100,
+    "valid": true
+  },
+  "run_scope": "Exploratory low-data pilot: ten independent 1-round models, ten clients, eight CIFAR-10 training samples per client, one local epoch, and a 128-example test subset. This is not a canonical CIFAR-10 performance or privacy-generalization result.",
+  "same_client_linkage_by_k": [
+    {
+      "k": 1,
+      "reason": "One event cannot form an event-pair linkage decision.",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "client_commitment_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "confidence_interval_caveat": "Wilson intervals quantify repeated draws from this fixed pilot corpus; event samples overlap and the intervals are not population-level independent-training confidence intervals.",
+      "k": 2,
+      "negative_definition": "k distinct clients, one from each of the same k model seeds as the paired positive sample",
+      "original_model_hash_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "positive_definition": "k certificates for the same client across k distinct model seeds",
+      "repetitions_per_class": 1000,
+      "status": "MEASURED"
+    },
+    {
+      "client_commitment_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "confidence_interval_caveat": "Wilson intervals quantify repeated draws from this fixed pilot corpus; event samples overlap and the intervals are not population-level independent-training confidence intervals.",
+      "k": 3,
+      "negative_definition": "k distinct clients, one from each of the same k model seeds as the paired positive sample",
+      "original_model_hash_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "positive_definition": "k certificates for the same client across k distinct model seeds",
+      "repetitions_per_class": 1000,
+      "status": "MEASURED"
+    },
+    {
+      "client_commitment_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "confidence_interval_caveat": "Wilson intervals quantify repeated draws from this fixed pilot corpus; event samples overlap and the intervals are not population-level independent-training confidence intervals.",
+      "k": 5,
+      "negative_definition": "k distinct clients, one from each of the same k model seeds as the paired positive sample",
+      "original_model_hash_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "positive_definition": "k certificates for the same client across k distinct model seeds",
+      "repetitions_per_class": 1000,
+      "status": "MEASURED"
+    },
+    {
+      "client_commitment_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "confidence_interval_caveat": "Wilson intervals quantify repeated draws from this fixed pilot corpus; event samples overlap and the intervals are not population-level independent-training confidence intervals.",
+      "k": 10,
+      "negative_definition": "k distinct clients, one from each of the same k model seeds as the paired positive sample",
+      "original_model_hash_equality_rule": {
+        "advantage_over_balanced_random": 0.0,
+        "balanced_accuracy": 0.5,
+        "false_negative_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "fn": 1000,
+        "fp": 0,
+        "fpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "tn": 1000,
+        "tp": 0,
+        "tpr_wilson_95": [
+          2.168404344971009e-19,
+          0.0038267584855551234
+        ],
+        "true_positive_rate": 0.0
+      },
+      "positive_definition": "k certificates for the same client across k distinct model seeds",
+      "repetitions_per_class": 1000,
+      "status": "MEASURED"
+    }
+  ],
+  "study_design": {
+    "client_count": 10,
+    "event_count": 100,
+    "fixed_client_partition_across_seeds": true,
+    "independent_model_seed_count": 10,
+    "one_deletion_per_client_per_model_seed": true,
+    "sequential_redeletion_of_same_checkpoint": false
+  },
+  "threat_models": {
+    "certificate_only": "Reads protected certificate JSON only; has no salt, model weights, client partition, or ground-truth mapping.",
+    "privileged_model_or_partition_access": "Not evaluated in this certificate-composition pilot.",
+    "public_registry": "Reads protected certificates, Ed25519 sidecars, signed hash-chain entries, and signed checkpoint; no signing key."
+  }
+}

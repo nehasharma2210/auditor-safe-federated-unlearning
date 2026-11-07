@@ -1,0 +1,74 @@
+[
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.0625,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "iid",
+    "t_statistic": null
+  },
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.002144157886505127,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "iid",
+    "t_statistic": null
+  },
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.0390625,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "dirichlet_alpha_0.5",
+    "t_statistic": null
+  },
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.0018633008003234863,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "dirichlet_alpha_0.5",
+    "t_statistic": null
+  },
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.0625,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "dirichlet_alpha_0.1",
+    "t_statistic": null
+  },
+  {
+    "ci95_t": null,
+    "cohen_dz": null,
+    "holm_adjusted_p_value": null,
+    "mean_paired_difference": -0.002207428216934204,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 1,
+    "not_testable_reason": "At least two independent paired seed runs are required.",
+    "p_value": null,
+    "partition_type": "dirichlet_alpha_0.1",
+    "t_statistic": null
+  }
+]
