@@ -100,6 +100,48 @@ prove that a server followed a specific procedure or that no information
 about \(D_i\) remains. A dishonest issuer can fabricate measurements unless
 their provenance is independently trusted.
 
+## Utility and forgetting measurements
+
+For \(N\) evaluated examples with predictions \(\hat y_j\) and labels \(y_j\),
+global accuracy is
+\[
+\operatorname{Acc}=\frac{1}{N}\sum_{j=1}^{N}\mathbf 1[\hat y_j=y_j],
+\quad
+\operatorname{Loss}=\frac{1}{N}\sum_{j=1}^{N}
+\ell_{\mathrm{CE}}(\hat z_j,y_j).
+\]
+For class \(c\), precision \(P_c=TP_c/(TP_c+FP_c)\), recall
+\(R_c=TP_c/(TP_c+FN_c)\), and \(F1_c=2P_cR_c/(P_c+R_c)\), with zero for a
+zero denominator. Macro precision, recall and F1 average these class values
+over classes represented in the evaluation labels; balanced accuracy is the
+mean class recall over the same classes. The runner reports these metrics
+separately on the held-out global test set, the target client's training
+partition, and the union of retained clients' training partitions.
+
+The measured forget-set accuracy change is
+\[
+\Delta_{\mathrm{forget}}=
+\operatorname{Acc}(\theta;D_i)-\operatorname{Acc}(\theta^{-i};D_i).
+\]
+A positive value is only behavioral evidence, not proof of data deletion.
+Model comparison with retraining also reports
+\[
+d_{\mathrm{rel}}=
+\frac{\|\theta^{-i}-\theta_{\mathrm{ref}}^{-i}\|_F}
+{\|\theta_{\mathrm{ref}}^{-i}\|_F},
+\]
+where the norm includes floating-point model state parameters and buffers.
+Accuracy/loss gaps and prediction agreement are reported alongside it; no
+single metric is interpreted as a formal forgetting certificate.
+
+For a model state containing \(B\) serialized parameter/buffer bytes, the
+runner's communication estimate for FedAvg is \(2BCR\), where \(C\) is the
+number of participating clients and \(R\) the number of rounds (one complete
+model download and upload per client-round). Retraining uses the same formula
+with the target excluded. This is a declared payload estimate, not measured
+network traffic; optimizer state, protocol headers, compression, and actual
+transport are not included.
+
 ## Commitment and authenticity construction
 
 For a 32-byte event salt \(r\), the client commitment is
@@ -161,3 +203,14 @@ maps only one event. The older `results/composition_result.json` remains a
 one-event model-access result and is not evidence for the certificate-only
 study. Resampling intervals describe variability over the fixed artifact
 cohort, not independent training seeds or a target population.
+
+A separate low-data repeated-client pilot is recorded in
+[`logs/repeated_client_pilot/20261105T051541Z_7b525587/`](../logs/repeated_client_pilot/20261105T051541Z_7b525587/).
+It contains one certificate per client across ten independent model seeds,
+with a fixed IID partition and eight training examples per client. Identity
+guessing was 8.8% (88/1,000; 10% random chance); matched commitment- and
+original-model-hash-equality rules had balanced accuracy 0.50 for
+\(k=2,3,5,10\). This run uses the corrected seed-before-model initialization
+path. All certificates recorded `FAIL`. This fixed-corpus pilot does not test
+sequential deletion from one checkpoint or stronger linkage attacks, and it
+is not evidence of successful forgetting.

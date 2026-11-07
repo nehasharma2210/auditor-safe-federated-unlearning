@@ -12,7 +12,7 @@
 | Registry consistency | Per-event Ed25519 signatures bind sequence, event ID, certificate digest, and predecessor hash; a separately signed head checkpoint binds count, sequence range, and chain head | Suffix truncation is detected while the checkpoint is retained; if both local files can be deleted, an external checkpoint copy is required. The legacy registry is not retroactively chained |
 | Auditability | Certificates bind artifact hashes and expose an outcome; authorized openings can check committed values | Structure and signatures do not independently prove unlearning |
 | Unlearning-evidence correctness | A calibrated retraining-reference predicate checks utility gap and model distance | It is conditional on trusted measurement provenance and calibration; no proof of actual forgetting is implemented |
-| Composition resistance | A new fixed-corpus study measures direct identity disclosure and baseline/protected metadata linkage | No formal unlinkability or composition bound; all ten actual baseline certificates expose `forget_client_id`; metadata links certificate variants perfectly for tested sets with at least two events. Same-client linkage across repeated protected events remains unmeasured |
+| Composition resistance | Fixed-corpus studies measure direct identity disclosure, cross-format linking, and a limited repeated-client equality-rule attack | No formal unlinkability or composition bound; all ten actual baseline certificates expose `forget_client_id`; cross-format metadata links baseline/protected variants; the low-data repeated-client pilot did not show linkage above balanced random for its tested equality rules |
 
 ## Key separation and handling
 
@@ -73,6 +73,63 @@ not make the measurement honest. Independent verification therefore requires
 an evaluator whose evidence provenance the auditor trusts. Zero-knowledge
 proofs or verifiable computation remain future work.
 
+## Repeated-client pilot threat model
+
+The separate repeated-event pilot uses a certificate-only adversary and a
+public-registry adversary. Both know the certificate schema and can inspect
+event IDs, sequence numbers, timestamps, methods, artifact hashes,
+commitments, signatures, and the signed chain/checkpoint. Neither receives
+the issuer salt, signing key, training partition, model weights, or the
+private analysis ground-truth mapping. The experiment trains repeated
+independent model generations with the same fixed client partition and issues
+one actual FedEraser deletion certificate per client per generation.
+
+The completed low-data run contains 100 certificates from ten model seeds;
+all 100 certificate outcomes are `FAIL`. Uniform identity guessing succeeded
+88/1,000 times (8.8%, with 10% random chance). For \(k=2,3,5,10\), matched
+same-client/different-client samples gave TPR 0, FPR 0, and balanced accuracy
+0.50 for both commitment equality and original-model-hash equality. Across all
+event pairs, original-model-hash equality had a 10% FPR and 0.45 balanced
+accuracy because it links same-seed cohorts rather than same clients.
+These measurements cover events for the same client across independently
+trained models, not sequential deletions from one model checkpoint. They are
+descriptive results from one fixed low-data corpus and are not population
+confidence intervals or evidence against stronger linkers.
+The latest run at
+`logs/repeated_client_pilot/20261105T051541Z_7b525587/` was generated after
+the fix that seeds before model construction; its ten distinct seeds control
+FedAvg initialization. The prior November 4 run predates that fix. Interpret
+the latest results as certificate/registry and fixed-corpus linkage evidence
+only, not full-data forgetting or population-level privacy evidence.
+
+The pilot tests (a) uniform identity guessing against the ten-client random
+baseline, (b) event linking by equality of keyed client commitments, and (c)
+the potential false link created by equal original-model hashes for different
+clients in the same model generation. It reports TPR, FPR, FNR and balanced
+accuracy for \(k=2,3,5,10\); \(k=1\) is not a pairwise linkage test. Model
+access and client-partition access are excluded from this privacy threat model
+and are not mixed with the results. The default experiment uses eight
+training examples per client and one round/epoch, so it tests the real
+certificate/registry lifecycle but does not support full-dataset or
+population-level claims.
+
+The generated public registry contains signed entries and a signed head
+checkpoint; the saved research analysis contains ground-truth client labels
+for scoring attacks. Ground truth is not an attacker input. Commitment
+opening is checked in memory before each salt is discarded; salts and the
+ephemeral signing private key are not saved.
+
 The implementation-to-test mapping, including schema rejection, rollback
 limits, and append atomicity caveats, is summarized in
 [`CERTIFICATE_SECURITY_MATRIX.md`](CERTIFICATE_SECURITY_MATRIX.md).
+
+## Reproducible training checkpoint boundary
+
+The research runner trains and evaluates on CPU only. Its checkpoint restores
+Python, NumPy, and PyTorch CPU RNG state; CUDA RNG state is not saved because
+the runner does not move models or batches to CUDA. New checkpoints use
+restricted `weights_only=True` loading and a tensor/primitive NumPy-state
+encoding. The legacy NumPy RNG representation is loaded with a narrow
+allowlist, not unrestricted pickle execution. Checkpoint integrity is not
+cryptographically authenticated, so resumed directories must be treated as
+trusted local experiment inputs.

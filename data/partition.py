@@ -107,13 +107,95 @@ def _partition_iid(
     return partitions
 
 
+def _partition_dirichlet(
+    dataset: torchvision.datasets.CIFAR10,
+    num_clients: int,
+    rng: np.random.Generator,
+    alpha: float,
+) -> List[ClientPartition]:
+    """Assign each class independently using a symmetric Dirichlet draw."""
+    if not np.isfinite(alpha) or alpha <= 0:
+        raise ValueError("Dirichlet alpha must be a finite positive number.")
+    if num_clients < 2:
+        raise ValueError("Dirichlet partitioning requires at least two clients.")
+
+    labels = np.asarray(dataset.targets)
+    if labels.ndim != 1 or len(labels) != len(dataset):
+        raise ValueError("Dataset targets must contain one label per sample.")
+
+    client_indices: List[List[int]] = [[] for _ in range(num_clients)]
+    for label in np.unique(labels):
+        class_indices = np.flatnonzero(labels == label)
+        rng.shuffle(class_indices)
+        proportions = rng.dirichlet(np.full(num_clients, alpha, dtype=float))
+        counts = rng.multinomial(len(class_indices), proportions)
+        start = 0
+        for client_id, count in enumerate(counts):
+            stop = start + int(count)
+            client_indices[client_id].extend(
+                int(index) for index in class_indices[start:stop]
+            )
+            start = stop
+
+    # Extremely small toy datasets can leave clients empty. Move one sample
+    # from the largest client only when needed so downstream training is valid.
+    for client_id, indices in enumerate(client_indices):
+        if indices:
+            continue
+        donor_id = max(
+            range(num_clients), key=lambda candidate: len(client_indices[candidate])
+        )
+        if len(client_indices[donor_id]) <= 1:
+            raise ValueError(
+                "Dataset is too small to give every client at least one sample."
+            )
+        indices.append(client_indices[donor_id].pop())
+
+    all_labels = labels
+    partitions: List[ClientPartition] = []
+    for client_id, indices in enumerate(client_indices):
+        labels_in_client = all_labels[indices]
+        class_counts = {
+            int(label): int(count)
+            for label, count in zip(
+                *np.unique(labels_in_client, return_counts=True)
+            )
+        }
+        partitions.append(
+            ClientPartition(
+                client_id=client_id,
+                indices=indices,
+                num_samples=len(indices),
+                class_distribution=class_counts,
+            )
+        )
+    return partitions
+
+
+def _partition_dirichlet_alpha_05(
+    dataset: torchvision.datasets.CIFAR10,
+    num_clients: int,
+    rng: np.random.Generator,
+) -> List[ClientPartition]:
+    return _partition_dirichlet(dataset, num_clients, rng, alpha=0.5)
+
+
+def _partition_dirichlet_alpha_01(
+    dataset: torchvision.datasets.CIFAR10,
+    num_clients: int,
+    rng: np.random.Generator,
+) -> List[ClientPartition]:
+    return _partition_dirichlet(dataset, num_clients, rng, alpha=0.1)
+
+
 # ---------------------------------------------------------------------------
 # Strategy registry — extend here for non-IID strategies
 # ---------------------------------------------------------------------------
 
 PARTITION_STRATEGIES = {
     "iid": _partition_iid,
-    # "non_iid_dirichlet": _partition_dirichlet,  # add in next milestone
+    "dirichlet_alpha_0.5": _partition_dirichlet_alpha_05,
+    "dirichlet_alpha_0.1": _partition_dirichlet_alpha_01,
 }
 
 

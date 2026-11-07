@@ -1,0 +1,86 @@
+[
+  {
+    "ci95_t": [
+      -0.0267884165963911,
+      -0.015651583403608844
+    ],
+    "cohen_dz": -4.731705968077168,
+    "holm_adjusted_p_value": 0.0017398524766765039,
+    "mean_paired_difference": -0.02121999999999997,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 5,
+    "p_value": 0.00045155376480762293,
+    "partition_type": "iid",
+    "t_statistic": -10.580416194161996
+  },
+  {
+    "ci95_t": [
+      0.08821550531744317,
+      0.10464226026178046
+    ],
+    "cohen_dz": 14.577714533709072,
+    "holm_adjusted_p_value": 2.640605500084042e-05,
+    "mean_paired_difference": 0.09642888278961181,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 5,
+    "p_value": 5.281211000168084e-06,
+    "partition_type": "iid",
+    "t_statistic": 32.59676065396014
+  },
+  {
+    "ci95_t": [
+      -0.4450967247910624,
+      -0.2614632752089377
+    ],
+    "cohen_dz": -4.777507129377866,
+    "holm_adjusted_p_value": 0.0017398524766765039,
+    "mean_paired_difference": -0.35328000000000004,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 5,
+    "p_value": 0.00043496311916912597,
+    "partition_type": "dirichlet_alpha_0.5",
+    "t_statistic": -10.68283070427879
+  },
+  {
+    "ci95_t": [
+      1.1629769353420174,
+      1.2521353074710928
+    ],
+    "cohen_dz": 33.63405871947562,
+    "holm_adjusted_p_value": 1.1239155438403146e-06,
+    "mean_paired_difference": 1.207556121406555,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 5,
+    "p_value": 1.873192573067191e-07,
+    "partition_type": "dirichlet_alpha_0.5",
+    "t_statistic": 75.20804165596701
+  },
+  {
+    "ci95_t": [
+      -0.375163409180113,
+      -0.20487659081988702
+    ],
+    "cohen_dz": -4.229421821685363,
+    "holm_adjusted_p_value": 0.0017398524766765039,
+    "mean_paired_difference": -0.29002,
+    "metric": "federaser_minus_retraining_accuracy",
+    "n_pairs": 5,
+    "p_value": 0.0006972522604773529,
+    "partition_type": "dirichlet_alpha_0.1",
+    "t_statistic": -9.457274698809465
+  },
+  {
+    "ci95_t": [
+      0.3629317508079638,
+      2.02126216635207
+    ],
+    "cohen_dz": 1.7851495238376307,
+    "holm_adjusted_p_value": 0.01624169749401945,
+    "mean_paired_difference": 1.192096958580017,
+    "metric": "federaser_minus_retraining_loss",
+    "n_pairs": 5,
+    "p_value": 0.01624169749401945,
+    "partition_type": "dirichlet_alpha_0.1",
+    "t_statistic": 3.9917156853023235
+  }
+]

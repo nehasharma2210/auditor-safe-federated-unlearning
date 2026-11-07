@@ -415,6 +415,80 @@ def test_registry_rejects_stale_checkpoint(tmp_path: Path):
         )
 
 
+def test_registry_signed_checkpoint_detects_suffix_truncation(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    log_path = tmp_path / "events.jsonl"
+    first, _ = _certificate(sequence=1)
+    second, _ = _certificate(sequence=2)
+    append_registry_event(log_path, first, key)
+    append_registry_event(log_path, second, key)
+    checkpoint_path = Path(f"{log_path}.checkpoint.json")
+    log_path.write_text(
+        log_path.read_text(encoding="utf-8").splitlines()[0] + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(RegistryIntegrityError, match="signed head checkpoint"):
+        verify_registry_log(
+            log_path, key.public_key(), checkpoint_path=checkpoint_path
+        )
+
+
+def test_registry_external_head_detects_rollback(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    trusted_log = tmp_path / "trusted.jsonl"
+    first, _ = _certificate(sequence=1)
+    second, _ = _certificate(sequence=2)
+    append_registry_event(trusted_log, first, key)
+    append_registry_event(trusted_log, second, key)
+    trusted_head = verify_registry_log(
+        trusted_log, key.public_key()
+    )["head_hash"]
+
+    rollback_log = tmp_path / "rollback.jsonl"
+    append_registry_event(rollback_log, first, key)
+    with pytest.raises(RegistryIntegrityError, match="trusted checkpoint"):
+        verify_registry_log(
+            rollback_log,
+            key.public_key(),
+            expected_head_hash=trusted_head,
+        )
+
+
+def test_registry_external_head_detects_valid_fork(tmp_path: Path):
+    key = Ed25519PrivateKey.generate()
+    prefix_path = tmp_path / "prefix.jsonl"
+    first, _ = _certificate(sequence=1)
+    append_registry_event(prefix_path, first, key)
+    prefix_checkpoint = Path(f"{prefix_path}.checkpoint.json")
+    trusted_branch = tmp_path / "trusted-branch.jsonl"
+    forked_branch = tmp_path / "forked-branch.jsonl"
+    trusted_checkpoint = Path(f"{trusted_branch}.checkpoint.json")
+    forked_checkpoint = Path(f"{forked_branch}.checkpoint.json")
+    for path in (trusted_branch, forked_branch):
+        path.write_bytes(prefix_path.read_bytes())
+        Path(f"{path}.checkpoint.json").write_bytes(
+            prefix_checkpoint.read_bytes()
+        )
+    trusted_event, _ = _certificate(sequence=2, event_id="a" * 32)
+    forked_event, _ = _certificate(sequence=2, event_id="b" * 32)
+    append_registry_event(trusted_branch, trusted_event, key)
+    append_registry_event(forked_branch, forked_event, key)
+    trusted_head = verify_registry_log(
+        trusted_branch,
+        key.public_key(),
+        checkpoint_path=trusted_checkpoint,
+    )["head_hash"]
+
+    with pytest.raises(RegistryIntegrityError, match="trusted checkpoint"):
+        verify_registry_log(
+            forked_branch,
+            key.public_key(),
+            checkpoint_path=forked_checkpoint,
+            expected_head_hash=trusted_head,
+        )
+
+
 def test_registry_rejects_malformed_jsonl(tmp_path: Path):
     key = Ed25519PrivateKey.generate()
     log_path = tmp_path / "events.jsonl"

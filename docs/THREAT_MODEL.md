@@ -35,7 +35,7 @@ linkable when combined with auxiliary information.
 | Malicious client | Its own data, updates, requests, and certificates visible to it | Submit malformed inputs or attempt to influence the global model | Does not control the issuer's signing key or other clients' private data |
 | Certificate collector | Public baseline and protected certificate JSON payloads | Read `forget_client_id` from all 10 actual baseline certificates, enumerate baseline client hashes, and correlate paired event metadata | The historical directory also contains 10 HMAC sidecars; sidecars are not certificate payloads. Cannot open protected keyed commitments without the corresponding salt |
 | Cross-event linkage attacker | Multiple certificates, event sequences/timestamps, model hashes, and auxiliary data | Link certificates to one another or to known events | Opaque event IDs alone do not ensure unlinkability |
-| Metadata-only composition attacker | Paired baseline/protected certificates and shared public metadata | Match certificate variants using sequence, timestamps, methods, and artifact hashes | The measured study links variants of the same event; only one event per client is available, so repeated same-client linkage is not measured |
+| Metadata-only composition attacker | Paired baseline/protected certificates and shared public metadata; repeated protected certificates | Match certificate variants or infer same-client linkage from event fields | The paired historical corpus links variants of one event. A 100-event low-data pilot, rerun after the seed-before-model fix, tested equality rules across separately trained models (balanced accuracy 0.50). It does not test sequential deletion from one checkpoint or stronger classifiers |
 | Auxiliary-information attacker | Protected certificates plus an explicitly supplied registry mapping | Resolve protected event sequences covered by the mapping | The available local legacy registry covers one event; results do not generalize to arbitrary auxiliary data |
 | Colluding participants | Union of the colluders' local information and any shared artifacts | Combine client, server, and auditor observations | Guarantees depend on which parties collude; no collusion-resistant proof system is implemented |
 | Attacker with model access | One or more original, unlearned, or reference models; possibly outputs | Run membership, contribution, or model-inversion attacks | Results from this case are not certificate-only privacy results |
@@ -57,6 +57,9 @@ linkable when combined with auxiliary information.
   verifiable training computation.
 - Training and reference-model randomness, data partitioning, evaluator code,
   and model access must be recorded for an experiment to be reproducible.
+- The research runner is CPU-only and restores Python, NumPy, and PyTorch CPU
+  RNG state from restricted checkpoints. CUDA training is not implemented or
+  claimed; GPU RNG state is not saved.
 
 ## Out-of-scope claims
 

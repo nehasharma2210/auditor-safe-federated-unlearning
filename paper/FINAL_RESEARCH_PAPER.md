@@ -35,10 +35,16 @@ same-client linkage across repeated events. The protected certificates
 suppress raw metrics and use keyed commitments. A signed hash-chained registry
 with signed head checkpoints is implemented and adversarially tested. These
 results do not prove forgetting, differential privacy, zero knowledge, or
-resistance to all certificate-composition attacks. An existing client-0
-retraining checkpoint was compared with its FedEraser model, but the absence
-of authenticated provenance and multi-seed calibration leaves the reference
-predicate `INCONCLUSIVE`.
+resistance to all certificate-composition attacks. A separate low-data pilot
+produced 100 signed protected certificates across ten independent model
+seeds and ten fixed clients; all recorded a `FAIL` outcome. Uniform identity
+guessing scored 8.8% (88/1,000; 10% random chance), and commitment- and
+original-model-hash-equality rules had 0.50 balanced accuracy for
+\(k=2,3,5,10\). One full-configuration IID seed-42 cell measured test
+accuracy 0.691 for the original model, 0.1995 for FedEraser, and 0.702 for
+exact retraining. This single uncalibrated comparison is not proof of
+forgetting; the reference predicate remains `INCONCLUSIVE` without
+multi-seed calibration and authenticated provenance.
 
 **Keywords:** federated learning; machine unlearning; audit certificates;
 cryptographic commitments; Ed25519; event logs; privacy leakage.
@@ -86,9 +92,11 @@ Contributions implemented in the repository:
    a signed hash-chain witness for newly indexed events.
 4. A reference-consistency predicate that accepts caller-supplied,
    multi-seed calibration and remains `INCONCLUSIVE` when provenance or
-   calibration is missing. No calibration experiment is reported.
-5. A repeated-sampling public-certificate composition study with identity,
-   metadata-linkage, and negative-control measurements.
+   calibration is missing. A new single-seed comparison is descriptive only;
+   calibration was not run.
+5. A low-data repeated-client pilot with 100 signed protected certificates,
+   matched same-client/different-client linkage trials, and explicit
+   certificate-only scope.
 6. Adversarial tests for certificate edits, openings, replay, key mismatch,
    and registry deletion/reordering.
 
@@ -283,10 +291,17 @@ client 0 was excluded and records 10 rounds and 964.96 seconds, but that report
 and checkpoint are not independently authenticated. No multi-seed reference
 calibration is present, so the real-event verification result remains
 `INCONCLUSIVE`; the measurements are descriptive, not a verification or proof
-of forgetting. The signature and calibration APIs are implemented, but no
-authenticated calibration dataset or repeated reference runs were produced.
-No new training was launched. Even with calibration, a dishonest evaluator
-could fabricate measurements unless the evaluator key and provenance are
+of forgetting. A new full-configuration IID run at seed 42 compared the
+original, FedEraser, and exact-retraining models for client 0. Their global
+test accuracies were 0.691, 0.1995, and 0.702, respectively; the
+FedEraser/retraining accuracy gap was 0.5025 and their relative
+floating-state L2 distance was 1.17425. This single run has no calibrated
+thresholds or independently authenticated training attestation, so the
+predicate remains `INCONCLUSIVE`; the large discrepancy is descriptive, not
+proof that the client was forgotten. The signature and calibration APIs are
+implemented, but no authenticated calibration dataset or multi-seed reference
+runs were produced. Even with calibration, a dishonest evaluator could
+fabricate measurements unless the evaluator key and provenance are
 independently trusted.
 No zero-knowledge proof or verifiable training computation is implemented.
 
@@ -327,6 +342,47 @@ Those empirical intervals describe resampling variability over the fixed
 corpus, not independent training runs. The older `results/composition_result.json`
 is a one-event model-access result and is not used as the new certificate-only
 composition measurement.
+
+For runtime calibration, one complete IID seed-42 cell used the configured
+10 clients, 10 rounds, 2 local epochs, batch size 64, and the full CIFAR-10
+training and test data. FedAvg, FedEraser, exact retraining, and evaluation
+took 4,465.70 seconds (74.43 minutes) in total. The configured 15-cell matrix
+would take about 18.6 hours if every cell matched this single IID measurement;
+this is a linear planning estimate, not a measured full-study runtime. A new
+15-cell run using seeds 42–46 across IID and Dirichlet alpha 0.5/0.1 was
+started after this historical result. At the latest recorded status, the first
+cell was running and no completed-cell results were available; therefore no
+new matrix results are included here.
+
+The original pipeline implementation constructed a model before applying the
+cell seed. The recorded full-config cell therefore has a seed-controlled
+partition/configuration but not a verified seed-controlled initial model.
+This implementation issue was corrected after that run; its historical
+artifacts and metrics were not regenerated. Consequently, the original,
+FedEraser, and retraining measurements are not a controlled same-initial-
+weights comparison, and the large observed gap cannot be attributed to a
+specific cause without a fresh, correctly seeded run.
+
+After those experiments, the runner was corrected to seed before model
+construction. New training checkpoints save and restore Python, NumPy, and
+PyTorch CPU RNG states, use restricted `weights_only=True` checkpoint loading
+with a narrow legacy NumPy allowlist, and are atomically replaced. Resume
+validates the dataset archive SHA-256 recorded in the run manifest. The
+current runner is CPU-only; CUDA training and CUDA RNG-state recovery are not
+implemented. These engineering changes were regression-tested and a separate low-data
+repeated-client pilot was rerun with the corrected seeding path. The historical
+full-config FedAvg/FedEraser/retraining results were not regenerated, and the
+new pilot is not a replacement controlled full-config comparison.
+
+The FedEraser calibration-factor lower bound is regime-specific in the current
+implementation: 0.9 for IID and 0.0 for Dirichlet partitions. Regression tests
+cover these bounds and clipping to \([0,1]\). This implementation correction
+is not empirical calibration and does not establish that the chosen factors
+improve forgetting or membership-inference resistance. The requested
+five-seed, three-partition matrix was resumed from its preserved two-round
+checkpoint after this correction; at the latest status check, `iid__seed_42`
+was running with 4 of 10 FedAvg rounds saved, and no completed-cell result
+was available.
 
 ## 12. Privacy attack evaluation
 
@@ -431,6 +487,49 @@ The detailed trial-level data, summary CSV/JSON, plots, manifest, and
 interpretation report are under
 [`logs/composition_attack/20261104T145149Z/`](../logs/composition_attack/20261104T145149Z/).
 
+### 13.3 Repeated-client certificate pilot
+
+A second, explicitly low-data experiment generated one protected FedEraser
+certificate for each of ten client IDs across ten independently trained
+models (seeds 42, 123, 2024, 3407, 5678, 2025, 7319, 8675309, 31415, and
+27182). It reused one fixed IID partition, capped each client at eight
+training examples, and used one round, one local epoch, and a 128-example
+test subset. FedEraser's initial-weight reconstruction used the corresponding
+model seed for each generation. The 100 certificates have fresh per-event salts; salts and the
+ephemeral signing private key were not persisted. All 100 certificate
+structures and detached signatures verified, and the signed registry and
+checkpoint verified with 100 entries. However, all 100 certificate outcomes
+were `FAIL`; these artifacts are not evidence of successful unlearning.
+These artifacts predate the final `_fit_fedavg()` initialization fix. Their
+recorded seed labels controlled partitioning and FedEraser reconstruction,
+but did not control FedAvg model initialization. The historical pilot is
+preserved and is not represented as a deterministic seed-controlled training
+study; rerun evidence is required before making that claim.
+
+The identity-only control uniformly guessed among ten client IDs and
+succeeded 88/1,000 times (8.8%; Wilson 95% interval [7.2%, 10.7%]), around
+the 10% random baseline. For \(k=2,3,5,10\), each of 1,000 positive draws
+contained the same client across \(k\) distinct seeds, while its paired
+negative draw used \(k\) different clients from those same seeds. Equality of
+all client commitments and equality of all original-model hashes each gave
+TPR 0, FPR 0, and balanced accuracy 0.50 at every \(k\); the \(k=1\)
+pairwise linkage case is not applicable. These equality rules never linked a
+positive sample and did not outperform balanced random classification.
+
+Across all 4,950 event pairs, the client-commitment equality rule had 450
+same-client false negatives and no false positives (balanced accuracy 0.50).
+The original-model-hash equality rule had 450 false negatives and 450 false
+positives (10% FPR; balanced accuracy 0.45): it marked clients from the same
+model generation as linked, but missed the same client across generations.
+The model hash is therefore a cohort marker in this dataset, not a
+same-client identifier. Pairwise intervals are descriptive because pairs
+overlap; none of these fixed-corpus results generalizes to a population of
+training runs or rules out stronger attacks. The pilot does not test
+sequential deletions from one already-unlearned checkpoint, metric inference,
+or privileged model/partition attacks. Raw pilot metrics and ground truth are
+kept outside the public certificate directory in
+[`logs/repeated_client_pilot/20261105T051541Z_7b525587/`](../logs/repeated_client_pilot/20261105T051541Z_7b525587/).
+
 ## 14. Unlearning effectiveness and utility
 
 The repository contains FedEraser and retraining implementations, including
@@ -440,9 +539,12 @@ absolute held-out utility gap of 0.0186; the relative floating-state L2
 distance was 0.30208. The reference report says that client 0 was excluded,
 but the report/checkpoint are not authenticated and the historical certificate
 does not bind the reference hash. Only one reference seed exists, so no
-repeatability calibration is possible. The measured result is descriptive and
-the independent predicate remains `INCONCLUSIVE`. No new full model run was
-launched.
+repeatability calibration is possible. The historical measured result is
+descriptive. In the new single-seed pipeline cell, the original/FedEraser/
+retraining test accuracies were 0.691/0.1995/0.702, with relative state
+distance 1.17425 between FedEraser and retraining. Neither comparison has
+multi-seed calibration or an authenticated training attestation, so the
+independent predicate remains `INCONCLUSIVE`.
 
 The membership result is not a substitute for forgetting evaluation.
 Prediction changes, accuracy changes, and model distance are evidence
@@ -461,17 +563,19 @@ not independent recomputability. See
 A synthetic-only benchmark was run on Windows 11 with Python 3.13.5,
 `cryptography` 50.0.2, and an Intel i5-1135G7 CPU (four cores, eight logical
 processors). No training data, historical certificate, client partition, or
-production key was used. Each point is the median across five independent
-registry constructions; brackets show the first and third quartiles, not
-confidence intervals over production workloads.
+production key was used. Results for 1--500 events use five independent
+registry constructions; the 1,000-event extension uses two. Brackets show
+the first and third quartiles, not confidence intervals over production
+workloads. The two-repeat 1,000-event estimate is especially exploratory.
 
-| Synthetic events | Append all events (s), median [Q1, Q3] | Full chain verification (s), median [Q1, Q3] | Certificate bytes | Signature sidecars | Registry bytes | Checkpoint bytes | Peak traced Python bytes |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0.0431 [0.0425, 0.0445] | 0.0287 [0.0268, 0.0323] | 607 | 403 | 508 | 413 | 38,391 |
-| 10 | 0.6744 [0.6533, 0.7104] | 0.0310 [0.0236, 0.0317] | 6,071 | 4,030 | 5,081 | 415 | 120,357 |
-| 50 | 4.5808 [4.4845, 4.6540] | 0.0484 [0.0452, 0.0598] | 30,391 | 20,150 | 25,441 | 415 | 427,412 |
-| 100 | 12.1707 [11.8594, 12.2085] | 0.0760 [0.0730, 0.0763] | 60,792 | 40,300 | 50,892 | 417 | 760,475 |
-| 500 | 158.6166 [158.0054, 160.1195] | 0.3237 [0.2507, 0.3416] | 304,392 | 201,500 | 254,892 | 417 | 3,178,168 |
+| Synthetic events | Append all events (s), median [Q1, Q3] | Derived append throughput (events/s) | Full chain verification (s), median [Q1, Q3] | Certificate bytes | Signature sidecars | Registry bytes | Checkpoint bytes | Peak traced Python bytes (median) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.0431 [0.0425, 0.0445] | 23.20 | 0.0287 [0.0268, 0.0323] | 607 | 403 | 508 | 413 | 38,391 |
+| 10 | 0.6744 [0.6533, 0.7104] | 14.83 | 0.0310 [0.0236, 0.0317] | 6,071 | 4,030 | 5,081 | 415 | 120,357 |
+| 50 | 4.5808 [4.4845, 4.6540] | 10.91 | 0.0484 [0.0452, 0.0598] | 30,391 | 20,150 | 25,441 | 415 | 427,412 |
+| 100 | 12.1707 [11.8594, 12.2085] | 8.22 | 0.0760 [0.0730, 0.0763] | 60,792 | 40,300 | 50,892 | 417 | 760,475 |
+| 500 | 158.6166 [158.0054, 160.1195] | 3.15 | 0.3237 [0.2507, 0.3416] | 304,392 | 201,500 | 254,892 | 417 | 3,178,168 |
+| 1,000 | 857.129 [722.380, 991.878] | 1.17 | 0.5417 [0.4945, 0.5888] | 608,893 | 403,000 | 509,893 | 419 | 6,309,237 |
 
 The benchmark also measured certificate/commitment generation, detached
 signature generation and verification, commitment opening verification, and
@@ -480,12 +584,21 @@ plots, and environment manifest are in
 [`logs/certificate_registry_benchmarks/20261104T160257265994Z/`](../logs/certificate_registry_benchmarks/20261104T160257265994Z/).
 The 500-event result uses a separate five-repeat run at
 [`logs/certificate_registry_benchmarks/20261104T160953918345Z/`](../logs/certificate_registry_benchmarks/20261104T160953918345Z/).
-Peak memory is Python `tracemalloc` allocation, not process RSS. These are
-synthetic operation measurements, not training throughput or production
-latency. Append cost grows substantially because the current append path
-validates the existing log and refreshes the checkpoint for every event. The
+The bounded two-repeat 1,000-event extension is preserved at
+[`logs/certificate_registry_benchmarks/20261105T044504254137Z/`](../logs/certificate_registry_benchmarks/20261105T044504254137Z/).
+At 1,000 events, append times were 587.630 and 1,126.628 seconds across the
+two repetitions; the median corresponds to 1.17 events/s. The near-1.92x
+repeat-to-repeat spread makes this estimate unstable, and the 5.4x append-time
+increase from 500 to 1,000 events is descriptive rather than a reliable
+scaling law. Peak memory is Python `tracemalloc` allocation, not process RSS.
+These are synthetic operation measurements, not training throughput or
+production latency. Append throughput is derived as event count divided by
+total append time, not an independent measurement. Append cost grows
+substantially because the current append path validates the existing log and
+refreshes the checkpoint for every event. The
 five-repeat 500-event run completed in a median 158.62 seconds; a 1,000-event
-condition was not run and is not reported.
+condition was also measured with two repetitions; its high variability
+precludes a stable scaling claim.
 
 ## 17. Discussion
 
@@ -499,7 +612,13 @@ count arose from counting ten HMAC sidecars together with ten certificate
 payloads. The new composition experiment reproduces 100% baseline identity
 recovery at \(k=1\), protected-only random-level recovery, and perfect
 baseline/protected event matching from shared metadata. This does not
-demonstrate same-client linkage among protected events. Signatures, HMAC
+demonstrate same-client linkage among protected events. In the separate
+100-event low-data pilot, tested equality rules did not exceed balanced
+random classification; original-model-hash equality grouped clients by
+training generation rather than by client. All pilot certificates recorded
+`FAIL`, so their valid signatures and chain do not imply successful
+unlearning. One full-config seed-42 cell showed a large FedEraser/retraining
+discrepancy, but it was not calibrated across seeds. Signatures, HMAC
 snapshots, and the new signed chain/checkpoint implementation detect the
 tested forms of post-creation tampering. The protected design still exposes
 hashes and event metadata, and commitment salts require strong operational
@@ -527,8 +646,9 @@ auditor evidence.
 
 ## 19. Limitations
 
-1. One configured CIFAR-10 / 10-IID-client setup; no verified independent
-   multi-seed generalization study.
+1. One historical full-configuration CIFAR-10 / 10-IID-client training cell
+   was run at seed 42. A new 15-cell, five-seed IID/non-IID run is in progress;
+   no new cell result is reported until its artifacts are complete.
 2. The event-level attack intervals are not independent full-training
    confidence intervals.
 3. Event 1's legacy salt candidate is available and verified against all 15
@@ -537,9 +657,12 @@ auditor evidence.
    sequence-1 row; that CSV was not rewritten. The accessible candidate is
    treated as exposed, so the protected hiding property does not apply to
    Event 1 against readers who can access that file.
-4. The new composition study uses only ten distinct clients with one event
-   each. It does not evaluate repeated-event same-client linkage, and its
-   resampling intervals do not generalize to a population of training runs.
+4. The repeated-client study is a low-data pilot with eight examples per
+   client. Its latest run uses the corrected seed-before-initialization path
+   and samples same-client events across separately trained models, not
+   sequential deletions from one checkpoint. The earlier November 4 run
+   predates the fix. Equality rules and fixed-corpus pairwise statistics do
+   not rule out stronger linkage attacks.
 5. Contribution inference assumes privileged model and partition access.
 6. Only one client-0 retraining reference is available; its run report is
    unauthenticated, its digest is not in the old certificate, and no
@@ -550,29 +673,32 @@ auditor evidence.
    validates the truth of the issuer's initial claim.
 9. A hash-chain suffix needs its signed checkpoint; deleting both local files
    requires an externally retained checkpoint to detect.
-10. Synthetic crypto/registry timing was measured through 500 events, but not
-   1,000; additional datasets, non-IID studies, and an independently
-   verified alternate baseline remain unmeasured.
+10. Synthetic crypto/registry timing was measured through 1,000 events, but
+   the 1,000-event result has only two repetitions and high timing variability.
+   Additional datasets and an independently verified alternate baseline
+   remain unmeasured; the current implementation comparison contains FedEraser
+   and exact retraining only.
 11. The current composition experiment uses only public certificate JSON and
     a local one-entry auxiliary mapping; it does not access salts, keys,
     weights, or partitions.
-12. The complete project suite passed after installing CPU PyTorch
-    (2.15.0) and torchvision (0.29.2). No new training run was launched because
-    an existing checkpoint and historical outputs must be preserved; no new
-    seed, non-IID, or additional-dataset results are claimed.
+12. One historical full-config IID seed-42 cell and ten low-data pilot models
+    were completed. The requested full multi-seed/non-IID run is in progress,
+    but no matrix result is claimed until each cell's artifacts are complete.
+    The historical canonical cell took 74.43 minutes; a linear estimate for
+    15 cells is 18.6 hours and is not a measured full-study runtime.
 
 ## 20. Future work
 
-The next studies should collect repeated, independently authenticated
-unlearning events for the same clients so same-client composition and
-cross-event attribute inference can be measured without relying on a direct
-baseline identity field. At least five independent full training/retraining
-seeds are needed before reference thresholds, non-IID robustness, or
-population-level attack uncertainty can be claimed. Additional priorities
-are Dirichlet partitions, a compatible alternative unlearning baseline,
-cryptographic and storage benchmarks at 500/1,000 events, and external
-anchoring of signed chain checkpoints. Certificate-only, metadata-only, and
-auxiliary-information results should continue to be reported separately.
+The current 15-cell run should first complete five independent
+training/retraining seeds across IID and Dirichlet partitions before
+reference thresholds, non-IID robustness, or population-level uncertainty can
+be claimed. The 74.43-minute single-cell measurement implies a substantial
+serial workload, so a documented compute budget or parallel hardware is
+needed. Follow-up certificate experiments should test sequential deletions
+from one checkpoint, stronger metadata/linkage classifiers, metric inference,
+and privileged attacks separately. Additional priorities are a compatible
+alternative unlearning baseline, 1,000-event cryptographic/storage benchmarks,
+and external anchoring of signed chain checkpoints.
 
 ## 21. Conclusion
 
@@ -582,12 +708,13 @@ protected file; the Event 1 candidate salt now verifies all 15 openings.
 Full-field signatures and a tested signed registry/checkpoint implementation
 provide integrity mechanisms, subject to key custody and external anchoring.
 The public-certificate experiment confirms the demonstrated baseline identity
-leak and measures cross-format metadata linkage, while protected-only
-identity guesses remain at chance on the observed corpus. These results do
-not establish a general multi-event same-client attack or a formal
-composition bound. The client-0 retraining comparison is measured but not
-calibrated or independently attested. No result here proves actual forgetting
-or formal privacy.
+leak and measures cross-format metadata linkage. The separate repeated-event
+pilot's identity guesses and tested equality rules did not exceed balanced
+random classification, but the pilot is low-data and all its certificate
+outcomes are `FAIL`. One full-config seed-42 cell showed a large
+FedEraser/retraining discrepancy; without calibration it remains descriptive,
+not proof of forgetting. No result here establishes a general composition
+bound, actual forgetting, or formal privacy.
 
 ## 22. References
 

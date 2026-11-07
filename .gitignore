@@ -70,3 +70,22 @@ certificates/signatures/
 # Research backups
 research_finalization/backups/
 logs/ten_event_backups/
+
+# Research experiment artifacts: keep reproducible summaries, exclude raw internals
+logs/repeated_client_pilot/**/issuer_internal/
+logs/repeated_client_pilot/**/training_runs/
+logs/repeated_client_pilot/**/public/registry_public_key.pem
+logs/repeated_client_pilot/**/public/signatures/
+logs/repeated_client_pilot/**/public/event_registry.jsonl*
+logs/research_pipeline/**/cells/
+logs/research_pipeline/**/models/
+logs/research_pipeline/**/original_fit/
+logs/research_pipeline/**/retraining_fit/
+
+# Model checkpoints and binary experiment artifacts
+*.pt
+*.pth
+*.ckpt
+
+# Private inventory
+research_finalization/event1_salt_inventory.json

@@ -10,7 +10,7 @@ num_classes: 10
 
 # Federated partitioning settings
 num_clients: 10
-partition_type: iid   # Options: iid | (non_iid_dirichlet will be added later)
+partition_type: iid   # iid | dirichlet_alpha_0.5 | dirichlet_alpha_0.1
 
 # Reproducibility
 seed: 42

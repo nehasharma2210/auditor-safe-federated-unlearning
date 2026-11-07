@@ -43,15 +43,15 @@ training run was performed during this audit.
 | Canonical signature and certificate authenticity | Ed25519 detached signatures, canonical JSON, key identifiers | Existing 41 signatures; signature/adversarial tests | No managed trust-store, rotation/revocation protocol, or trusted timestamp service | Document the key-distribution boundary; add targeted tests only where missing | Partial |
 | Signed append-only event chain | Ed25519-signed chain records and signed head checkpoints | Adversarial chain tests; previous 20-scenario run | Append path needed pre-write validation for malformed/reused identifiers; rollback of both log and trusted anchor needs external freshness | Reject malformed/reused IDs before mutation; test stale checkpoint; document external-anchor requirement | Yes; implemented and tested |
 | Commitment openings | Client HMAC and metric SHA-256 opening helpers | Ten event openings verified; Event 1's 15 metrics verified with preserved candidate | Historical CSV remains registry-scoped and says 9/10; Event 1 salt is compromised | Keep the CSV unchanged, explain discrepancy and exposure; never publish salt | Yes; documented |
-| Independent forgetting verification | Auditor-side checkpoint comparison and reference-evidence attestation API | Existing client-0 pair; accuracy gap 0.0186 and relative state distance 0.302084 | One unsigned reference, no five-seed calibration; actual forgetting remains inconclusive | Retain `INCONCLUSIVE`; do not treat signatures/commitments as forgetting evidence | Partial |
-| Genuine repeated-same-client composition | Public-certificate analysis over ten paired event records | 1,000 resampling draws at each \(k=1,2,3,5,10\), one event per client | No repeat event for the same client; duplicating JSON or changing identities would be invalid | Do not synthesize records; block until genuine repeated-event data can be generated | No, not without new model runs |
-| Multi-seed IID/non-IID model study | CIFAR-10 FedAvg, partitioning and FedEraser code | Existing one-seed IID artifacts; no verified five-seed, alpha .5/.1 result set | Required 15 seed/partition combinations and method comparisons are CPU intensive; no safe orchestrator isolates all outputs yet | Report as not run; estimate workload and preserve existing checkpoints | Not in this run |
-| Unlearning baselines | FedEraser and exact retraining implementations | One client-0 reference comparison | No matched five-seed IID/non-IID evaluation or verified alternative baseline | Do not mislabel an unvalidated method; future controlled study required | Partial |
-| Certificate-only and privileged attacks | MIA, contribution inference and certificate-composition modules | Raw ten-event MIA/contribution CSVs; composition report and controls | No repeated-event attack; metric-commitment attack not measured; fixed-corpus resampling is not independent-seed inference | Preserve threat-model distinctions and state unmeasured attacks | Partial |
-| Statistical analysis | Per-event summaries and fixed-corpus resampling intervals | Raw trial outputs and summary files for composition | No per-training-seed distributions, inferential test, or cross-seed confidence interval | Avoid unsupported hypothesis tests; report only observed descriptive statistics | Partial |
-| Certificate/registry scalability | Existing cryptographic operations and chain implementation | Synthetic five-repeat benchmark completed at 1, 10, 50, 100, and 500 events | No 1,000-event result; append cost grows because each append revalidates the growing chain and refreshes the checkpoint | Preserve failure artifacts; report only completed sizes and measured timings | Partial; 1–500 complete |
-| Reproducible orchestration | Safe research runner records commands, logs, statuses and avoids retraining over existing outputs | Existing timestamped run manifests | It does not orchestrate a complete multi-seed/non-IID comparison or synthetic benchmark suite | Document current runner scope and expose benchmark command | Partial |
-| Full tests and security validation | Pytest suites and security scenarios | Final post-change full suite 200 passed; focused selection 137 passed; adversarial scenarios covered | No current blocker for the tested code paths | Preserve exact commands/counts in completion report | Yes; validated |
+| Independent forgetting verification | Auditor-side checkpoint comparison and reference-evidence attestation API | Historical Event 1 pair plus a new full-config seed-42 cell; latest FedEraser/retraining accuracy 0.1995/0.702, gap 0.5025, relative state distance 1.17425 | No authenticated training attestation or multi-seed calibration; actual forgetting remains inconclusive | Retain `INCONCLUSIVE`; treat the large discrepancy as descriptive, not proof | Partial |
+| Genuine repeated-same-client composition | Protected-certificate generator and balanced equality-rule analysis | 100 actual signed certificates across 10 seeds and 10 clients; 1,000 trials per class at \(k=2,3,5,10\); identity guesses 8.8% | Low-data (8 samples/client), one event per client per independent model; all outcomes `FAIL`; no sequential same-checkpoint deletion or stronger attack | Preserve public/private separation and report fixed-corpus limits | Partial; pilot complete |
+| Multi-seed IID/non-IID model study | CIFAR-10 FedAvg, Dirichlet partitioning, FedEraser, retraining, isolated resumable runner | Historical full-config IID seed-42 cell; requested seeds 42–46 run at `logs/research_pipeline/full_matrix_20261105_1103/20261105T053547Z_66cec7af/` | Resumed from the preserved two-round checkpoint after correcting the non-IID FedEraser calibration floor; `iid__seed_42` running and no cell complete at last inspection | Do not claim results until each cell artifact and manifest state is complete; resume with exact settings | In progress |
+| Unlearning baselines | FedEraser and exact retraining implementations | Historical seed-42 IID comparison plus client-0 pair; corrected full matrix is running | Historical initialization was uncontrolled; no calibrated decision thresholds or verified alternate baseline | Report the observation, do not claim forgetting. Do not introduce an unvalidated method as a baseline; complete the matched multi-seed study first | Partial |
+| Certificate-only and privileged attacks | MIA, contribution inference, and certificate-composition modules | Existing MIA/contribution CSVs; fixed-corpus composition; 100-event repeated-client pilot | Repeated pilot tests only identity guessing and two equality rules; metric inference and stronger attacks remain unmeasured | Keep certificate-only and privileged-model claims separate | Partial |
+| Statistical analysis | Per-event summaries and fixed-corpus resampling intervals | 1,000 repeated same-client/different-client draws per \(k\); all 4,950 event-pair comparisons | Draws/pairs overlap; no independent full-training-seed distributions or population intervals | Report confusion counts and Wilson intervals as descriptive only | Partial |
+| Certificate/registry scalability | Existing cryptographic operations and chain implementation | Five-repeat benchmark at 1, 10, 50, 100, and 500 events; two-repeat 1,000-event benchmark completed | Append cost grows because each append revalidates the growing chain and refreshes the checkpoint; 1,000-event append times varied substantially | Report exact timings, derived throughput, repeat count, and Python-traced memory limitation; avoid stable scaling claims | Partial; 1–1,000 synthetic sizes tested |
+| Reproducible orchestration | Full research runner isolates/resumes cells and writes hashes, checkpoints, metrics, and estimates; repeated-client runner writes protected certificates and chain | Three-partition smoke run, one full-config cell, completed 100-event pilot, and new 15-cell run in progress | Latest run status at the manifest and output directory | Preserve run directories and do not infer full-matrix results from smoke/pilot runs | In progress |
+| Full tests and security validation | Pytest suites and security scenarios | Latest full suite 247 passed; latest focused security/research selection 85 passed; adversarial scenarios covered | No current blocker for tested paths | Preserve exact commands/counts in completion report | Yes; validated |
 | Manuscript, exports and evidence traceability | Final Markdown, regenerated DOCX/PDF, final evidence matrix | DOCX archive integrity, added ethics/RFC text, and 9-page PDF structure validated | Broad literature review and future experiments remain; manuscript is not submission-ready | Keep claims linked to raw files; complete only measured benchmark rows | Yes; exports validated |
 
 ## Security review boundary
@@ -67,10 +67,39 @@ historical Event 1 candidate is exposed.
 ## Feasibility decision
 
 The existing ten-event public-certificate result is not rerun. No historical
-experiment directory or checkpoint is overwritten. The full five-seed,
-three-partition model study and genuine repeated-event composition study are
-not launched in this CPU-only execution: the available single retraining
-measurement already implies several CPU-hours for reference models alone,
-with additional FedAvg/FedEraser jobs and no validated result-isolation runner.
-The synthetic cryptographic benchmark and its correctness/security tests are
-independent of those unavailable model runs and are executed separately.
+experiment directory or checkpoint is overwritten. The low-data repeated-event composition pilot and one full-config IID seed-42
+cell were completed in isolated output directories. The full five-seed,
+three-partition matrix was not launched: the measured cell took 74.43 minutes,
+which gives a linear 18.6-hour estimate for 15 cells if representative. This
+is a planning estimate, not a measured full-study duration. The synthetic
+cryptographic benchmark and its correctness/security tests remain separate
+from model-training measurements.
+
+## Follow-up audit (2026-11-05)
+
+The source audit found and fixed an initialization-order reproducibility bug:
+`_fit_fedavg()` now seeds before constructing the model. The pipeline also
+stores/restores Python, NumPy, and PyTorch CPU RNG states with restricted
+checkpoint loading, and validates the CIFAR-10 archive SHA-256 before resume.
+The existing full-config cell was not regenerated; its recorded seed did not
+control its model initialization, so its FedAvg/FedEraser/retraining values
+remain historical, uncalibrated observations. The repeated-client pilot was
+rerun after the initialization fix at
+`logs/repeated_client_pilot/20261105T051541Z_7b525587/`; its ten model seeds
+control initialization, but it remains a low-data certificate/composition
+pilot, not a full-config forgetting comparison. The requested full matrix is
+now running at `logs/research_pipeline/full_matrix_20261105_1103/`; its initial
+manifest marks the first cell as running and contains no completed cells yet.
+The CPU-only pipeline does not claim CUDA RNG reproducibility.
+
+The bounded two-repeat 1,000-event synthetic benchmark completed with a
+passing correctness preflight. Median append time was 857.128957 seconds
+[Q1 722.379528, Q3 991.878387], derived throughput 1.17 events/second, and
+full-chain verification 0.541654 seconds [Q1 0.494535, Q3 0.588773]. The two
+append observations (587.630 and 1,126.628 seconds) vary substantially.
+Peak memory is Python-traced allocation, not process RSS. This establishes
+feasibility at 1,000 synthetic events only; it is not a stable scaling model
+or a production-performance claim.
+
+The latest validation passed 81 focused pipeline/security tests and 243 tests
+in the complete suite; Python compilation and `git diff --check` also passed.

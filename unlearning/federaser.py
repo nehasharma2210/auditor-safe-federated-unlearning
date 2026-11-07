@@ -16,10 +16,9 @@ Research note:
     current gradient direction and its historical contribution, scaling
     down any client whose direction has drifted.
 
-    This is an APPROXIMATE method — the resulting model will not be
-    identical to a retrain-from-scratch model, but it should be close
-    enough to pass membership-inference audits at a fraction of the
-    cost.
+    This is an APPROXIMATE method. The resulting model is not guaranteed to
+    match a retrain-from-scratch model or resist membership-inference attacks;
+    both properties require empirical validation for the evaluated setting.
 """
 
 import time
@@ -134,6 +133,11 @@ def _flatten_state_dict(sd: Dict[str, torch.Tensor]) -> torch.Tensor:
     return torch.cat(
         [v.float().flatten() for v in sd.values() if v.dtype.is_floating_point]
     )
+
+
+def _calibration_factor(cosine_similarity: float, partition_type: str) -> float:
+    alpha_floor = 0.9 if partition_type == "iid" else 0.0
+    return float(torch.tensor(cosine_similarity).clamp(alpha_floor, 1.0).item())
 
 
 # ---------------------------------------------------------------------------
@@ -285,8 +289,9 @@ def federaser_unlearn(
         # deltas — purely a scale effect, not a direction divergence.
         # Clamping to [0.9, 1.0] preserves the directional correction while
         # preventing over-attenuation in IID experiments.
-        # For non-IID experiments, lower the floor to 0.0.
-        alpha_k = float(torch.tensor(cos_sim).clamp(0.9, 1.0).item())
+        # For non-IID experiments, retain the full [0.0, 1.0] cosine range.
+        partition_type = str(config.get("partition_type", "iid"))
+        alpha_k = _calibration_factor(cos_sim, partition_type)
         calibration_factors[cid] = alpha_k
         print(f"  [FedEraser] Client {cid + 1}: alpha = {alpha_k:.4f} (cos_sim = {cos_sim:.4f})")
 

@@ -30,6 +30,26 @@ class DeletionRequest:
     reason: str
     timestamp: str
 
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.client_id, bool)
+            or not isinstance(self.client_id, int)
+            or self.client_id < 0
+        ):
+            raise ValueError("client_id must be a non-negative integer.")
+        if not isinstance(self.reason, str) or not self.reason.strip():
+            raise ValueError("reason must be a non-empty string.")
+        if not isinstance(self.timestamp, str):
+            raise ValueError("timestamp must be an ISO 8601 string.")
+        try:
+            parsed = datetime.fromisoformat(
+                self.timestamp.replace("Z", "+00:00")
+            )
+        except ValueError as error:
+            raise ValueError("timestamp must be a valid ISO 8601 value.") from error
+        if parsed.tzinfo is None:
+            raise ValueError("timestamp must include a timezone.")
+
     @staticmethod
     def now(client_id: int, reason: str = "GDPR Article 17") -> "DeletionRequest":
         """Create a DeletionRequest with the current UTC timestamp."""

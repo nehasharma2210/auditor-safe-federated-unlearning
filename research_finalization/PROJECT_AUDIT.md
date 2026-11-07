@@ -20,17 +20,21 @@ was already dirty; no unrelated changes were reverted.
 - The installed venv is Python 3.13.5 with CPU PyTorch 2.15.0 and
   torchvision 0.29.2. The original PyTorch DLL failure was resolved by
   installing matching CPU wheels.
-- The follow-up complete project suite passed 184 tests. The security module
-  and public-certificate composition tests passed 35 tests together; the
-  earlier security-only run also covered all 20 required adversarial scenarios.
-  Final counts after the latest changes are recorded in
+- The prior follow-up complete project suite passed 184 tests; subsequent
+  full suites passed 230 and 231, focused security/research selections passed
+  68 and 69, and the latest full/focused runs passed 243/81. The earlier
+  security-only run also covered all 20
+  required adversarial scenarios. Current counts are recorded in
   `FINAL_COMPLETION_REPORT.md`.
 - A new signed chain/checkpoint format is implemented and adversarially tested.
-  The legacy registry was not rewritten or retroactively authenticated; no
-  production chain log was generated during this follow-up.
-- New model training and expanded research experiments were not launched:
-  the runner found an existing global checkpoint and suppresses retraining to
-  preserve historical artifacts.
+  The legacy registry was not rewritten or retroactively authenticated. A
+  separate 100-event research pilot generated a verified signed chain in its
+  isolated output directory; it is not the production historical registry.
+- New training included one historical full-config IID seed-42 comparison
+  cell and low-data certificate pilots. The requested full five-seed,
+  three-partition matrix has now been started in
+  `logs/research_pipeline/full_matrix_20261105_1103/`; at initial inspection
+  no cells had completed.
 - No source file, certificate, checkpoint, or historical result was deleted
   or overwritten during this audit.
 
@@ -56,6 +60,8 @@ the supplied prompt or paper draft alone.
 | Public-certificate composition | `logs/composition_attack/20261104T145149Z/`; 1,000 resampling draws at each k=1,2,3,5,10 | Baseline identity recovery 1.0 at all k; protected-only accuracy 0.1011 at k=10; metadata links baseline/protected variants at 1.0 for k>=2. Random and shuffled k=10 linkage controls were 0.0954 and 0.1006. Resampling intervals are conditional on this ten-event corpus |
 | Auxiliary-information composition | Same run; local legacy registry contains one sequence/client mapping | Protected identity accuracy 0.1861 at k=10; applies to the single mapped event plus random guesses for other events |
 | Historical composition outputs | `results/composition_result.json` and `results/comparison_summary.json` process one event | Preserved as historical model-access/exposure outputs; they are not multi-event certificate-only results |
+| Full-config IID seed-42 comparison | `logs/research_pipeline/20261104T164325Z_2b674644/cells/iid__seed_42/result.json`; original/FedEraser/retraining global test accuracy 0.691/0.1995/0.702, relative state distance 1.17425 | One full CIFAR-10 cell, seed 42, 10 rounds and 2 local epochs; completed in 4,465.70 seconds | One descriptive, uncalibrated seed; the large FedEraser/reference difference does not prove forgetting |
+| Repeated-client certificate pilot | `logs/repeated_client_pilot/20261105T051541Z_7b525587/`; 100 certificates/signatures, 15 commitments each, 100-entry chain valid | Ten low-data models, ten clients, one fixed IID partition, 1,000 linkage draws/class/k; run after seed-before-model initialization fix | All outcomes `FAIL`; identity guess 8.8%, equality-rule BA 0.50 for k=2,3,5,10; no sequential same-checkpoint deletion |
 
 The existing `research_finalization/final_metrics.json` reports contribution
 inference as zero events / unavailable. That summary conflicts with the raw
@@ -69,9 +75,9 @@ Status values in this section follow the requested taxonomy.
 
 | Component | Classification | Evidence / gap |
 |---|---|---|
-| CIFAR-10 data preparation and IID partitioning | IMPLEMENTED_NOT_TESTED | Full test suite passes, but the data-download/partitioning pipeline was not rerun |
-| FedAvg training and history | IMPLEMENTED_NOT_TESTED | Training code/log/checkpoints exist; full pipeline not rerun here |
-| FedEraser and exact retraining | IMPLEMENTED_NOT_TESTED | Implementations and reports exist; no current end-to-end rerun |
+| CIFAR-10 data preparation and IID partitioning | IMPLEMENTED_AND_TESTED | One full-data IID seed-42 cell and ten low-data pilot models completed |
+| FedAvg training and history | IMPLEMENTED_AND_TESTED | Full-config seed-42 FedAvg completed 10 rounds; isolated output includes full history and hashes |
+| FedEraser and exact retraining | IMPLEMENTED_AND_TESTED | One full-config seed-42 comparison completed; FedEraser/retraining results remain uncalibrated and descriptive |
 | Baseline and protected certificates | IMPLEMENTED_AND_TESTED | Generator suite passes; preserved 10-event artifacts inspected |
 | Client and metric commitments | IMPLEMENTED_AND_TESTED | 10/10 event openings verified, including Event 1's legacy candidate; strict complete-opening helper tested |
 | Certificate Ed25519 authentication | IMPLEMENTED_AND_TESTED | Complete-field signing added; legacy 41 signatures verified |
@@ -79,18 +85,55 @@ Status values in this section follow the requested taxonomy.
 | Event freshness checks | IMPLEMENTED_AND_TESTED | Duplicate identifiers/sequences and regressing timestamps covered |
 | Signed registry hash chain | IMPLEMENTED_AND_TESTED | Event records bind sequence, ID, canonical certificate digest, and predecessor; signed checkpoints bind count/range/head; tests reject deletion, modification, insertion, reordering, certificate mismatch, and checkpoint tampering. Generator appends future events; legacy records remain unchained |
 | Independent reference verifier | PARTIALLY_IMPLEMENTED | Comparison/calibration APIs and Ed25519 evaluator attestations binding reference metadata, hashes, and measurements are implemented. The client-0 report is unsigned and no five-seed calibration data exists, so the real-event result remains INCONCLUSIVE |
-| Certificate-only / metadata-only composition | PARTIALLY_IMPLEMENTED | New fixed-corpus experiment tests direct identity disclosure and cross-format metadata linkage with random/shuffled controls. Only one event per client exists, so repeated same-client composition and population generalization remain unmeasured |
+| Certificate-only / metadata-only composition | PARTIALLY_IMPLEMENTED | Existing ten-event cross-format study plus a 100-certificate low-data repeated-client pilot; the latter tests random identity guesses and equality rules only, not stronger attacks or population generalization |
 | Membership-inference evaluation | IMPLEMENTED_NOT_TESTED | Raw 10-row results verified; no repeated full-training seeds or confidence intervals |
 | Contribution-inference evaluation | IMPLEMENTED_NOT_TESTED | Raw 10-row result verified; threat model has model/partition access |
 | Certificate ablation | IMPLEMENTED_NOT_TESTED | Raw 50-record outputs verified; legacy suite could not be collected |
 | Adversarial security tests | IMPLEMENTED_AND_TESTED | Security module and composition tests pass 35 tests together, covering all required tamper scenarios and public-certificate controls |
-| Multiple-seed / non-IID / additional-dataset experiments | NOT_IMPLEMENTED | No matching complete raw artifacts were found |
+| Multiple-seed / non-IID / additional-dataset experiments | PARTIALLY_IMPLEMENTED | Dirichlet alpha .5/.1 partitioning and a resumable runner are implemented; the requested 15-cell run is active from its two-round checkpoint. A 15-cell serial extrapolation is 18.6 hours, not measured |
 | Additional unlearning baseline | PARTIALLY_IMPLEMENTED | Retraining reference exists; a second approximate baseline is not established by verified evidence |
-| Performance/scalability benchmark | PARTIALLY_IMPLEMENTED | Synthetic five-repeat runs completed at 1, 10, 50, 100, and 500 events; 1,000-event performance remains unmeasured. Earlier failures are retained and are not reported as completed results |
-| Reproducible run orchestration | IMPLEMENTED_AND_TESTED | Safe runner records configuration, commands, statuses, and does not retrain over checkpoints |
+| Performance/scalability benchmark | PARTIALLY_IMPLEMENTED | Synthetic five-repeat runs completed at 1, 10, 50, 100, and 500 events; the 1,000-event condition completed with two repeats and high variability |
+| Reproducible run orchestration | IMPLEMENTED_AND_TESTED | Isolated/resumable full-matrix runner and non-overwriting repeated-client pilot runner; validated with smoke, one full cell, and 100-event outputs |
 | Threat model, formal definition, security properties | IMPLEMENTED_AND_TESTED | New documentation added; it states assumptions and does not claim a formal proof |
-| Research paper and exports | PARTIALLY_IMPLEMENTED | Evidence-grounded Markdown includes the measured benchmark, signed chain, commitment-opening, attack-scope, and limitation claims; DOCX/PDF must be regenerated after the latest manuscript changes. Not publication-ready |
-| Full end-to-end model validation | IMPLEMENTED_NOT_TESTED | Model-dependent tests pass; no fresh full training/unlearning run was launched |
+| Research paper and exports | PARTIALLY_IMPLEMENTED | Evidence-grounded Markdown now includes the one-cell comparison, repeated-client pilot, measured benchmark, signed chain, and limitations; DOCX/PDF regenerated and validated. Not publication-ready |
+| Full end-to-end model validation | IN_PROGRESS | One historical IID seed-42 FedAvg/FedEraser/retraining cell and low-data pilots completed; requested seeds 42–46 across all three partitions are running in the isolated matrix directory |
+
+## Reproducibility follow-up (2026-11-05)
+
+The final source review found that the historical `_fit_fedavg()` sequence
+initialized model weights before applying the run seed. The implementation
+now seeds first, and regression tests cover same-seed/different-seed initial
+weights and uninterrupted-versus-resumed training. Training checkpoints
+preserve and restore Python, NumPy, and PyTorch CPU RNG states; new checkpoint
+payloads are compatible with restricted `weights_only=True` loading, with a
+narrow safe-global allowlist for historical NumPy state. Atomic checkpoint
+replacement and rejection of unallowlisted pickle payloads are tested.
+
+Run resume now requires a recorded CIFAR-10 archive SHA-256 and rejects a
+missing or mismatched local archive before loading data. The runner is CPU-only
+and does not implement CUDA training or CUDA RNG restoration. Historical
+full-configuration training artifacts were not regenerated; in particular,
+the prior full configuration comparison remains a one-cell exploratory result
+whose initial model parameters were not controlled by the recorded seed. The
+low-data repeated-client pilot was rerun after this fix at
+`logs/repeated_client_pilot/20261105T051541Z_7b525587/`; it does not replace
+the historical full-config comparison. The requested 15-cell run using seeds
+42–46 is now in progress at
+`logs/research_pipeline/full_matrix_20261105_1103/20261105T053547Z_66cec7af/`;
+the initial manifest recorded `iid__seed_42` as running.
+
+## Evidence status at follow-up
+
+The 1,000-event synthetic registry benchmark completed in a new timestamped
+directory with two repetitions and a passing correctness preflight. Median
+append time was 857.128957 seconds, derived throughput was 1.17 events/second,
+and full-chain verification took 0.541654 seconds. The 587.630- and
+1,126.628-second append observations show substantial variability; memory is
+Python-traced rather than process RSS. The five-seed, three-partition
+training matrix is now running, with no completed cells at the initial status
+check. Current tests, benchmark outcomes, paper export
+validation, and the final readiness classification are consolidated in
+[`../FINAL_PROJECT_STATUS.md`](../FINAL_PROJECT_STATUS.md).
 
 ## Issues requiring follow-up
 
@@ -102,9 +145,9 @@ Status values in this section follow the requested taxonomy.
 3. Generate authenticated repeated references before making a calibrated
    unlearning-verification decision; current client-0 result remains
    INCONCLUSIVE.
-4. Collect repeated events for the same client before claiming cross-event
-   same-client composition; the current attack links only baseline/protected
-   representations of one event.
+4. Extend the low-data repeated-client pilot to sequential deletions from one
+   checkpoint and stronger linkage/attribute attacks before generalizing its
+   fixed-corpus equality-rule results.
 5. Reconcile the stale contribution-inference status in the existing
    final-metrics summary against the raw 10-event contribution CSV before
    future result aggregation or submission.
