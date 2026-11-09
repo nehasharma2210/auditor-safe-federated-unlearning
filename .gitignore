@@ -71,6 +71,10 @@ certificates/signatures/
 research_finalization/backups/
 logs/ten_event_backups/
 
+# Private repeated-client pilot evaluation data
+logs/repeated_client_pilot/**/research_evaluation/event_ground_truth.csv
+logs/repeated_client_pilot/**/research_evaluation/event_metrics.csv
+
 # Research experiment artifacts: keep reproducible summaries, exclude raw internals
 logs/repeated_client_pilot/**/issuer_internal/
 logs/repeated_client_pilot/**/training_runs/
