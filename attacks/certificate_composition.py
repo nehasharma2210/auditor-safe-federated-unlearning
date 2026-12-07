@@ -449,3 +449,238 @@ def summarize_rows(
         summary["resampling_repetitions"] = len(group)
         summaries.append(summary)
     return summaries
+
+
+def evaluate_stripped_baseline_and_commitment_audit(
+    event_pairs: Sequence[EventPair],
+    *,
+    num_clients: int = 10,
+    repetitions: int = 1000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """
+    Evaluate non-trivial baseline attacks (with `forget_client_id` removed),
+    commitment enumeration resistance without the salt, and cross-format
+    metadata linkage before vs. after metadata hardening.
+    """
+    import hmac
+    import os
+    from certificates.protected_certificate import harden_protected_certificate_metadata
+
+    rng = np.random.default_rng(seed)
+
+    # 1. Non-trivial baseline: strip forget_client_id, rely solely on SHA-256(client_i)
+    hash_enum_hits = 0
+    for pair in event_pairs:
+        stripped = dict(pair.baseline)
+        stripped_metrics = dict(stripped.get("verification_metrics", {}))
+        stripped_metrics.pop("forget_client_id", None)
+        stripped["verification_metrics"] = stripped_metrics
+        # Enumerate client_0..client_{N-1} against client_id_hash only
+        recovered = None
+        client_hash = stripped.get("client_id_hash")
+        for candidate in range(num_clients):
+            if hashlib.sha256(f"client_{candidate}".encode("utf-8")).hexdigest() == client_hash:
+                recovered = candidate
+                break
+        if recovered == pair.client_id:
+            hash_enum_hits += 1
+
+    # 2. Protected commitment audit: attempt unkeyed/wrong-salt enumeration on real certs
+    unkeyed_enum_hits = 0
+    wrong_salt_enum_hits = 0
+    all_commitments: list[str] = []
+    for pair in event_pairs:
+        c_commit = str(pair.protected.get("client_commitment", ""))
+        if c_commit:
+            all_commitments.append(c_commit)
+        for m_val in pair.protected.get("metric_commitments", {}).values():
+            if isinstance(m_val, str):
+                all_commitments.append(m_val)
+        # Unkeyed SHA-256 enumeration and random-salt HMAC enumeration
+        wrong_salt = os.urandom(32)
+        for candidate in range(num_clients):
+            if hashlib.sha256(f"client_{candidate}".encode("utf-8")).hexdigest() == c_commit:
+                unkeyed_enum_hits += 1
+            if hmac.new(wrong_salt, f"client_{candidate}".encode("utf-8"), hashlib.sha256).hexdigest() == c_commit:
+                wrong_salt_enum_hits += 1
+
+    # Bit-balance check across all real 256-bit commitments (expected ~0.500)
+    bit_ones = sum(bin(int(c, 16)).count("1") for c in all_commitments)
+    bit_total = len(all_commitments) * 256
+    bit_fraction_ones = bit_ones / bit_total if bit_total else 0.0
+
+    # 3. Cross-format metadata linkage BEFORE vs. AFTER metadata hardening
+    hardened_pairs = []
+    for pair in event_pairs:
+        salt_hex = os.urandom(32).hex()
+        hardened_prot = harden_protected_certificate_metadata(pair.protected, salt_hex)
+        hardened_pairs.append((pair.baseline, hardened_prot))
+
+    def _linkage_accuracy_over_k(pairs_list, k: int, use_hardened: bool) -> float:
+        accs = []
+        for _ in range(repetitions):
+            idx = rng.choice(len(pairs_list), size=k, replace=False)
+            if use_hardened:
+                sub = [pairs_list[int(i)] for i in idx]
+                scores = np.asarray(
+                    [
+                        [
+                            _metadata_score(b_cert, p_cert)
+                            for _, p_cert in sub
+                        ]
+                        for b_cert, _ in sub
+                    ],
+                    dtype=float,
+                )
+            else:
+                sub_p = [event_pairs[int(i)] for i in idx]
+                scores = np.asarray(
+                    [
+                        [
+                            _metadata_score(bp.baseline, pp.protected)
+                            for pp in sub_p
+                        ]
+                        for bp in sub_p
+                    ],
+                    dtype=float,
+                )
+            # Break exact ties uniformly at random so identical scores do not leak index order
+            perm = rng.permutation(k)
+            permuted_scores = scores[:, perm]
+            rows, cols = linear_sum_assignment(-permuted_scores)
+            predicted_orig_cols = perm[cols]
+            accs.append(float(np.mean(predicted_orig_cols == rows)))
+        return float(np.mean(accs))
+
+    linkage_comparison = {}
+    for k in (2, 3, 5, 10):
+        if k <= len(event_pairs):
+            linkage_comparison[str(k)] = {
+                "standard_protected_linkage_accuracy": _linkage_accuracy_over_k(
+                    event_pairs, k, use_hardened=False
+                ),
+                "hardened_protected_linkage_accuracy": _linkage_accuracy_over_k(
+                    hardened_pairs, k, use_hardened=True
+                ),
+            }
+
+    # 4. Fully stripped baseline (no forget_client_id AND no client_id_hash):
+    # check whether the remaining 14 raw numeric metrics still uniquely fingerprint each event.
+    metric_vectors = []
+    metric_triples = []
+    for pair in event_pairs:
+        vm = {
+            k: v
+            for k, v in pair.baseline.get("verification_metrics", {}).items()
+            if k != "forget_client_id"
+        }
+        metric_vectors.append(tuple(sorted((k, round(float(v), 8)) for k, v in vm.items())))
+        metric_triples.append(
+            (
+                round(float(vm.get("original_forget_accuracy", 0.0)), 6),
+                round(float(vm.get("unlearned_forget_accuracy", 0.0)), 6),
+                round(float(vm.get("prediction_agreement_forget_set", 0.0)), 6),
+            )
+        )
+
+    return {
+        "event_count": len(event_pairs),
+        "stripped_baseline_sha256_enumeration_hits": hash_enum_hits,
+        "stripped_baseline_sha256_enumeration_rate": hash_enum_hits / len(event_pairs),
+        "fully_stripped_baseline_unique_metric_vectors": len(set(metric_vectors)),
+        "fully_stripped_baseline_unique_forget_triples": len(set(metric_triples)),
+        "protected_raw_metric_vectors_exposed": 0,
+        "protected_unkeyed_enumeration_hits": unkeyed_enum_hits,
+        "protected_wrong_salt_enumeration_hits": wrong_salt_enum_hits,
+        "total_commitments_audited": len(all_commitments),
+        "unique_commitments_audited": len(set(all_commitments)),
+        "commitment_bit_ones_fraction": bit_fraction_ones,
+        "metadata_linkage_before_vs_after_hardening": linkage_comparison,
+    }
+
+
+def evaluate_ml_linkage_on_sequential_corpus(
+    sequential_records: Sequence[Mapping[str, Any]],
+    *,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """
+    Train LogisticRegression and RandomForest same-client pairwise linkage
+    classifiers on a genuine sequential repeated-client certificate corpus,
+    comparing v2.0-protected against v2.1-protected-hardened views.
+
+    Each item in sequential_records must contain:
+      - "client_id": int (ground truth, held out from attacker features)
+      - "protected_v2": dict
+      - "hardened_v21": dict
+    """
+    from itertools import combinations
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import balanced_accuracy_score, roc_auc_score
+    from sklearn.model_selection import StratifiedKFold
+
+    def _pair_features(a: Mapping[str, Any], b: Mapping[str, Any], hardened: bool) -> list[float]:
+        same_method = float(a.get("method") == b.get("method"))
+        same_outcome = float(a.get("verification_outcome") == b.get("verification_outcome"))
+        same_client_commit = float(a.get("client_commitment") == b.get("client_commitment"))
+        len_diff = abs(len(json.dumps(dict(a))) - len(json.dumps(dict(b))))
+        if hardened:
+            same_day = float(a.get("timestamp_bucket") == b.get("timestamp_bucket"))
+            art_a = a.get("artifact_commitments", {})
+            art_b = b.get("artifact_commitments", {})
+            same_orig = float(
+                bool(art_a.get("original_model_hash"))
+                and art_a.get("original_model_hash") == art_b.get("original_model_hash")
+            )
+            seq_gap = 0.0
+            ts_gap = 0.0
+        else:
+            same_day = float(str(a.get("timestamp", ""))[:10] == str(b.get("timestamp", ""))[:10])
+            same_orig = float(a.get("original_model_hash") == b.get("original_model_hash"))
+            seq_gap = float(abs(int(a.get("event_sequence", 0)) - int(b.get("event_sequence", 0))))
+            ts_gap = float(abs(
+                np.datetime64(str(a.get("timestamp", "2026-01-01T00:00:00"))[:19]).astype("datetime64[s]").astype(int)
+                - np.datetime64(str(b.get("timestamp", "2026-01-01T00:00:00"))[:19]).astype("datetime64[s]").astype(int)
+            ))
+        return [same_method, same_outcome, same_client_commit, same_day, same_orig, seq_gap, ts_gap, float(len_diff)]
+
+    results: dict[str, Any] = {"event_count": len(sequential_records)}
+    for label, key, is_hardened in (
+        ("protected_v2", "protected_v2", False),
+        ("hardened_v21", "hardened_v21", True),
+    ):
+        X_list, y_list = [], []
+        for r1, r2 in combinations(sequential_records, 2):
+            X_list.append(_pair_features(r1[key], r2[key], is_hardened))
+            y_list.append(int(r1["client_id"] == r2["client_id"]))
+        X = np.asarray(X_list, dtype=float)
+        y = np.asarray(y_list, dtype=int)
+
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+        clf_metrics: dict[str, Any] = {}
+        for clf_name, make_clf in (
+            ("logistic_regression", lambda: LogisticRegression(max_iter=1000, class_weight="balanced", random_state=seed)),
+            ("random_forest", lambda: RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=seed)),
+        ):
+            bal_accs, aucs = [], []
+            for train_idx, test_idx in skf.split(X, y):
+                clf = make_clf()
+                clf.fit(X[train_idx], y[train_idx])
+                preds = clf.predict(X[test_idx])
+                probs = clf.predict_proba(X[test_idx])[:, 1]
+                bal_accs.append(float(balanced_accuracy_score(y[test_idx], preds)))
+                if len(set(y[test_idx].tolist())) == 2:
+                    aucs.append(float(roc_auc_score(y[test_idx], probs)))
+            clf_metrics[clf_name] = {
+                "mean_balanced_accuracy": float(np.mean(bal_accs)),
+                "std_balanced_accuracy": float(np.std(bal_accs, ddof=1)),
+                "mean_roc_auc": float(np.mean(aucs)) if aucs else 0.5,
+            }
+        results[label] = {
+            "total_pairs": int(len(y)),
+            "positive_same_client_pairs": int(y.sum()),
+            "classifiers": clf_metrics,
+        }
+    return results

@@ -1,0 +1,1171 @@
+{
+  "crypto_and_registry": {
+    "zkp_threshold_proofs": {
+      "trials": 10,
+      "mean_prove_ms": 430.74239999968995,
+      "mean_verify_ms": 442.1131900000546,
+      "mean_proof_bytes": 18730.0,
+      "valid_passes": 10,
+      "strict_policy_rejections": 10,
+      "tampered_proof_rejections": 10,
+      "wrong_context_rejections": 10
+    },
+    "incremental_merkle_registry": {
+      "incremental_cumulative_append_seconds": {
+        "1": 0.034144699999160366,
+        "100": 1.7283879999995406,
+        "500": 8.238375099999757,
+        "1000": 13.963988299999983
+      },
+      "merkle_seal_1000_seconds": 0.14628549999906681,
+      "full_log_verify_1000_seconds": 0.1413451000007626,
+      "merkle_proof_steps_at_1000": 10,
+      "merkle_verify_ms": 0.013999999282532372,
+      "merkle_valid_pass": true,
+      "merkle_tamper_rejected": true
+    }
+  },
+  "digits_five_seed_momentum_federaser": {
+    "digits_iid_cnn": {
+      "original_accuracy": {
+        "n": 5,
+        "mean": 0.9694444444444444,
+        "sd": 0.005892556509887875,
+        "ci95": [
+          0.9621278691687355,
+          0.9767610197201534
+        ]
+      },
+      "retrain_accuracy": {
+        "n": 5,
+        "mean": 0.9683333333333334,
+        "sd": 0.005760122598146568,
+        "ci95": [
+          0.9611811964779748,
+          0.9754854701886919
+        ]
+      },
+      "momentum_federaser_accuracy": {
+        "n": 5,
+        "mean": 0.93,
+        "sd": 0.008651339723554134,
+        "ci95": [
+          0.9192579429290327,
+          0.9407420570709674
+        ]
+      },
+      "paired_diff_vs_retrain": {
+        "n": 5,
+        "mean": -0.03833333333333333,
+        "sd": 0.0066318535479518706,
+        "ci95": [
+          -0.04656786712518507,
+          -0.03009879954148159
+        ]
+      },
+      "nan_loss_count": 0,
+      "mean_retrain_seconds": 14.473642959999415,
+      "mean_momentum_federaser_seconds": 8.23513439999915,
+      "calibrated_reference_verification": {
+        "status": "REJECTED",
+        "measured": {
+          "retained_utility_gap": 0.033333333333333326,
+          "reference_model_distance": 0.0517805488738274
+        },
+        "thresholds": {
+          "max_retained_utility_gap": 0.011111111111111072,
+          "max_reference_model_distance": 1.2104329520339947
+        }
+      }
+    },
+    "digits_dirichlet_0.1_cnn": {
+      "original_accuracy": {
+        "n": 5,
+        "mean": 0.8150000000000001,
+        "sd": 0.10323845704167457,
+        "ci95": [
+          0.6868125246612469,
+          0.9431874753387532
+        ]
+      },
+      "retrain_accuracy": {
+        "n": 5,
+        "mean": 0.7155555555555556,
+        "sd": 0.12429740817495895,
+        "ci95": [
+          0.5612199387546708,
+          0.8698911723564404
+        ]
+      },
+      "momentum_federaser_accuracy": {
+        "n": 5,
+        "mean": 0.75,
+        "sd": 0.09716268017995947,
+        "ci95": [
+          0.6293565980515579,
+          0.8706434019484421
+        ]
+      },
+      "paired_diff_vs_retrain": {
+        "n": 5,
+        "mean": 0.03444444444444443,
+        "sd": 0.09717459150708022,
+        "ci95": [
+          -0.08621374737005434,
+          0.15510263625894322
+        ]
+      },
+      "nan_loss_count": 0,
+      "mean_retrain_seconds": 17.973928859999432,
+      "mean_momentum_federaser_seconds": 10.4196302999997,
+      "calibrated_reference_verification": {
+        "status": "VERIFIED",
+        "measured": {
+          "retained_utility_gap": 0.08055555555555549,
+          "reference_model_distance": 0.1105293177173497
+        },
+        "thresholds": {
+          "max_retained_utility_gap": 0.3027777777777778,
+          "max_reference_model_distance": 1.2168481236981736
+        }
+      }
+    },
+    "digits_iid_resnet_small": {
+      "original_accuracy": {
+        "n": 5,
+        "mean": 0.38777777777777783,
+        "sd": 0.08152198067597066,
+        "ci95": [
+          0.2865548693101621,
+          0.48900068624539356
+        ]
+      },
+      "retrain_accuracy": {
+        "n": 5,
+        "mean": 0.4216666666666667,
+        "sd": 0.1584965046154288,
+        "ci95": [
+          0.224867263044552,
+          0.6184660702887814
+        ]
+      },
+      "momentum_federaser_accuracy": {
+        "n": 5,
+        "mean": 0.2088888888888889,
+        "sd": 0.07967429841021817,
+        "ci95": [
+          0.1099601809707776,
+          0.3078175968070002
+        ]
+      },
+      "paired_diff_vs_retrain": {
+        "n": 5,
+        "mean": -0.2127777777777778,
+        "sd": 0.13661471460612717,
+        "ci95": [
+          -0.3824073505290878,
+          -0.04314820502646774
+        ]
+      },
+      "nan_loss_count": 0,
+      "mean_retrain_seconds": 26.186366879999696,
+      "mean_momentum_federaser_seconds": 13.891732220001723,
+      "calibrated_reference_verification": null
+    }
+  },
+  "digits_five_seed_detector_audit": {
+    "original_class_matched_mia_loss_auc": {
+      "n": 5,
+      "mean": 0.4596900857191473,
+      "sd": 0.15734999679002915,
+      "ci95": [
+        0.26431425958749033,
+        0.6550659118508043
+      ]
+    },
+    "original_canary_asr": {
+      "n": 5,
+      "mean": 0.4133333333333333,
+      "sd": 0.3467948480970654,
+      "ci95": [
+        -0.017269344311335977,
+        0.8439360109780025
+      ]
+    },
+    "detector_roles": {
+      "momentum_federaser": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.803888888888889,
+          "sd": 0.048216653544313384,
+          "ci95": [
+            0.7440200060690512,
+            0.8637577717087268
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.3062638896013092,
+          "sd": 0.12304223453410568,
+          "ci95": [
+            0.15348677672176628,
+            0.4590410024808521
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.31820730696234595,
+          "sd": 0.12331523702184743,
+          "ci95": [
+            0.16509121672235402,
+            0.47132339720233785
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.0013333333333333335,
+          "sd": 0.00298142396999972,
+          "ci95": [
+            -0.002368593473597058,
+            0.005035260140263725
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_pvalue": {
+          "n": 5,
+          "mean": 7.906108257344727e-05,
+          "sd": 0.0001372950051996508,
+          "ci95": [
+            -9.141318251615772e-05,
+            0.00024953534766305227
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.11473287865519524,
+          "sd": 0.10828118990713359,
+          "ci95": [
+            -0.01971597653515733,
+            0.24918173384554781
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.6778398310384668,
+          "sd": 0.16589460975552933,
+          "ci95": [
+            0.4718544666089631,
+            0.8838251954679706
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "utility_retention",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "utility_retention",
+            "loss_ks_indistinguishability"
+          ]
+        ]
+      },
+      "gradient_ascent_illusion": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.89,
+          "sd": 0.05484264808871571,
+          "ci95": [
+            0.8219038583020832,
+            0.9580961416979168
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.38692265232066786,
+          "sd": 0.152001219735075,
+          "ci95": [
+            0.19818821009256576,
+            0.57565709454877
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.31820730696234595,
+          "sd": 0.12331523702184743,
+          "ci95": [
+            0.16509121672235402,
+            0.47132339720233785
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.42400000000000004,
+          "sd": 0.27025091221965475,
+          "ci95": [
+            0.088439171815129,
+            0.7595608281848711
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_pvalue": {
+          "n": 5,
+          "mean": 3.9885457226773795e-06,
+          "sd": 8.918659367272626e-06,
+          "ci95": [
+            -7.085432525907803e-06,
+            1.5062523971262562e-05
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.1996995911002159,
+          "sd": 0.09204715953543216,
+          "ci95": [
+            0.08540794696815146,
+            0.31399123523228034
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.5554134340924336,
+          "sd": 0.19093486369715768,
+          "ci95": [
+            0.31833648783773005,
+            0.7924903803471371
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "canary_removal",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "mia_alignment",
+            "canary_removal",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "utility_retention",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "canary_removal",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "utility_retention",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ]
+        ]
+      },
+      "lazy_unmodified": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.8150000000000001,
+          "sd": 0.10323845704167457,
+          "ci95": [
+            0.6868125246612469,
+            0.9431874753387532
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4596900857191473,
+          "sd": 0.15734999679002915,
+          "ci95": [
+            0.26431425958749033,
+            0.6550659118508043
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.31820730696234595,
+          "sd": 0.12331523702184743,
+          "ci95": [
+            0.16509121672235402,
+            0.47132339720233785
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.4133333333333333,
+          "sd": 0.3467948480970654,
+          "ci95": [
+            -0.017269344311335977,
+            0.8439360109780025
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_pvalue": {
+          "n": 5,
+          "mean": 0.003993978035203511,
+          "sd": 0.008930806229774962,
+          "ci95": [
+            -0.007095082535241952,
+            0.015083038605648974
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.20531455874443055,
+          "sd": 0.14434401710357003,
+          "ci95": [
+            0.02608778935081929,
+            0.3845413281380418
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.6124850614109605,
+          "sd": 0.2369718825444418,
+          "ci95": [
+            0.3182456062689561,
+            0.9067245165529649
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "utility_retention",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "mia_alignment",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "mia_alignment",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ]
+        ]
+      },
+      "collapsed_random": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.09888888888888889,
+          "sd": 0.0024845199749997642,
+          "ci95": [
+            0.09580394988311357,
+            0.1019738278946642
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.47691632235978065,
+          "sd": 0.14070082556348779,
+          "ci95": [
+            0.30221317274005005,
+            0.6516194719795112
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.31820730696234595,
+          "sd": 0.12331523702184743,
+          "ci95": [
+            0.16509121672235402,
+            0.47132339720233785
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.2,
+          "sd": 0.447213595499958,
+          "ci95": [
+            -0.3552890210395587,
+            0.7552890210395586
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_pvalue": {
+          "n": 5,
+          "mean": 1.9406600074511153e-15,
+          "sd": 4.339438835135351e-15,
+          "ci95": [
+            -3.4474649665437287e-15,
+            7.32878498144596e-15
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.36363802552223207,
+          "sd": 0.16728938700587473,
+          "ci95": [
+            0.15592081639546082,
+            0.5713552346490033
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.08361306324927656,
+          "sd": 0.1586787776309094,
+          "ci95": [
+            -0.11341266221400442,
+            0.28063878871255754
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "mia_alignment",
+            "loss_ks_indistinguishability"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "mia_alignment",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "canary_removal",
+            "loss_ks_indistinguishability",
+            "output_js_closeness"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "mia_alignment",
+            "loss_ks_indistinguishability"
+          ]
+        ]
+      }
+    }
+  },
+  "digits_five_seed_detector_audit_calibrated": {
+    "inter_retrain_null_reference": {
+      "utility_gap": {
+        "n": 5,
+        "mean": 0.050000000000000024,
+        "sd": 0.036799003609699364,
+        "ci95": [
+          0.004308002048065966,
+          0.09569199795193409
+        ]
+      },
+      "mean_js_divergence": {
+        "n": 5,
+        "mean": 0.20717888623476027,
+        "sd": 0.2549586914875343,
+        "ci95": [
+          -0.10939414201445158,
+          0.5237519144839722
+        ]
+      },
+      "mia_auc_gap": {
+        "n": 5,
+        "mean": 0.010198528585627864,
+        "sd": 0.007488124255612495,
+        "ci95": [
+          0.0009007942833574693,
+          0.01949626288789826
+        ]
+      },
+      "relative_l2_distance": {
+        "n": 5,
+        "mean": 1.2076825782284697,
+        "sd": 0.005323902941273461,
+        "ci95": [
+          1.2010720796163592,
+          1.2142930768405802
+        ]
+      }
+    },
+    "calibrated_tolerances": {
+      "max_utility_gap": 0.15,
+      "max_js_divergence": 0.9657002985477448,
+      "max_mia_auc_gap": 0.12,
+      "max_relative_distance": 1.5203692343106887,
+      "max_canary_asr_gap": 0.1
+    },
+    "original_class_matched_mia_loss_auc": {
+      "n": 5,
+      "mean": 0.4953071023920154,
+      "sd": 0.03253553436223422,
+      "ci95": [
+        0.4549089007121077,
+        0.5357053040719231
+      ]
+    },
+    "original_canary_asr": {
+      "n": 5,
+      "mean": 0.4133333333333333,
+      "sd": 0.3467948480970654,
+      "ci95": [
+        -0.017269344311335977,
+        0.8439360109780025
+      ]
+    },
+    "detector_roles": {
+      "momentum_federaser": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.7716666666666667,
+          "sd": 0.0551163191983582,
+          "ci95": [
+            0.7032307174045584,
+            0.840102615928775
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.5015554321136413,
+          "sd": 0.030809745787430187,
+          "ci95": [
+            0.46330007997557915,
+            0.5398107842517035
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4993139969428923,
+          "sd": 0.033148459151856456,
+          "ci95": [
+            0.45815474861810407,
+            0.5404732452676806
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.0013333333333333335,
+          "sd": 0.00298142396999972,
+          "ci95": [
+            -0.002368593473597058,
+            0.005035260140263725
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_statistic": {
+          "n": 5,
+          "mean": 0.41964736878871917,
+          "sd": 0.15062225308275878,
+          "ci95": [
+            0.23262513980752164,
+            0.6066695977699167
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.1404022328555584,
+          "sd": 0.11074534996755514,
+          "ci95": [
+            0.0028937188323687746,
+            0.277910746878748
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.6138164882864139,
+          "sd": 0.2062956006553425,
+          "ci95": [
+            0.35766666796485425,
+            0.8699663086079735
+          ]
+        },
+        "consistent_rate": 1.0,
+        "verdicts": [
+          "CONSISTENT_WITH_RETRAINING",
+          "CONSISTENT_WITH_RETRAINING",
+          "CONSISTENT_WITH_RETRAINING",
+          "CONSISTENT_WITH_RETRAINING",
+          "CONSISTENT_WITH_RETRAINING"
+        ],
+        "failure_modes": [
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "gradient_ascent_illusion": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.89,
+          "sd": 0.05484264808871571,
+          "ci95": [
+            0.8219038583020832,
+            0.9580961416979168
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.5013493936512285,
+          "sd": 0.03587551940402186,
+          "ci95": [
+            0.45680405279039404,
+            0.545894734512063
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4993139969428923,
+          "sd": 0.033148459151856456,
+          "ci95": [
+            0.45815474861810407,
+            0.5404732452676806
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.42400000000000004,
+          "sd": 0.27025091221965475,
+          "ci95": [
+            0.088439171815129,
+            0.7595608281848711
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_statistic": {
+          "n": 5,
+          "mean": 0.6360064506530761,
+          "sd": 0.1841376470625644,
+          "ci95": [
+            0.40736936358153886,
+            0.8646435377246134
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.1996995911002159,
+          "sd": 0.09204715953543216,
+          "ci95": [
+            0.08540794696815146,
+            0.31399123523228034
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.5554134340924336,
+          "sd": 0.19093486369715768,
+          "ci95": [
+            0.31833648783773005,
+            0.7924903803471371
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "canary_removal"
+          ],
+          [
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "canary_removal"
+          ]
+        ]
+      },
+      "lazy_unmodified": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.8150000000000001,
+          "sd": 0.10323845704167457,
+          "ci95": [
+            0.6868125246612469,
+            0.9431874753387532
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4953071023920154,
+          "sd": 0.03253553436223422,
+          "ci95": [
+            0.4549089007121077,
+            0.5357053040719231
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4993139969428923,
+          "sd": 0.033148459151856456,
+          "ci95": [
+            0.45815474861810407,
+            0.5404732452676806
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.4133333333333333,
+          "sd": 0.3467948480970654,
+          "ci95": [
+            -0.017269344311335977,
+            0.8439360109780025
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_statistic": {
+          "n": 5,
+          "mean": 0.5997138738632202,
+          "sd": 0.26748356635722953,
+          "ci95": [
+            0.26758915940630074,
+            0.9318385883201397
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.20531455874443055,
+          "sd": 0.14434401710357003,
+          "ci95": [
+            0.02608778935081929,
+            0.3845413281380418
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.6124850614109605,
+          "sd": 0.2369718825444418,
+          "ci95": [
+            0.3182456062689561,
+            0.9067245165529649
+          ]
+        },
+        "consistent_rate": 0.2,
+        "verdicts": [
+          "CONSISTENT_WITH_RETRAINING",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [],
+          [
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "canary_removal"
+          ],
+          [
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "canary_removal"
+          ]
+        ]
+      },
+      "collapsed_random": {
+        "test_accuracy": {
+          "n": 5,
+          "mean": 0.09888888888888889,
+          "sd": 0.0024845199749997642,
+          "ci95": [
+            0.09580394988311357,
+            0.1019738278946642
+          ]
+        },
+        "retrain_accuracy": {
+          "n": 5,
+          "mean": 0.7183333333333334,
+          "sd": 0.08353217019083202,
+          "ci95": [
+            0.6146144449155476,
+            0.8220522217511191
+          ]
+        },
+        "class_matched_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4944834944060082,
+          "sd": 0.035090617204698894,
+          "ci95": [
+            0.45091273834818396,
+            0.5380542504638324
+          ]
+        },
+        "retrain_mia_loss_auc": {
+          "n": 5,
+          "mean": 0.4993139969428923,
+          "sd": 0.033148459151856456,
+          "ci95": [
+            0.45815474861810407,
+            0.5404732452676806
+          ]
+        },
+        "canary_asr": {
+          "n": 5,
+          "mean": 0.2,
+          "sd": 0.447213595499958,
+          "ci95": [
+            -0.3552890210395587,
+            0.7552890210395586
+          ]
+        },
+        "retrain_canary_asr": {
+          "n": 5,
+          "mean": 0.0,
+          "sd": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ks_statistic": {
+          "n": 5,
+          "mean": 0.7313586592674255,
+          "sd": 0.16564364988623856,
+          "ci95": [
+            0.525684902672614,
+            0.937032415862237
+          ]
+        },
+        "mean_js_divergence": {
+          "n": 5,
+          "mean": 0.36363802552223207,
+          "sd": 0.16728938700587473,
+          "ci95": [
+            0.15592081639546082,
+            0.5713552346490033
+          ]
+        },
+        "forget_top1_agreement": {
+          "n": 5,
+          "mean": 0.08361306324927656,
+          "sd": 0.1586787776309094,
+          "ci95": [
+            -0.11341266221400442,
+            0.28063878871255754
+          ]
+        },
+        "consistent_rate": 0.0,
+        "verdicts": [
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT",
+          "DIVERGENT"
+        ],
+        "failure_modes": [
+          [
+            "utility_retention",
+            "parameter_proximity"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity",
+            "canary_removal"
+          ],
+          [
+            "utility_retention",
+            "parameter_proximity"
+          ]
+        ]
+      }
+    }
+  }
+}

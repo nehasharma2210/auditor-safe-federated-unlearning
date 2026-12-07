@@ -18,13 +18,16 @@ ClientPartition dataclass:
     for 10 clients on CIFAR-10 is < 1 MB on disk.
 """
 
+from __future__ import annotations
+
 import json
 import numpy as np
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from typing import Dict, List
+from typing import TYPE_CHECKING, Dict, List
 
-import torchvision
+if TYPE_CHECKING:
+    import torchvision
 
 
 # ---------------------------------------------------------------------------

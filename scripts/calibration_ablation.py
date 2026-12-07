@@ -33,7 +33,13 @@ from data.partition import load_partitions
 from models.cnn import get_model
 from training.local_train import local_train
 from training.evaluate import evaluate
-from unlearning.federaser import HistoricalUpdates, _flatten_state_dict
+from unlearning.federaser import (
+    HistoricalUpdates,
+    _flatten_state_dict,
+    _recalibrate_batchnorm_stats,
+    federaser_iterative_unlearn,
+    reconstruct_federaser_state,
+)
 from unlearning.verify_unlearning import compare_models
 
 
@@ -228,6 +234,16 @@ def reconstruct_experiment(
             for cid in remaining_ids
         }
 
+    elif calibration_mode in ("safe_norm_preserving", "iterative_federaser"):
+        calibration_factors = {
+            cid: float(
+                torch.tensor(cosine_similarities[cid])
+                .clamp(0.9, 1.0)
+                .item()
+            )
+            for cid in remaining_ids
+        }
+
     else:
         raise ValueError(
             f"Unknown calibration mode: {calibration_mode}"
@@ -242,59 +258,96 @@ def reconstruct_experiment(
             f"alpha={calibration_factors[cid]:.5f}"
         )
 
-    # Reconstruct from original initialization.
-    total_samples = sum(
-        partition.num_samples
-        for partition in remaining_partitions
-    )
+    if calibration_mode == "iterative_federaser":
+        iter_res = federaser_iterative_unlearn(
+            forget_client_ids=deleted_clients,
+            w0=initial_state,
+            historical_updates=history,
+            partitions=partitions,
+            train_dataset=train_dataset,
+            test_dataset=test_dataset,
+            config=config,
+            calibration_interval=2,
+            calibration_epochs=int(config.get("calibration_epochs", 1)),
+        )
+        reconstructed_model = iter_res["model"]
+        reconstructed_state = iter_res["state_dict"]
+    elif calibration_mode == "safe_norm_preserving":
+        reconstructed_state = reconstruct_federaser_state(
+            w0=initial_state,
+            historical_updates=history,
+            remaining_partitions=remaining_partitions,
+            calibration_factors=calibration_factors,
+            all_round_indices=reference_rounds,
+            preserve_step_norm=True,
+            safe_batchnorm=True,
+        )
+        reconstructed_model = get_model(
+            num_classes=int(config.get("num_classes", 10))
+        )
+        reconstructed_model.load_state_dict(reconstructed_state)
+        _recalibrate_batchnorm_stats(
+            reconstructed_model,
+            remaining_partitions,
+            train_dataset,
+            batch_size=int(config.get("batch_size", 64)),
+        )
+        reconstructed_state = {
+            k: v.cpu() for k, v in reconstructed_model.state_dict().items()
+        }
+    else:
+        # Legacy unguarded reconstruction from original initialization.
+        total_samples = sum(
+            partition.num_samples
+            for partition in remaining_partitions
+        )
 
-    client_sizes = {
-        partition.client_id: partition.num_samples
-        for partition in remaining_partitions
-    }
-
-    current_weights = {
-        key: value.float().clone()
-        for key, value in initial_state.items()
-    }
-
-    original_dtypes = {
-        key: value.dtype
-        for key, value in initial_state.items()
-    }
-
-    for round_idx in reference_rounds:
-        round_aggregate = {
-            key: torch.zeros_like(value)
-            for key, value in current_weights.items()
+        client_sizes = {
+            partition.client_id: partition.num_samples
+            for partition in remaining_partitions
         }
 
-        for partition in remaining_partitions:
-            cid = partition.client_id
-            client_weight = client_sizes[cid] / total_samples
-            alpha = calibration_factors[cid]
+        current_weights = {
+            key: value.float().clone()
+            for key, value in initial_state.items()
+        }
 
-            delta = history.get_updates(cid)[round_idx]
+        original_dtypes = {
+            key: value.dtype
+            for key, value in initial_state.items()
+        }
 
-            for key, tensor in delta.items():
-                if key in round_aggregate:
-                    round_aggregate[key] += (
-                        tensor.float() * client_weight * alpha
-                    )
+        for round_idx in reference_rounds:
+            round_aggregate = {
+                key: torch.zeros_like(value)
+                for key, value in current_weights.items()
+            }
 
-        for key in current_weights:
-            current_weights[key] += round_aggregate[key]
+            for partition in remaining_partitions:
+                cid = partition.client_id
+                client_weight = client_sizes[cid] / total_samples
+                alpha = calibration_factors[cid]
 
-    reconstructed_state = {
-        key: current_weights[key].to(original_dtypes[key])
-        for key in current_weights
-    }
+                delta = history.get_updates(cid)[round_idx]
 
-    # Evaluate reconstructed model.
-    reconstructed_model = get_model(
-        num_classes=int(config.get("num_classes", 10))
-    )
-    reconstructed_model.load_state_dict(reconstructed_state)
+                for key, tensor in delta.items():
+                    if key in round_aggregate:
+                        round_aggregate[key] += (
+                            tensor.float() * client_weight * alpha
+                        )
+
+            for key in current_weights:
+                current_weights[key] += round_aggregate[key]
+
+        reconstructed_state = {
+            key: current_weights[key].to(original_dtypes[key])
+            for key in current_weights
+        }
+
+        reconstructed_model = get_model(
+            num_classes=int(config.get("num_classes", 10))
+        )
+        reconstructed_model.load_state_dict(reconstructed_state)
 
     accuracy, test_loss = evaluate(
         reconstructed_model,
@@ -410,6 +463,16 @@ def main():
             "name": "experiment_C_delete_0_1_current_alpha",
             "deleted": [0, 1],
             "mode": "current_floor_09",
+        },
+        {
+            "name": "experiment_D_delete_0_1_safe_norm_preserving",
+            "deleted": [0, 1],
+            "mode": "safe_norm_preserving",
+        },
+        {
+            "name": "experiment_E_delete_0_1_iterative_federaser",
+            "deleted": [0, 1],
+            "mode": "iterative_federaser",
         },
     ]
 

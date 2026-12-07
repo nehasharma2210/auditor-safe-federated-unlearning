@@ -122,22 +122,135 @@ class HistoricalUpdates:
 # Helper: flatten floating-point layers into a 1-D vector
 # ---------------------------------------------------------------------------
 
-def _flatten_state_dict(sd: Dict[str, torch.Tensor]) -> torch.Tensor:
-    """
-    Concatenate all floating-point layer tensors into a single 1-D vector.
+def _is_batchnorm_stat(key: str) -> bool:
+    """Return True for BatchNorm running statistics that must remain positive/unscaled."""
+    return key.endswith("running_mean") or key.endswith("running_var")
 
-    Only float layers are included — integer buffers such as BatchNorm's
-    num_batches_tracked are skipped because they are not meaningful to
-    compare with cosine similarity.
+
+def _flatten_state_dict(
+    sd: Dict[str, torch.Tensor],
+    *,
+    exclude_batchnorm_stats: bool = True,
+) -> torch.Tensor:
     """
-    return torch.cat(
-        [v.float().flatten() for v in sd.values() if v.dtype.is_floating_point]
-    )
+    Concatenate trainable floating-point parameter tensors into a 1-D vector.
+
+    Integer buffers (e.g. BatchNorm num_batches_tracked) and, by default,
+    BatchNorm running statistics (running_mean/running_var) are excluded so
+    running-buffer drift does not distort parameter cosine alignment.
+    """
+    tensors = [
+        v.float().flatten()
+        for k, v in sd.items()
+        if v.dtype.is_floating_point
+        and (not exclude_batchnorm_stats or not _is_batchnorm_stat(k))
+    ]
+    if not tensors:
+        tensors = [v.float().flatten() for v in sd.values() if v.dtype.is_floating_point]
+    return torch.cat(tensors)
 
 
 def _calibration_factor(cosine_similarity: float, partition_type: str) -> float:
     alpha_floor = 0.9 if partition_type == "iid" else 0.0
     return float(torch.tensor(cosine_similarity).clamp(alpha_floor, 1.0).item())
+
+
+def _recalibrate_batchnorm_stats(
+    model: nn.Module,
+    remaining_partitions: List[ClientPartition],
+    train_dataset,
+    batch_size: int,
+    max_batches_per_client: int = 4,
+) -> None:
+    """Recompute BatchNorm running_mean/running_var on remaining clients' data."""
+    bn_layers = [m for m in model.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+    if not bn_layers or train_dataset is None or not remaining_partitions:
+        return
+    for m in bn_layers:
+        m.reset_running_stats()
+    was_training = model.training
+    model.train()
+    with torch.no_grad():
+        for partition in remaining_partitions:
+            if not partition.indices:
+                continue
+            subset = torch.utils.data.Subset(train_dataset, partition.indices)
+            loader = DataLoader(subset, batch_size=batch_size, shuffle=False)
+            for batch_idx, (images, _labels) in enumerate(loader):
+                if batch_idx >= max_batches_per_client:
+                    break
+                model(images)
+    model.train(was_training)
+
+
+def reconstruct_federaser_state(
+    w0: Dict[str, torch.Tensor],
+    historical_updates: HistoricalUpdates,
+    remaining_partitions: List[ClientPartition],
+    calibration_factors: Dict[int, float],
+    all_round_indices: List[int],
+    *,
+    preserve_step_norm: bool = True,
+    safe_batchnorm: bool = True,
+) -> Dict[str, torch.Tensor]:
+    """
+    Replay remaining clients' historical updates from w0.
+
+    When preserve_step_norm=True, relative per-client weights use
+    (n_k * max(alpha_k, 1e-6)) normalized across remaining clients so low
+    cosine similarity under non-IID or multi-client removal reweights clients
+    without shrinking the aggregate parameter update magnitude toward zero.
+    When safe_batchnorm=True, BatchNorm running_mean/running_var are updated
+    with unattenuated FedAvg weights and running_var is clamped >= 1e-5 to
+    prevent negative-variance NaN collapse.
+    """
+    N_remaining = sum(p.num_samples for p in remaining_partitions)
+    n_k = {p.client_id: p.num_samples for p in remaining_partitions}
+    original_dtypes = {k: v.dtype for k, v in w0.items()}
+
+    raw_weights = {
+        p.client_id: (n_k[p.client_id] / N_remaining) * max(calibration_factors[p.client_id], 1e-6)
+        for p in remaining_partitions
+    }
+    weight_sum = sum(raw_weights.values())
+    if preserve_step_norm and weight_sum > 0:
+        param_weights = {cid: w / weight_sum for cid, w in raw_weights.items()}
+    else:
+        param_weights = {
+            p.client_id: (n_k[p.client_id] / N_remaining) * calibration_factors[p.client_id]
+            for p in remaining_partitions
+        }
+    bn_weights = {p.client_id: n_k[p.client_id] / N_remaining for p in remaining_partitions}
+
+    current_w: Dict[str, torch.Tensor] = {
+        k: v.float().clone() for k, v in w0.items()
+    }
+
+    for round_idx in all_round_indices:
+        round_agg: Dict[str, torch.Tensor] = {
+            k: torch.zeros_like(v) for k, v in current_w.items()
+        }
+        for partition in remaining_partitions:
+            cid = partition.client_id
+            round_delta = historical_updates.get_updates(cid).get(round_idx, {})
+            for layer_key, delta_tensor in round_delta.items():
+                if layer_key in round_agg:
+                    w_scale = (
+                        bn_weights[cid]
+                        if (safe_batchnorm and _is_batchnorm_stat(layer_key))
+                        else param_weights[cid]
+                    )
+                    round_agg[layer_key] = round_agg[layer_key] + delta_tensor.float() * w_scale
+
+        for layer_key in current_w:
+            if layer_key in round_agg:
+                current_w[layer_key] = current_w[layer_key] + round_agg[layer_key]
+                if safe_batchnorm and layer_key.endswith("running_var"):
+                    current_w[layer_key] = torch.clamp(current_w[layer_key], min=1e-5)
+
+    return {
+        k: current_w[k].to(original_dtypes[k]) for k in current_w
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -301,54 +414,31 @@ def federaser_unlearn(
     print("\n[FedEraser] Reconstructing unlearned model …")
     recon_start = time.time()
 
-    N_remaining = sum(p.num_samples for p in remaining_partitions)
-    n_k = {p.client_id: p.num_samples for p in remaining_partitions}
-
-    original_dtypes = {k: v.dtype for k, v in w0.items()}
-
-    # Start reconstruction from w0 in float32
-    current_w: Dict[str, torch.Tensor] = {
-        k: v.float().clone() for k, v in w0.items()
-    }
-
-    for round_idx in all_round_indices:
-        # Accumulate calibrated updates from all remaining clients this round.
-        # Formula (Liu et al. 2021, Eq.4):
-        #   w^t = w^{t-1} + Σ_k [ (n_k / N_rem) * alpha_k * Δw^t_k ]
-        # The alpha_k calibration factor compensates for the removed client;
-        # no additional N_rem/N_total rescaling is applied here because
-        # alpha already captures the directional correction.
-        round_agg: Dict[str, torch.Tensor] = {
-            k: torch.zeros_like(v) for k, v in current_w.items()
-        }
-        for partition in remaining_partitions:
-            cid           = partition.client_id
-            alpha         = calibration_factors[cid]
-            client_weight = n_k[cid] / N_remaining   # standard FedAvg weight
-            round_delta   = historical_updates.get_updates(cid).get(round_idx, {})
-            for layer_key, delta_tensor in round_delta.items():
-                if layer_key in round_agg:
-                    round_agg[layer_key] = (
-                        round_agg[layer_key]
-                        + delta_tensor.float() * client_weight * alpha
-                    )
-
-        for layer_key in current_w:
-            if layer_key in round_agg:
-                current_w[layer_key] = current_w[layer_key] + round_agg[layer_key]
-
-    # Restore original dtypes
-    reconstructed_sd = {
-        k: current_w[k].to(original_dtypes[k]) for k in current_w
-    }
+    reconstructed_sd = reconstruct_federaser_state(
+        w0=w0,
+        historical_updates=historical_updates,
+        remaining_partitions=remaining_partitions,
+        calibration_factors=calibration_factors,
+        all_round_indices=all_round_indices,
+        preserve_step_norm=bool(config.get("federaser_preserve_step_norm", True)),
+        safe_batchnorm=bool(config.get("federaser_safe_batchnorm", True)),
+    )
     reconstruction_time = time.time() - recon_start
     print(f"[FedEraser] Reconstruction complete in {reconstruction_time:.1f}s")
 
     # ------------------------------------------------------------------
-    # Step 8 — Evaluate reconstructed model
+    # Step 8 — Recalibrate BatchNorm statistics and evaluate reconstructed model
     # ------------------------------------------------------------------
     unlearned_model = get_model(num_classes=int(config.get("num_classes", 10)))
     unlearned_model.load_state_dict(reconstructed_sd)
+    if bool(config.get("federaser_safe_batchnorm", True)):
+        _recalibrate_batchnorm_stats(
+            unlearned_model,
+            remaining_partitions,
+            train_dataset,
+            batch_size=int(config.get("batch_size", 64)),
+        )
+        reconstructed_sd = {k: v.cpu() for k, v in unlearned_model.state_dict().items()}
     accuracy, test_loss = evaluate(unlearned_model, test_dataset, config)
     print(f"[FedEraser] Unlearned model test accuracy: {accuracy * 100:.2f}%")
 
@@ -371,4 +461,149 @@ def federaser_unlearn(
         "unlearned_global_accuracy": accuracy,
         "unlearned_global_loss":     test_loss,
         "calibration_epochs":       int(config.get("calibration_epochs", 1)),
+    }
+
+
+def federaser_iterative_unlearn(
+    forget_client_ids: List[int],
+    w0: Dict[str, torch.Tensor],
+    historical_updates: HistoricalUpdates,
+    partitions: List[ClientPartition],
+    train_dataset,
+    test_dataset,
+    config: dict,
+    *,
+    calibration_interval: int = 2,
+    calibration_epochs: int = 1,
+    server_momentum: float = 0.0,
+    max_step_ratio: float = 2.0,
+    cosine_gate: bool = False,
+    arch: str = "cnn",
+    save_path: Optional[Path] = None,
+) -> Dict:
+    """
+    Iterative FedEraser calibration (Liu et al., IWQoS 2021, Eq. 4) with
+    optional server-side update momentum (`server_momentum` in [0, 1)) and
+    bounded norm scaling (`max_step_ratio`) to stabilize non-IID trajectories.
+    """
+    from training.fedavg import fedavg_aggregate
+
+    if calibration_interval < 1:
+        raise ValueError("calibration_interval must be >= 1")
+    if not (0.0 <= server_momentum < 1.0):
+        raise ValueError("server_momentum must be in [0.0, 1.0)")
+    deleted_set = set(int(c) for c in forget_client_ids)
+    remaining_partitions = [p for p in partitions if p.client_id not in deleted_set]
+    if not remaining_partitions:
+        raise ValueError("No remaining clients after deletion")
+
+    first_cid = remaining_partitions[0].client_id
+    all_round_indices = sorted(historical_updates.get_updates(first_cid).keys())
+    if not all_round_indices:
+        raise ValueError("No historical rounds found for remaining clients")
+
+    num_classes = int(config.get("num_classes", 10))
+    model = get_model(num_classes=num_classes, arch=arch)
+    model.load_state_dict({k: v.clone() for k, v in w0.items()})
+
+    calib_cfg = dict(config)
+    calib_cfg["local_epochs"] = int(calibration_epochs)
+
+    start = time.perf_counter()
+    blocks = [
+        all_round_indices[i : i + calibration_interval]
+        for i in range(0, len(all_round_indices), calibration_interval)
+    ]
+
+    prev_global_delta: Dict[str, torch.Tensor] | None = None
+    for block in blocks:
+        base_sd = {k: v.clone() for k, v in model.state_dict().items()}
+        client_states = []
+        for partition in remaining_partitions:
+            cid = partition.client_id
+            calib_sd, n_samples, _ = local_train(
+                model, partition.indices, train_dataset, calib_cfg
+            )
+            calib_delta = {
+                k: calib_sd[k].float() - base_sd[k].float()
+                for k in calib_sd
+                if base_sd[k].dtype.is_floating_point and not _is_batchnorm_stat(k)
+            }
+            # Sum stored deltas over this interval block
+            stored_block = {k: torch.zeros_like(v) for k, v in calib_delta.items()}
+            client_hist = historical_updates.get_updates(cid)
+            for rnd in block:
+                rnd_delta = client_hist.get(rnd, {})
+                for k in stored_block:
+                    if k in rnd_delta:
+                        stored_block[k] = stored_block[k] + rnd_delta[k].float()
+
+            flat_cal = _flatten_state_dict(calib_delta)
+            flat_stored = _flatten_state_dict(stored_block)
+            calib_norm = float(torch.linalg.norm(flat_cal).item())
+            stored_norm = float(torch.linalg.norm(flat_stored).item())
+            scale = (stored_norm / calib_norm) if calib_norm > 1e-12 else 0.0
+            if max_step_ratio > 0:
+                scale = min(float(max_step_ratio), scale)
+            if cosine_gate and calib_norm > 1e-12 and stored_norm > 1e-12:
+                cos = float(F.cosine_similarity(flat_cal.unsqueeze(0), flat_stored.unsqueeze(0)).item())
+                scale *= max(0.25, cos)
+
+            updated_client_sd = {}
+            for k, orig_tensor in calib_sd.items():
+                if k in calib_delta:
+                    new_val = base_sd[k].float() + calib_delta[k] * scale
+                    updated_client_sd[k] = new_val.to(base_sd[k].dtype)
+                else:
+                    # Keep live BatchNorm running_mean/running_var and integer counters
+                    updated_client_sd[k] = orig_tensor.clone()
+            client_states.append((updated_client_sd, n_samples))
+
+        agg_sd = fedavg_aggregate(model, client_states)
+        if server_momentum > 0.0:
+            g_delta = {
+                k: agg_sd[k].float() - base_sd[k].float()
+                for k in agg_sd
+                if base_sd[k].dtype.is_floating_point and not _is_batchnorm_stat(k)
+            }
+            if prev_global_delta is not None:
+                for k in g_delta:
+                    blended = (
+                        (1.0 - server_momentum) * g_delta[k]
+                        + server_momentum * prev_global_delta[k]
+                    )
+                    agg_sd[k] = (base_sd[k].float() + blended).to(base_sd[k].dtype)
+            prev_global_delta = g_delta
+        model.load_state_dict(agg_sd)
+
+    _recalibrate_batchnorm_stats(
+        model,
+        remaining_partitions,
+        train_dataset,
+        batch_size=int(config.get("batch_size", 64)),
+    )
+    elapsed = time.perf_counter() - start
+    accuracy, test_loss = evaluate(model, test_dataset, config)
+    final_sd = {k: v.cpu() for k, v in model.state_dict().items()}
+
+    if save_path is not None:
+        save_path = Path(save_path)
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(final_sd, save_path)
+
+    method_name = "federaser_momentum" if server_momentum > 0.0 else "federaser_iterative"
+    return {
+        "method": method_name,
+        "deleted_clients": sorted(deleted_set),
+        "num_rounds": len(all_round_indices),
+        "calibration_interval": calibration_interval,
+        "calibration_epochs": calibration_epochs,
+        "server_momentum": float(server_momentum),
+        "max_step_ratio": float(max_step_ratio),
+        "calibration_steps": len(blocks),
+        "unlearned_global_accuracy": accuracy,
+        "unlearned_global_loss": test_loss,
+        "runtime_seconds": elapsed,
+        "model": model,
+        "state_dict": final_sd,
     }

@@ -1,0 +1,211 @@
+{
+  "certificate_audit_on_real_events": {
+    "event_count": 10,
+    "stripped_baseline_sha256_enumeration_hits": 10,
+    "stripped_baseline_sha256_enumeration_rate": 1.0,
+    "fully_stripped_baseline_unique_metric_vectors": 10,
+    "fully_stripped_baseline_unique_forget_triples": 10,
+    "protected_raw_metric_vectors_exposed": 0,
+    "protected_unkeyed_enumeration_hits": 0,
+    "protected_wrong_salt_enumeration_hits": 0,
+    "total_commitments_audited": 160,
+    "unique_commitments_audited": 160,
+    "commitment_bit_ones_fraction": 0.5031005859375,
+    "metadata_linkage_before_vs_after_hardening": {
+      "2": {
+        "standard_protected_linkage_accuracy": 1.0,
+        "hardened_protected_linkage_accuracy": 0.504
+      },
+      "3": {
+        "standard_protected_linkage_accuracy": 1.0,
+        "hardened_protected_linkage_accuracy": 0.3203333333333333
+      },
+      "5": {
+        "standard_protected_linkage_accuracy": 1.0,
+        "hardened_protected_linkage_accuracy": 0.203
+      },
+      "10": {
+        "standard_protected_linkage_accuracy": 1.0,
+        "hardened_protected_linkage_accuracy": 0.10320000000000001
+      }
+    }
+  },
+  "synthetic_iid_two_client_comparison": {
+    "cnn_original_accuracy": 1.0,
+    "cnn_retrain_accuracy": 1.0,
+    "cnn_retrain_loss": 0.5907951617240905,
+    "cnn_legacy_federaser_loss": 0.9114532518386841,
+    "cnn_fixed_federaser_accuracy": 1.0,
+    "cnn_fixed_federaser_loss": 0.6213739967346191,
+    "cnn_gradient_ascent_accuracy": 1.0,
+    "cnn_gradient_ascent_loss": 0.24063064217567443,
+    "resnet_small_original_accuracy": 0.2,
+    "resnet_small_retrain_accuracy": 0.205,
+    "resnet_small_gradient_ascent_accuracy": 0.65
+  },
+  "synthetic_non_iid_canary_forgetting": {
+    "federaser": {
+      "original_canary_asr": 0.43,
+      "unlearned_canary_asr": 0.0,
+      "retrain_never_seen_canary_asr": 0.0,
+      "canary_asr_drop_vs_original": 0.43,
+      "canary_asr_gap_vs_retrain": 0.0
+    },
+    "gradient_ascent_recovery": {
+      "original_canary_asr": 0.43,
+      "unlearned_canary_asr": 0.16,
+      "retrain_never_seen_canary_asr": 0.0,
+      "canary_asr_drop_vs_original": 0.27,
+      "canary_asr_gap_vs_retrain": 0.16
+    }
+  },
+  "synthetic_non_iid_three_model_mia_client_0": {
+    "forget_client_id": 0,
+    "n_members": 40,
+    "n_nonmembers": 40,
+    "seed": 42,
+    "models": {
+      "original": {
+        "loss_threshold": {
+          "accuracy": 0.75,
+          "precision": 0.75,
+          "recall": 0.75,
+          "roc_auc": 0.781875,
+          "attack_advantage": 0.5
+        },
+        "confidence_threshold": {
+          "accuracy": 0.75,
+          "precision": 0.75,
+          "recall": 0.75,
+          "roc_auc": 0.7825000000000001,
+          "attack_advantage": 0.5
+        },
+        "entropy_threshold": {
+          "accuracy": 0.7,
+          "precision": 0.7,
+          "recall": 0.7,
+          "roc_auc": 0.7631249999999999,
+          "attack_advantage": 0.3999999999999999
+        },
+        "member_loss_mean": 2.056030750274658,
+        "nonmember_loss_mean": 2.130563497543335
+      },
+      "unlearned": {
+        "loss_threshold": {
+          "accuracy": 0.225,
+          "precision": 0.225,
+          "recall": 0.225,
+          "roc_auc": 0.16874999999999998,
+          "attack_advantage": 0.55
+        },
+        "confidence_threshold": {
+          "accuracy": 0.425,
+          "precision": 0.425,
+          "recall": 0.425,
+          "roc_auc": 0.3475,
+          "attack_advantage": 0.15000000000000002
+        },
+        "entropy_threshold": {
+          "accuracy": 0.4,
+          "precision": 0.4,
+          "recall": 0.4,
+          "roc_auc": 0.360625,
+          "attack_advantage": 0.19999999999999996
+        },
+        "member_loss_mean": 2.598548173904419,
+        "nonmember_loss_mean": 2.202402114868164
+      },
+      "retrain_never_seen": {
+        "loss_threshold": {
+          "accuracy": 0.45,
+          "precision": 0.45,
+          "recall": 0.45,
+          "roc_auc": 0.47562499999999996,
+          "attack_advantage": 0.09999999999999998
+        },
+        "confidence_threshold": {
+          "accuracy": 0.4,
+          "precision": 0.4,
+          "recall": 0.4,
+          "roc_auc": 0.346875,
+          "attack_advantage": 0.19999999999999996
+        },
+        "entropy_threshold": {
+          "accuracy": 0.475,
+          "precision": 0.475,
+          "recall": 0.475,
+          "roc_auc": 0.51625,
+          "attack_advantage": 0.050000000000000044
+        },
+        "member_loss_mean": 2.1058716773986816,
+        "nonmember_loss_mean": 2.128486156463623
+      }
+    },
+    "unlearned_vs_retrain_loss_auc_gap": 0.306875,
+    "unlearned_vs_retrain_confidence_auc_gap": 0.0006249999999999867,
+    "original_minus_retrain_loss_auc": 0.30625
+  },
+  "synthetic_non_iid_dp_defense_vs_privileged": [
+    {
+      "noise_std": 0.0,
+      "trials": 5,
+      "privileged_top1_accuracy": 1.0,
+      "privileged_top3_accuracy": 1.0,
+      "mean_test_accuracy": 0.275,
+      "std_test_accuracy": 0.0,
+      "mean_target_accuracy_drop": 0.925
+    },
+    {
+      "noise_std": 0.01,
+      "trials": 5,
+      "privileged_top1_accuracy": 1.0,
+      "privileged_top3_accuracy": 1.0,
+      "mean_test_accuracy": 0.28200000000000003,
+      "std_test_accuracy": 0.08555699854482975,
+      "mean_target_accuracy_drop": 0.9299999999999999
+    },
+    {
+      "noise_std": 0.02,
+      "trials": 5,
+      "privileged_top1_accuracy": 0.8,
+      "privileged_top3_accuracy": 1.0,
+      "mean_test_accuracy": 0.211,
+      "std_test_accuracy": 0.08466108905512615,
+      "mean_target_accuracy_drop": 0.9399999999999998
+    },
+    {
+      "noise_std": 0.05,
+      "trials": 5,
+      "privileged_top1_accuracy": 0.8,
+      "privileged_top3_accuracy": 1.0,
+      "mean_test_accuracy": 0.098,
+      "std_test_accuracy": 0.0329013677527242,
+      "mean_target_accuracy_drop": 0.97
+    },
+    {
+      "noise_std": 0.1,
+      "trials": 5,
+      "privileged_top1_accuracy": 0.6,
+      "privileged_top3_accuracy": 0.6,
+      "mean_test_accuracy": 0.10300000000000001,
+      "std_test_accuracy": 0.009746794344808966,
+      "mean_target_accuracy_drop": 0.82
+    }
+  ],
+  "calibrated_five_seed_reference_verification": {
+    "status": "VERIFIED",
+    "checks": {
+      "provenance": true,
+      "retained_utility": true,
+      "reference_distance": true
+    },
+    "measured": {
+      "retained_utility_gap": 0.0,
+      "reference_model_distance": 0.02964528893019998
+    },
+    "thresholds": {
+      "max_retained_utility_gap": 0.0,
+      "max_reference_model_distance": 1.1881890159094415
+    }
+  }
+}

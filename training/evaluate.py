@@ -15,13 +15,16 @@ Research note:
     unlearning proof quality metrics.
 """
 
-from typing import Tuple
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Tuple
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-import torchvision
+if TYPE_CHECKING:
+    import torchvision
 
 
 def evaluate(

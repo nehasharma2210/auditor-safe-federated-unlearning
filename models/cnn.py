@@ -69,19 +69,49 @@ class CIFAR10CNN(nn.Module):
         return x
 
 
-def get_model(num_classes: int = 10) -> CIFAR10CNN:
-    """
-    Factory function — returns a freshly initialised CIFAR10CNN.
+class SmallResNet(nn.Module):
+    """Lightweight residual CNN (~0.45M params) for multi-architecture verification."""
 
-    Using a factory rather than direct instantiation means the caller
-    does not need to import the class; the script only needs get_model().
-    This also makes it easy to swap architectures later by changing
-    this one function.
+    def __init__(self, num_classes: int = 10) -> None:
+        super().__init__()
+        self.stem = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+        )
+        self.res1_conv = nn.Sequential(
+            nn.Conv2d(32, 32, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(32, 32, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+        )
+        self.down = nn.Sequential(
+            nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            nn.AdaptiveAvgPool2d((2, 2)),
+        )
+        self.head = nn.Linear(256, num_classes)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = self.stem(x)
+        h = torch.relu(h + self.res1_conv(h))
+        h = self.down(h).flatten(1)
+        return self.head(h)
+
+
+def get_model(num_classes: int = 10, arch: str = "cnn") -> nn.Module:
+    """
+    Factory function — returns a freshly initialised model.
 
     Args:
         num_classes: Number of output classes (10 for CIFAR-10).
-
-    Returns:
-        A new CIFAR10CNN with default (random) weight initialisation.
+        arch:        "cnn" (default CIFAR10CNN) or "resnet_small".
     """
-    return CIFAR10CNN(num_classes=num_classes)
+    if arch == "cnn":
+        return CIFAR10CNN(num_classes=num_classes)
+    if arch == "resnet_small":
+        return SmallResNet(num_classes=num_classes)
+    raise ValueError(f"Unknown architecture '{arch}'. Choose 'cnn' or 'resnet_small'.")

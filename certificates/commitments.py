@@ -34,6 +34,34 @@ def verify_client_commitment(
     return hmac.compare_digest(expected, commitment)
 
 
+def commit_artifact_hash(
+    artifact_name: str, artifact_digest: str, salt_bytes: bytes
+) -> str:
+    """Compute a keyed HMAC-SHA256 commitment to an artifact digest."""
+    if not isinstance(artifact_name, str) or not artifact_name:
+        raise ValueError("artifact_name must be a non-empty string")
+    if not isinstance(artifact_digest, str) or not re.fullmatch(
+        r"[0-9a-f]{64}", artifact_digest
+    ):
+        raise ValueError("artifact_digest must be a 64-char lowercase hex string")
+    if not isinstance(salt_bytes, bytes) or len(salt_bytes) != 32:
+        raise ValueError("artifact commitment salt must be exactly 32 bytes")
+    return _hmac_commit(salt_bytes, f"artifact_{artifact_name}:{artifact_digest}")
+
+
+def verify_artifact_commitment(
+    artifact_name: str, artifact_digest: str, commitment: str, salt_bytes: bytes
+) -> bool:
+    """Verify a keyed artifact-digest commitment."""
+    if not isinstance(commitment, str) or not re.fullmatch(r"[0-9a-f]{64}", commitment):
+        return False
+    try:
+        expected = commit_artifact_hash(artifact_name, artifact_digest, salt_bytes)
+    except ValueError:
+        return False
+    return hmac.compare_digest(expected, commitment)
+
+
 def _metric_commitment(metric_name: str, value: float, salt_hex: str) -> str:
     if not isinstance(metric_name, str) or not metric_name:
         raise ValueError("metric_name must be a non-empty string")

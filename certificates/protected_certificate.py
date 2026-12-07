@@ -83,8 +83,10 @@ from certificates.certificate import (
 )
 from certificates.commitments import (
     _metric_commitment,
+    commit_artifact_hash,
     commit_client_id,
     open_metric_commitments as _open_metric_commitments,
+    verify_artifact_commitment as verify_artifact_commitment,
     verify_client_commitment as verify_client_commitment,
     verify_metric_commitment as verify_metric_commitment,
 )
@@ -373,3 +375,62 @@ def validate_protected_certificate(certificate: Dict) -> Dict[str, Any]:
         "errors":   errors,
         "warnings": warnings,
     }
+
+
+def harden_protected_certificate_metadata(
+    certificate: Dict[str, Any],
+    salt_hex: str,
+    *,
+    coarsen_timestamp: bool = True,
+    commit_artifacts: bool = True,
+    mask_sequence: bool = True,
+    strip_client_id_commitment: bool = True,
+    zk_threshold_proof: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
+    """
+    Produce a metadata-hardened protected certificate view that suppresses
+    cross-format linkage fields (exact timestamp, sequence counter, and
+    cleartext artifact hashes) using keyed artifact commitments, optionally
+    embedding a zero-knowledge threshold-satisfaction proof (v2.2-protected-zkp).
+    """
+    if not re.fullmatch(r"[0-9a-f]{64}", salt_hex):
+        raise ValueError("salt_hex must be a 64-character lowercase hex string")
+    salt_bytes = bytes.fromhex(salt_hex)
+    hardened = dict(certificate)
+    hardened["schema_version"] = (
+        "2.2-protected-zkp" if zk_threshold_proof is not None else "2.1-protected-hardened"
+    )
+
+    if coarsen_timestamp and isinstance(hardened.get("timestamp"), str):
+        parsed = datetime.fromisoformat(hardened["timestamp"].replace("Z", "+00:00"))
+        hardened["timestamp_bucket"] = parsed.astimezone(timezone.utc).strftime("%Y-%m-%d")
+        hardened.pop("timestamp", None)
+
+    if mask_sequence:
+        hardened.pop("event_sequence", None)
+
+    if commit_artifacts:
+        artifact_commitments: Dict[str, str] = {}
+        for field in (
+            "deletion_request_hash",
+            "original_model_hash",
+            "unlearned_model_hash",
+        ):
+            digest = hardened.pop(field, None)
+            if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+                artifact_commitments[field] = commit_artifact_hash(
+                    field, digest, salt_bytes
+                )
+        hardened["artifact_commitments"] = artifact_commitments
+
+    if strip_client_id_commitment and isinstance(hardened.get("metric_commitments"), dict):
+        hardened["metric_commitments"] = {
+            k: v
+            for k, v in hardened["metric_commitments"].items()
+            if k != "forget_client_id"
+        }
+
+    if zk_threshold_proof is not None:
+        hardened["zk_threshold_proof"] = zk_threshold_proof
+
+    return hardened

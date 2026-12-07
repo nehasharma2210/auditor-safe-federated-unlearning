@@ -305,3 +305,69 @@ def append_verification_csv(report: Dict, csv_path: Path) -> None:
         if "method" not in report:
             row["method"] = "unknown"
         writer.writerow(row)
+
+
+def compute_combined_forgetting_verdict(
+    *,
+    unlearned_test_acc: float,
+    retrain_test_acc: float,
+    relative_state_distance: float,
+    mia_auc_unlearned: float,
+    mia_auc_retrain: float,
+    canary_asr_unlearned: float,
+    canary_asr_retrain: float,
+    ks_pvalue: float | None = None,
+    mean_js_divergence: float | None = None,
+    max_utility_gap: float = 0.05,
+    max_relative_distance: float = 1.25,
+    max_mia_auc_gap: float = 0.10,
+    max_canary_asr_gap: float = 0.10,
+    min_ks_pvalue: float = 0.01,
+    max_js_divergence: float = 0.20,
+) -> Dict:
+    """
+    Aggregate empirical + statistical forgetting signals against a never-seen
+    retrained reference into a structured multi-signal consistency verdict.
+
+    Note: passing all empirical and distributional checks establishes behavioral
+    and output-distribution consistency with exact retraining within tolerances,
+    not an unconditional cryptographic proof of training-history erasure.
+    """
+    utility_gap = abs(float(unlearned_test_acc) - float(retrain_test_acc))
+    mia_gap = abs(float(mia_auc_unlearned) - float(mia_auc_retrain))
+    canary_gap = abs(float(canary_asr_unlearned) - float(canary_asr_retrain))
+    checks: Dict[str, bool] = {
+        "utility_retention": utility_gap <= max_utility_gap,
+        "parameter_proximity": float(relative_state_distance) <= max_relative_distance,
+        "mia_alignment": mia_gap <= max_mia_auc_gap,
+        "canary_removal": canary_gap <= max_canary_asr_gap,
+    }
+    measured: Dict[str, float] = {
+        "utility_gap": utility_gap,
+        "relative_state_distance": float(relative_state_distance),
+        "mia_auc_gap": mia_gap,
+        "canary_asr_gap": canary_gap,
+    }
+    thresholds: Dict[str, float] = {
+        "max_utility_gap": max_utility_gap,
+        "max_relative_distance": max_relative_distance,
+        "max_mia_auc_gap": max_mia_auc_gap,
+        "max_canary_asr_gap": max_canary_asr_gap,
+    }
+    if ks_pvalue is not None:
+        checks["loss_ks_indistinguishability"] = float(ks_pvalue) >= min_ks_pvalue
+        measured["ks_pvalue"] = float(ks_pvalue)
+        thresholds["min_ks_pvalue"] = min_ks_pvalue
+    if mean_js_divergence is not None:
+        checks["output_js_closeness"] = float(mean_js_divergence) <= max_js_divergence
+        measured["mean_js_divergence"] = float(mean_js_divergence)
+        thresholds["max_js_divergence"] = max_js_divergence
+
+    failure_modes = [name for name, passed in checks.items() if not passed]
+    return {
+        "verdict": "CONSISTENT_WITH_RETRAINING" if all(checks.values()) else "DIVERGENT",
+        "failure_modes": failure_modes,
+        "checks": checks,
+        "measured": measured,
+        "thresholds": thresholds,
+    }

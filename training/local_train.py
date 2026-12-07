@@ -15,14 +15,17 @@ Adam would converge faster but introduces per-parameter state that complicates
 aggregation analysis; SGD keeps the weight update arithmetic clean.
 """
 
+from __future__ import annotations
+
 import copy
-from typing import Dict, List, Tuple
+from typing import TYPE_CHECKING, Dict, List, Tuple
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Subset
 
-import torchvision
+if TYPE_CHECKING:
+    import torchvision
 
 
 def local_train(

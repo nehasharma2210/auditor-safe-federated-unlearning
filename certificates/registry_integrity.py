@@ -66,6 +66,67 @@ def _checkpoint_signature_payload(checkpoint: Mapping[str, Any]) -> bytes:
     return CHECKPOINT_DOMAIN + canonical_json_bytes(unsigned_checkpoint)
 
 
+def _merkle_hash_pair(left_hex: str, right_hex: str) -> str:
+    return hashlib.sha256(
+        b"auditor-safe-fl/merkle-node/v1:" + left_hex.encode("ascii") + b":" + right_hex.encode("ascii")
+    ).hexdigest()
+
+
+def compute_merkle_root(leaf_digests: list[str] | tuple[str, ...]) -> str:
+    """Compute a deterministic SHA-256 binary Merkle root over 64-hex digests."""
+    if not leaf_digests:
+        return GENESIS_HASH
+    level = list(leaf_digests)
+    while len(level) > 1:
+        if len(level) % 2 == 1:
+            level.append(level[-1])
+        level = [
+            _merkle_hash_pair(level[i], level[i + 1]) for i in range(0, len(level), 2)
+        ]
+    return level[0]
+
+
+def generate_merkle_inclusion_proof(
+    leaf_digests: list[str] | tuple[str, ...], index: int
+) -> list[dict[str, str]]:
+    """Return O(log n) sibling hashes needed to prove inclusion of leaf at `index`."""
+    if not leaf_digests or index < 0 or index >= len(leaf_digests):
+        raise ValueError("index out of range for Merkle tree")
+    proof: list[dict[str, str]] = []
+    idx = index
+    level = list(leaf_digests)
+    while len(level) > 1:
+        if len(level) % 2 == 1:
+            level.append(level[-1])
+        sibling_idx = idx ^ 1
+        position = "right" if sibling_idx > idx else "left"
+        proof.append({"position": position, "hash": level[sibling_idx]})
+        level = [
+            _merkle_hash_pair(level[i], level[i + 1]) for i in range(0, len(level), 2)
+        ]
+        idx //= 2
+    return proof
+
+
+def verify_merkle_inclusion_proof(
+    leaf_digest: str,
+    proof: list[Mapping[str, str]],
+    expected_root: str,
+) -> bool:
+    """Verify an O(log n) Merkle inclusion proof against a signed checkpoint root."""
+    cur = leaf_digest
+    for step in proof:
+        sibling = step.get("hash", "")
+        pos = step.get("position")
+        if pos == "right":
+            cur = _merkle_hash_pair(cur, sibling)
+        elif pos == "left":
+            cur = _merkle_hash_pair(sibling, cur)
+        else:
+            return False
+    return cur == expected_root
+
+
 def _checkpoint_path_for_log(path: Path) -> Path:
     return Path(f"{path}.checkpoint.json")
 
@@ -218,9 +279,10 @@ def verify_registry_checkpoint(
 def create_registry_checkpoint(
     path: Path, private_key: Ed25519PrivateKey
 ) -> dict[str, Any]:
-    """Sign the current chain head, including its length and sequence range."""
+    """Sign the current chain head, including its length, sequence range, and Merkle root."""
     records = _load_records(Path(path))
     state = verify_registry_log(path, private_key.public_key())
+    merkle_root = compute_merkle_root([r["certificate_sha256"] for r in records])
     checkpoint: dict[str, Any] = {
         "schema_version": CHECKPOINT_SCHEMA_VERSION,
         "algorithm": "Ed25519",
@@ -230,6 +292,7 @@ def create_registry_checkpoint(
         "first_sequence": state["first_sequence"],
         "last_sequence": state["last_sequence"],
         "head_hash": state["head_hash"],
+        "merkle_root": merkle_root,
     }
     checkpoint["signature_b64"] = base64.b64encode(
         private_key.sign(_checkpoint_signature_payload(checkpoint))
@@ -237,11 +300,35 @@ def create_registry_checkpoint(
     return checkpoint
 
 
-def _write_checkpoint(
-    log_path: Path, checkpoint_path: Path, private_key: Ed25519PrivateKey
+def _sign_checkpoint_from_state(
+    *,
+    entry_count: int,
+    first_sequence: int | None,
+    last_sequence: int | None,
+    head_hash: str,
+    merkle_root: str | None,
+    private_key: Ed25519PrivateKey,
 ) -> dict[str, Any]:
+    checkpoint: dict[str, Any] = {
+        "schema_version": CHECKPOINT_SCHEMA_VERSION,
+        "algorithm": "Ed25519",
+        "key_id": public_key_id(private_key.public_key()),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "entry_count": entry_count,
+        "first_sequence": first_sequence,
+        "last_sequence": last_sequence,
+        "head_hash": head_hash,
+    }
+    if merkle_root is not None:
+        checkpoint["merkle_root"] = merkle_root
+    checkpoint["signature_b64"] = base64.b64encode(
+        private_key.sign(_checkpoint_signature_payload(checkpoint))
+    ).decode("ascii")
+    return checkpoint
+
+
+def _write_checkpoint_dict(checkpoint_path: Path, checkpoint: Mapping[str, Any]) -> dict[str, Any]:
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-    checkpoint = create_registry_checkpoint(log_path, private_key)
     temporary_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -253,7 +340,7 @@ def _write_checkpoint(
             delete=False,
         ) as stream:
             temporary_path = Path(stream.name)
-            json.dump(checkpoint, stream, sort_keys=True, separators=(",", ":"))
+            json.dump(dict(checkpoint), stream, sort_keys=True, separators=(",", ":"))
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
@@ -268,7 +355,14 @@ def _write_checkpoint(
     finally:
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
-    return checkpoint
+    return dict(checkpoint)
+
+
+def _write_checkpoint(
+    log_path: Path, checkpoint_path: Path, private_key: Ed25519PrivateKey
+) -> dict[str, Any]:
+    checkpoint = create_registry_checkpoint(log_path, private_key)
+    return _write_checkpoint_dict(checkpoint_path, checkpoint)
 
 
 def verify_registry_log(
@@ -385,6 +479,8 @@ def _append_registry_event_locked(
     certificate: Mapping[str, Any],
     private_key: Ed25519PrivateKey,
     checkpoint_path: Path,
+    *,
+    incremental: bool = False,
 ) -> dict[str, Any]:
     sequence = certificate.get("event_sequence")
     event_id = certificate.get("event_id")
@@ -401,8 +497,40 @@ def _append_registry_event_locked(
     checkpoint_path = Path(checkpoint_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    records = _load_records(path)
     public_key = private_key.public_key()
+    if incremental and path.exists() and checkpoint_path.exists():
+        ckpt = verify_registry_checkpoint(checkpoint_path, public_key)
+        last_seq = ckpt["last_sequence"]
+        if last_seq is None or sequence != last_seq + 1:
+            # Fall back to full validation for idempotency or error checks
+            incremental = False
+        else:
+            previous_hash = ckpt["head_hash"]
+            payload = _event_payload(sequence, event_id, certificate_digest, previous_hash)
+            key_id = public_key_id(public_key)
+            record = {
+                **payload,
+                "entry_hash": _entry_hash(payload),
+                "key_id": key_id,
+                "signature_b64": base64.b64encode(
+                    private_key.sign(_entry_signature_payload(payload, key_id))
+                ).decode("ascii"),
+            }
+            with path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
+                stream.flush()
+            new_ckpt = _sign_checkpoint_from_state(
+                entry_count=int(ckpt["entry_count"]) + 1,
+                first_sequence=ckpt["first_sequence"],
+                last_sequence=sequence,
+                head_hash=record["entry_hash"],
+                merkle_root=None,  # Recompute via create_registry_checkpoint when batch-sealing
+                private_key=private_key,
+            )
+            _write_checkpoint_dict(checkpoint_path, new_ckpt)
+            return record
+
+    records = _load_records(path)
     if records:
         state = verify_registry_log(
             path,
@@ -452,6 +580,7 @@ def append_registry_event(
     private_key: Ed25519PrivateKey,
     *,
     checkpoint_path: Path | None = None,
+    incremental: bool = False,
 ) -> dict[str, Any]:
     """Append one signed event and atomically refresh the signed head checkpoint."""
     path = Path(path)
@@ -467,4 +596,5 @@ def append_registry_event(
             certificate,
             private_key,
             actual_checkpoint_path,
+            incremental=incremental,
         )
