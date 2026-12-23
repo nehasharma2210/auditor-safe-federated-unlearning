@@ -416,6 +416,60 @@ class TestReviewFixes(unittest.TestCase):
         self.assertIn("zkp_certificate_only", api_res)
         self.assertAlmostEqual(api_res["zkp_certificate_only"]["5"]["top1_accuracy"], 0.5)
 
+    def test_tabular_mlp_and_small_batch_safety(self):
+        x = torch.randn(21, 16)
+        y = torch.arange(21) % 3
+        ds = TensorDataset(x, y)
+        parts = [
+            ClientPartition(client_id=0, indices=[0], num_samples=1, class_distribution={0: 1}),
+            ClientPartition(client_id=1, indices=list(range(1, 11)), num_samples=10, class_distribution={1: 10}),
+            ClientPartition(client_id=2, indices=list(range(11, 21)), num_samples=10, class_distribution={2: 10}),
+        ]
+        m = get_model(num_classes=3, arch="mlp", input_dim=16)
+        w0 = {k: v.clone() for k, v in m.state_dict().items()}
+        hist = HistoricalUpdates()
+        for p in parts:
+            hist.save_update(
+                p.client_id,
+                1,
+                {
+                    k: torch.zeros_like(v)
+                    for k, v in w0.items()
+                    if v.dtype.is_floating_point and not k.endswith(("running_mean", "running_var"))
+                },
+            )
+        cfg = {"num_classes": 3, "input_dim": 16, "batch_size": 4, "learning_rate": 0.02, "momentum": 0.9}
+        res = federaser_iterative_unlearn(
+            [0], w0, hist, parts, ds, ds, cfg, calibration_interval=1, server_momentum=0.3, arch="mlp"
+        )
+        self.assertEqual(res["method"], "federaser_momentum")
+        self.assertGreaterEqual(res["unlearned_global_accuracy"], 0.0)
+
+    def test_ed25519_signing_works_on_hardened_v21_and_v22_certificates(self):
+        from certificates.authentication import create_signature_record, verify_signature_record
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            orig = d / "orig.pt"
+            unl = d / "unl.pt"
+            req = d / "req.json"
+            torch.manual_seed(3)
+            torch.save(get_model(num_classes=2, arch="mlp", input_dim=8).state_dict(), orig)
+            torch.save(get_model(num_classes=2, arch="mlp", input_dim=8).state_dict(), unl)
+            req.write_text('{"client_id": 0}', encoding="utf-8")
+            cert, salt_hex = generate_protected_certificate(
+                client_id=0,
+                deletion_request_path=req,
+                original_model_path=orig,
+                unlearned_model_path=unl,
+                verification_metrics={"unlearned_global_accuracy": 0.90},
+                method="federaser_momentum",
+                event_sequence=1,
+            )
+            hardened = harden_protected_certificate_metadata(cert, salt_hex)
+            key = Ed25519PrivateKey.generate()
+            sig = create_signature_record(hardened, key)
+            verify_signature_record(hardened, sig, key.public_key())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,116 +27,114 @@
 \title{Auditor-Safe Federated Unlearning: Privacy-Preserving Certificates, Metadata Hardening, and Reference Controls}
 
 \author{%
-\authorcell{Tanmoy Hazra}{Head, Dept. of Artificial Intelligence}{}{tanmoyhazra@aid.svnit.ac.in}\\[4mm]
-\authorcell{Akshaya Kamuni}{Dept. of Artificial Intelligence}{}{kamuniakshaya22@gmail.com}\hspace{0.08\textwidth}
-\authorcell{Rachana Bonigala}{Dept. of Artificial Intelligence}{}{rachanabonigala55@gmail.com}\\[4mm]
-\authorcell{Arti Jangid}{Dept. of Artificial Intelligence}{}{artijangid73@gmail.com}\hspace{0.08\textwidth}
+\authorcell{Akshaya Kamuni}{Dept. of Artificial Intelligence}{}{kamuniakshaya22@gmail.com}\hspace{0.04\textwidth}
+\authorcell{Rachana Bonigala}{Dept. of Artificial Intelligence}{}{rachanabonigala55@gmail.com}\hspace{0.04\textwidth}
 \authorcell{Neha Sharma}{Dept. of Artificial Intelligence}{}{nehasharma221006@gmail.com}\\[4mm]
+\authorcell{Arti Jangid}{Dept. of Artificial Intelligence}{}{artijangid73@gmail.com}\hspace{0.08\textwidth}
+\authorcell{Dr.\ Tanmoy Hazra}{Head, Dept. of Artificial Intelligence}{}{tanmoyhazra@aid.svnit.ac.in}\\[2mm]
 }
 
 \maketitle
 
 \begin{abstract}
-When a client asks to leave a federated model, regulators expect some record showing the removal actually ran. Publishing raw accuracy drops or client hashes in that receipt, however, exposes the departing participant, and collecting receipts across multiple deletions lets an observer link events together. Rather than proving complete data removal in a formal sense, this work empirically evaluates both unlearning algorithms and privacy-preserving audit certificates across six testbeds: a 15-cell legacy CIFAR-10 matrix (five seeds across IID and Dirichlet $\alpha\in\{0.5, 0.1\}$ splits), a five-seed CIFAR-10 two-client ($\{0,1\}$) Momentum FedEraser benchmark (IID and Dirichlet $\alpha=0.1$), a ten-event CIFAR-10 certificate audit, a 100-event repeated-client pilot, a five-seed UCI Digits suite (CNN and \texttt{SmallResNet}), and a 120-event sequential linkage corpus ($k\in\{20, 50, 100, 120\}$). Stripping explicit IDs from baseline receipts does not stop identification: brute-force SHA-256 hashing and unique 14-metric numeric vectors still expose all 10/10 events, whereas unkeyed and wrong-salt guesses against HMAC-SHA256 protected commitments hit 0/10. Protected v2 records still leak through shared metadata, allowing rule-based linking at $1.000$ ($k\ge 2$) and Random Forest linkage across 120 sequential records at $99.92\%$ balanced accuracy ($1.000$ AUC). Hardening v2.1 metadata cuts those linkage scores to $0.103$ ($k=10$) and $50.46\%$ ($0.505$ AUC at $k=120$; $51.07\%$ at $k=50$). Attaching software-attested P-256 Pedersen commitments and 16-bit Fiat-Shamir range proofs (\texttt{v2.2}) lets auditors check quantized policy bounds in $442.6\text{ ms}$ ($10/10$ rejections of hash swaps, untrusted keys, and policy violations) without opening metrics, while incremental Merkle checkpointing reduces 1{,}000-event append time from $857.1\text{ s}$ to $13.96\text{ s}$. Under two-client ($\{0,1\}$) deletion, BatchNorm-safe server-momentum calibration ($I=1, \beta=0.3$) avoids legacy \texttt{NaN} collapse across all ten tested CIFAR-10 runs ($0/10$ vs.\ $3/10$ legacy failures), reaching $59.17\%$ on IID (vs.\ $59.67\%$ retrain; rel.\ $L_2=0.100$) and $40.34\%$ on Dirichlet $\alpha=0.1$ (vs.\ $36.45\%$ retrain and $20.61\%$ legacy; rel.\ $L_2=0.178$). On UCI Digits, the same calibration raises five-seed Dirichlet $\alpha=0.1$ CNN accuracy from $33.28\%$ to $75.00\%$ ($71.56\%$ retrain; \texttt{VERIFIED}), and changing \texttt{SmallResNet} pooling to $2\times 2$ over 8 rounds improves Momentum FedEraser from $20.89\%$ to $86.83\%$ (IID) and $69.72\%$ (Dirichlet $\alpha=0.1$, vs.\ $70.00\%$ retrain). On the UCI Digits detector suite, calibrating class-matched MIA, held-out randomized canary probes, and forget-set Jensen-Shannon divergence rejects $5/5$ gradient-ascent runs and $3/3$ out-of-sample probe-aware attacks ($0.0\%$ public ASR, $98.7\%$ held-out ASR), though low-ratio weight blends ($\alpha\le 0.30$) dilute triggers enough to pass undetected, and extending this adaptive suite to CIFAR-10 remains open. Privacy protections are restricted to certificate-only and restricted-interface adversaries: neither weight noise nor 10-client DP-FedAvg ($\sigma_{\mathrm{dp}}\ge 0.5$) hides deletions once raw weights are released, and repeated prediction API queries still recover $40\%$ Top-1 client identity, whereas a simulated restricted-access \texttt{v2.2} ZKP interface (with hardware TEE left to future work) keeps identification at $10\%$ chance.
+Auditing federated unlearning requires evidence that a client was removed without revealing which client it was. We study two objectives: \emph{privacy-preserving auditability} and \emph{effective federated unlearning}. For auditability, keyed commitments, metadata hardening, and software-attested zero-knowledge threshold proofs reduce identity recovery from $100\%$ to chance and cross-certificate linkage from $99.92\%$ to $50.46\%$, using $21.8\text{ KB}$ per deletion and $1.38\text{ s}$ end-to-end over a simulated $1\text{ Mbps}$ link. For unlearning, a repaired server-momentum FedEraser avoided \texttt{NaN} collapse in $10$ CIFAR-10 two-client runs and in $78$ runs with $5$--$20$ clients on UCI Digits, UCI Letter, and WBCD clinical data, with up to $2.03\times$ speedup over retraining, although accuracy trails retraining on some splits. An attacker holding model weights can still identify deleted clients; we evaluate mitigations and outline future work.
 \end{abstract}
 
 \begin{IEEEkeywords}
-federated unlearning, audit certificates, keyed commitments, metadata linkage, membership inference, FedEraser
+federated unlearning, audit certificates, keyed commitments, metadata linkage, resource-constrained FL, FedEraser, weight-space leakage
 \end{IEEEkeywords}
 
 \section{Introduction}
-Suppose ten organizations train a classifier via Federated Averaging (FedAvg) \cite{mcmahan2017} over separate local datasets. When one participant later withdraws and invokes data erasure, federated unlearning attempts to strip that client's contribution from the shared weights \cite{cao2015,bourtoule2021,liu2021federaser,halimi2022}. Regulators or external auditors then ask for receipts showing the unlearning procedure actually executed rather than being skipped \cite{thudi2022}.
+Suppose $N$ organizations (such as clinics or edge institutions) train a shared classifier via Federated Averaging (FedAvg) \cite{mcmahan2017} without centralizing local records. When one participant later withdraws and invokes data erasure, federated unlearning attempts to strip that client's contribution from the shared weights \cite{cao2015,bourtoule2021,liu2021federaser,halimi2022}. Regulators or external auditors then ask for evidence that unlearning executed rather than being skipped \cite{thudi2022}.
 
-Those receipts introduce a privacy risk of their own. Including per-client accuracy drops or sample counts can pick out the withdrawing participant, and model updates around deletion already leak membership signals \cite{chen2021}. Once multiple receipts are issued over time, timestamps, digests, and sequence numbers can also be correlated across events, a multi-record leakage path we call \emph{certificate composition}.
+Audit evidence introduces a privacy risk of its own. Publishing per-client accuracy figures or unkeyed client digests can single out the withdrawing participant, and comparing pre- and post-unlearning models exposes membership information \cite{chen2021}. Once multiple receipts are issued over time, timestamps, digests, and sequence numbers can also be correlated across events, a multi-record leakage path we call \emph{certificate composition}. Meanwhile, in resource-constrained federated environments, any cryptographic verification layer must keep computation and communication overhead small relative to model updates, and unlearning itself must scale reliably across varying client counts and heterogeneous non-IID datasets.
 
-Existing studies usually treat unlearning performance and audit privacy in isolation. Approximate unlearning methods such as FedEraser \cite{liu2021federaser} and gradient-ascent unlearning \cite{halimi2022} focus on speed over exact retraining, while Thudi et al.\ \cite{thudi2022} critique post-hoc verification checks as weak without algorithmic auditability, Chen et al.\ \cite{chen2021} measure weight-difference membership leaks, and Certificate Transparency \cite{rfc6962} maintains append-only Merkle logs. Running training or unlearning directly inside an on-chain smart contract guarantees log state at severe compute cost. Recording only signed digests off-ledger avoids that bottleneck, yet two practical issues remain: how much identity information receipts leak across multiple events, and when an approximate unlearning run is actually stable enough to pass verification.
+Existing studies typically examine unlearning efficiency, behavioral verification, and tamper-evident logging in isolation \cite{liu2021federaser,halimi2022,thudi2022,chen2021,rfc6962}. Recording only signed digests and succinct range proofs off-ledger avoids smart-contract compute bottlenecks, yet four practical gaps remain: (i) quantifying multi-certificate composition leakage, (ii) stabilizing approximate unlearning across heterogeneous datasets and client cohort sizes, (iii) bounding cryptographic compute and communication time for constrained links, and (iv) confronting weight-space leakage when an adversary obtains raw model parameters.
 
-This paper reports an empirical evaluation of federated unlearning methods and privacy-preserving audit certificates, measuring certificate linkage and behavioral agreement with retraining without claiming a formal proof of complete forgetting. Our main experimental findings are:
+This paper targets two joint objectives---privacy-preserving auditability and effective federated unlearning---through an empirical evaluation across four datasets and varying client counts ($N\in\{5,10,20\}$), without claiming formal mathematical proofs of complete forgetting:
 \begin{itemize}
-\item \textbf{Multi-seed, multi-dataset, and non-IID coverage.} Alongside the 15-cell legacy CIFAR-10 matrix (five seeds across IID and Dirichlet $\alpha\in\{0.5, 0.1\}$, Holm $p=0.00174$), we evaluate five-seed CIFAR-10 two-client ($\{0,1\}$) Momentum FedEraser runs under IID and Dirichlet $\alpha=0.1$, plus five-seed UCI Digits benchmarks on CNN and \texttt{SmallResNet} against exact retraining, legacy FedEraser, iterative calibration, and gradient-ascent recovery.
-\item \textbf{BatchNorm repair and server-momentum unlearning.} Two-client deletion collapses to $10.0\%$ when scaled \texttt{BatchNorm2d} running variances turn negative and produce \texttt{NaN} logits. Clamping running variance, excluding BatchNorm buffers from cosine flattening, and pairing per-round calibration ($I=1$) with server update momentum ($\beta=0.3$) prevents \texttt{NaN} failures across all 10 CIFAR-10 runs ($0/10$ vs.\ $3/10$ legacy crashes) and 15 Digits runs. On five-seed CIFAR-10 two-client deletion, Momentum FedEraser reaches $59.17\%$ on IID ($59.67\%$ retrain) and $40.34\%$ on Dirichlet $\alpha=0.1$ ($36.45\%$ retrain; $20.61\%$ legacy). On Digits Dirichlet $\alpha=0.1$, CNN accuracy rises from $33.28\%$ to $75.00\%$ ($71.56\%$ retrain; \texttt{VERIFIED}), while $2\times 2$ pooling over 8 rounds lifts \texttt{SmallResNet} from $20.89\%$ to $86.83\%$ (IID) and $69.72\%$ (Dirichlet $\alpha=0.1$). Adaptive CIFAR-10 detector runs and two-client Dirichlet $\alpha=0.5$ runs remain future work.
-\item \textbf{Software-attested ZKP thresholds and incremental Merkle logs.} Binding P-256 Pedersen commitments to Ed25519-signed model and dataset digests with 16-bit Fiat-Shamir range proofs (\texttt{v2.2-protected-zkp}) lets auditors verify policy bounds in $442.6\text{ ms}$ ($10/10$ rejections on hash swaps, untrusted keys, and violated bounds; hardware TEE attestation is not implemented here). Incremental append plus $O(\log n)$ Merkle checkpoints reduces 1{,}000 sequential appends from $857.1\text{ s}$ to $13.96\text{ s}$.
-\item \textbf{Empirical detector behavior and evasion boundaries.} Combining 1:1 class-matched three-model MIA ($0.499$ retrain AUC), canary ASR, and forget-set Jensen-Shannon divergence (JSD) calibrated to inter-retrain variance accepts $5/5$ Momentum FedEraser runs while rejecting $5/5$ gradient-ascent runs ($42.4\%$ canary ASR) and $5/5$ adaptive influence-retaining runs ($0.037$ $L_2$, $96.1\%$ ASR). This remains an empirical check rather than a formal guarantee: $4/5$ blends at $\alpha=0.45$, all blends at $\alpha\le 0.30$, and $1/5$ lazy servers evade fixed probes.
-\item \textbf{Metadata hardening against ML linkage.} Stripped baselines still expose 10/10 identities via SHA-256 enumeration and unique metric vectors vs.\ 0/10 for protected commitments. Hardening v2.1 metadata cuts cross-format rule linkage ($1.000\to 0.103$) and sequential Random Forest linkage across 120 events ($99.50\%\to 51.07\%$ at $k=50$; $99.92\%\to 50.46\%$ at $k=120$).
-\item \textbf{DP failure under raw weight access.} Across five-seed \texttt{DP-FedAvg} runs and post-hoc Gaussian weight perturbation, noise strong enough to mask client-drop rankings ($\sigma_{\mathrm{dp}}\ge 0.5$) degrades 10-client accuracy down toward $10\%$ random guessing.
+\item \textbf{Privacy-preserving certificates and metadata hardening.} Replacing raw floats and unkeyed digests with keyed HMAC-SHA256 commitments (\texttt{v2.0}) and coarsened metadata (\texttt{v2.1}) eliminates direct enumeration ($10/10\to 0/10$) and cuts cross-certificate Random Forest linkage across 120 events from $99.92\%$ to $50.46\%$ ($0.505$ AUC).
+\item \textbf{Resource-bounded ZKP auditing and Merkle logs.} Software-attested NIST P-256 Pedersen commitments and 16-bit Fiat-Shamir range proofs (\texttt{v2.2}) verify policy bounds in $578.6\text{ ms}$ ($10/10$ tamper/replay rejections) at $21.8\text{ KB}$ ($0.25\%$ of a CIFAR-10 checkpoint), with $0\text{ ms}$ client-side ZKP load and $13.96\text{ s}$ for 1{,}000 incremental Merkle-backed appends (vs.\ $857.1\text{ s}$ naive).
+\item \textbf{Client-scaling and heterogeneous unlearning.} Clamping \texttt{BatchNorm} running variance, isolating statistics from cosine flattening, and applying per-round calibration with server momentum ($I=1,\beta=0.3$) produces no \texttt{NaN} collapse in any of the $10$ two-client CIFAR-10 runs (legacy: $3/10$) or the $78$ scaling runs across $N\in\{5,10,20\}$ on WBCD clinical records, 26-class UCI Letter, and UCI Digits (legacy: $18/78$), achieving $1.39\times\text{--}2.03\times$ speedup over exact retraining.
+\item \textbf{Behavioral detection and weight-leakage mitigations.} A calibrated detector combining 1:1 class-matched MIA, held-out canary probes, and forget-set JSD rejects $5/5$ gradient-ascent and $3/3$ out-of-sample probe-aware attacks on Digits (while exposing small blends $\alpha\le 0.30$). Against privileged attackers holding model weights, we evaluate cohort-scaled DP-FedAvg ($N\in\{5,10,20\}$), batched $k$-client unlearning ($k\in\{1,2,3\}$), and a simulated closed interface (leaving hardware TEEs to future work).
 \end{itemize}
 
 \section{Background and Terminology}
 Table~\ref{tab:terms} defines the core system components and threat-model roles used in our experiments.
 
 \subsection{Federated Training and Approximate Unlearning}
-In horizontal FL, client $i$ holds private dataset $D_i$ and computes local SGD updates on shared weights $\theta$, which FedAvg averages in proportion to local sample counts \cite{mcmahan2017}. Exact retraining recomputes $\theta_{\mathrm{ref}}^{-i}$ from scratch on $\bigcup_{j\neq i} D_j$ \cite{cao2015,bourtoule2021}. That gives a clean reference model without client $i$, though at the full compute cost of training again.
+In horizontal FL, client $i$ holds private dataset $D_i$ and computes local SGD updates on shared weights $\theta$, which FedAvg averages in proportion to local sample counts \cite{mcmahan2017}. Exact retraining recomputes $\theta_{\mathrm{ref}}^{-i}$ from scratch on $\bigcup_{j\neq i} D_j$ \cite{cao2015,bourtoule2021}, guaranteeing removal by construction at full retraining cost.
 
-FedEraser \cite{liu2021federaser} avoids full retraining by saving each client's per-round parameter update during initial training. After a deletion request, the server drops client $i$'s stored updates, runs a short calibration pass on each surviving client to score cosine alignment $\alpha_k$ against its historical mean delta, and replays the scaled remaining updates from initialization $w_0$.
+FedEraser \cite{liu2021federaser} avoids full retraining by saving each client's per-round parameter updates during initial training. After a deletion request, the server discards client $i$'s stored updates, runs a short calibration step on each surviving client to measure directional alignment against historical updates, and reconstructs an approximate unlearned model from initialization $w_0$.
 
 \subsection{Cryptographic Building Blocks}
-We distinguish five cryptographic primitives across our certificate versions. An unkeyed SHA-256 hash maps inputs deterministically to 256 bits; because federated cohorts are small (such as ten client IDs), anyone can hash every label offline and find an exact match (\emph{enumeration}). Mixing a secret 32-byte per-event salt $r$ via HMAC-SHA256 prevents offline guessing under the standard pseudorandom-function (PRF) assumption, so commitments look indistinguishable from random 256-bit strings without $r$. For numeric metrics, salted commitments $\mathrm{SHA256}(m\Vert\texttt{:}\Vert\mathrm{fmt}(x)\Vert\texttt{:}\Vert\mathrm{hex}(r))$ keep values hidden until opening, though leaking $r$ exposes the number immediately because metric ranges are small. Every protected certificate and append-only log entry is signed over canonical JSON using Ed25519 \cite{rfc8032}, and a signed head checkpoint records chain length, head hash, and a SHA-256 binary Merkle root for $O(\log n)$ inclusion checks. For zero-knowledge policy audits, a NIST P-256 Pedersen commitment $C = vG + rH$ hides quantized integer $v$ unconditionally while binding $(v,r)$ under the discrete-log assumption; splitting slack $v-\tau = \sum_{j=0}^{15} 2^j b_j$ into 16 Cramer-Damg\aa{}rd-Schoenmakers (CDS94) Schnorr OR-proofs via SHA-256 Fiat-Shamir lets an auditor verify $v\ge \tau$ (or $v\le \tau$) without seeing $v$ or $r$.
+We evaluate five cryptographic mechanisms across our certificate profiles. An unkeyed SHA-256 hash maps inputs deterministically to 256 bits; in small cohorts (such as $N\le 20$ clients), offline dictionary hashing (\emph{enumeration}) immediately identifies the client. Keyed HMAC-SHA256 under a secret 256-bit per-event salt $r$ prevents offline enumeration under the pseudorandom-function (PRF) assumption provided $r$ stays secret. Salted metric commitments $\mathrm{SHA256}(m\Vert\texttt{:}\Vert\mathrm{fmt}(x)\Vert\texttt{:}\Vert\mathrm{hex}(r))$ hide scalar values until selective opening. Ed25519 signatures \cite{rfc8032} authenticate canonical JSON certificates and hash-chain records, while a signed binary Merkle tree enables $O(\log n)$ inclusion checks. For zero-knowledge threshold verification, a NIST P-256 Pedersen commitment $C = vG + rH$ hides quantized integer $v$ unconditionally and binds $(v,r)$ under discrete-log hardness \cite{pedersen1991}; decomposing slack $v-\tau=\sum_{j=0}^{15}2^j b_j$ via 16 Cramer-Damg\aa{}rd-Schoenmakers (CDS94) Schnorr OR-proofs \cite{cramer1994} with domain-separated SHA-256 Fiat-Shamir challenges \cite{fiat1986} proves $v\ge\tau$ (or $v\le\tau$) without revealing $v$.
 
 \subsection{Attack and Leakage Metrics}
-Following Yeom et al.\ \cite{yeom2018}, we evaluate binary membership inference (MIA) via attack accuracy, ROC-AUC ($0.50$ chance baseline, $1.00$ perfect separation), and advantage $2|\mathrm{acc}-0.5|$. When unlearning over-penalizes member losses below non-member scores, raw ROC-AUC falls below $0.50$, so we also compute direction-aware AUC $\max(\mathrm{AUC}, 1-\mathrm{AUC})$. Multi-event linkage is measured using five-fold balanced accuracy and one-to-one assignment accuracy.
+Following Yeom et al.\ \cite{yeom2018}, we evaluate binary membership inference (MIA) via accuracy, ROC-AUC ($0.50$ chance baseline), and advantage $2|\mathrm{acc}-0.5|$. When unlearning over-penalizes member losses below non-members, raw AUC drops below $0.50$, so we report direction-aware AUC $\max(\mathrm{AUC}, 1-\mathrm{AUC})$. Multi-event linkage is measured via five-fold balanced accuracy and one-to-one assignment accuracy.
 
 \begin{table*}[t]
 \caption{Reference glossary of terms and threat-model scopes.}
 \label{tab:terms}
 \centering\footnotesize
-\begin{tabular}{@{}p{0.12\textwidth}p{0.34\textwidth}p{0.13\textwidth}p{0.33\textwidth}@{}}
+\begin{tabular}{@{}p{0.12\textwidth}p{0.34\textwidth}p{0.14\textwidth}p{0.32\textwidth}@{}}
 \toprule
 \textbf{Term} & \textbf{Role in this study} & \textbf{Term} & \textbf{Role in this study}\\
 \midrule
 Client / $D_i$ & Participant holding local training records & Keyed commitment & HMAC-SHA256 under secret 256-bit per-event salt\\
 Exact retrain & Gold-standard model trained without $D_i$ & Metadata hardening & Date bucketing plus keyed artifact commitments\\
-FedEraser & Calibrated replay of stored non-deleted deltas & Hash chain & Ed25519-signed append-only log of certificate digests\\
+FedEraser & Calibrated replay of stored non-deleted deltas & Hash chain & Ed25519-signed append-only log with Merkle root\\
 Baseline cert & Public JSON with client hash and 15 raw metrics & Composition & Combining $k>1$ certificates to infer or link events\\
-Protected cert & Opaque ID, keyed client/metric commitments, Ed25519 & Privileged attacker & Adversary holding both models and all partitions $D_j$\\
+Protected cert & Opaque ID, keyed commitments, Ed25519 (+ ZKP) & Privileged attacker & Adversary holding $\theta$, $\theta^{-i}$, and partitions $\{D_j\}$\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \section{Related Work and Gap}
-Prior work addresses unlearning speed, verification, privacy, and audit logs largely in separate silos. FedEraser \cite{liu2021federaser} speeds up client removal via historical delta replay relative to exact SISA retraining \cite{bourtoule2021}, while Halimi et al.\ \cite{halimi2022} approximate unlearning using projected gradient ascent. On the verification side, Thudi et al.\ \cite{thudi2022} show that behavioral and divergence checks can be spoofed without verifiable training transcripts, and Chen et al.\ \cite{chen2021} demonstrate that comparing pre- and post-unlearning outputs exposes deleted members. For tamper-evident logging, Certificate Transparency \cite{rfc6962} maintains public Merkle tree checkpoints; we borrow signed Merkle checkpoints in a lighter off-ledger chain.
+Prior work addresses unlearning speed, verification, privacy, and audit logs largely in separate silos. FedEraser \cite{liu2021federaser} and projected gradient ascent \cite{halimi2022} reduce server compute relative to exact SISA retraining \cite{bourtoule2021}, while Thudi et al.\ \cite{thudi2022} show that behavioral checks alone do not formally verify execution transcripts. Chen et al.\ \cite{chen2021} demonstrate that comparing original and unlearned model outputs leaks membership, and Guo et al.\ \cite{guo2020certified} study certified data removal with sensitivity-calibrated noise in convex settings. For tamper-evident logging, Certificate Transparency \cite{rfc6962} maintains Merkle logs; we adopt a lightweight single-issuer signed chain with Merkle checkpoints off-ledger.
 
-Table~\ref{tab:gap} contrasts our scope against those tracks. Rather than publishing raw forget-set scores or putting neural training on-chain, we measure how much identity information certificates leak across four adversary models, quantify how far metadata hardening and ZK threshold proofs curb linkage, and mark where model weight exposure still dominates.
+Table~\ref{tab:gap} contrasts our scope against these tracks. We measure cross-certificate composition leakage across four adversary tiers, quantify cryptographic compute and bandwidth costs on constrained links, validate unlearning across varying client counts and heterogeneous data modalities, and characterize mitigations for weight-space leakage.
 
 \begin{table}[t]
 \caption{Coverage across related research areas and remaining boundaries.}
 \label{tab:gap}
 \centering\footnotesize
-\begin{tabular}{@{}p{0.27\columnwidth}p{0.33\columnwidth}p{0.30\columnwidth}@{}}
+\begin{tabular}{@{}p{0.25\columnwidth}p{0.34\columnwidth}p{0.31\columnwidth}@{}}
 \toprule
 \textbf{Topic} & \textbf{Established capability} & \textbf{Unresolved gap}\\
 \midrule
-Federated unlearning & Fast approximate client removal & No tamper-evident receipt\\
+Federated unlearning & Fast approximate client removal & Multi-dataset/cohort stability\\
 Unlearning audits & Behavioral or divergence checks & Raw metrics leak identity\\
-Unlearning privacy & Model-difference MIA attacks & Multi-certificate linkage unmeasured\\
-Append-only logs & Tamper-evident signed histories & Full on-chain compute costly\\
-\textbf{This work} & Minimal/hardened certs + 5-seed audit & No ZKP proof of actual forgetting\\
+Unlearning privacy & Model-difference MIA attacks & Multi-cert linkage \& weight leaks\\
+Append-only logs & Tamper-evident signed histories & Constrained-FL cost unmeasured\\
+\textbf{This work} & Hardened certs + ZKP + $N$-scaling & Hardware TEE \& formal proof open\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Threat Model and Problem Setup}
-Consider a FedAvg model $\theta = A(\bigcup_i D_i; r)$ trained across $N=10$ clients. After client $i$ requests deletion, an unlearning algorithm outputs $\theta^{-i}$, exact retraining gives $\theta_{\mathrm{ref}}^{-i} = A(\bigcup_{j\neq i} D_j; r_{\mathrm{ref}})$, and an issuer signs certificate $C_i$ under Ed25519. An external observer inspects either a single certificate $C_i$ or a sequence $\{C_{i_1},\dots,C_{i_k}\}$.
+Let $\theta = A(\bigcup_{i=0}^{N-1} D_i; r)$ be a FedAvg model over $N$ clients ($N\in\{5,10,20\}$). Upon deletion of client subset $\mathcal{S}$ (single client $\{i\}$ or batch $|\mathcal{S}|=k$), unlearning produces $\theta^{-\mathcal{S}}$, exact retraining yields $\theta_{\mathrm{ref}}^{-\mathcal{S}}$, and the issuer signs certificate $C_{\mathcal{S}}$ under Ed25519. An external observer inspects one certificate or a sequence of $k$ certificates.
 
-We isolate four adversary capabilities (Table~\ref{tab:attackers}) so weight-space inference is never mixed up with receipt-level leakage. Private signing keys and commitment salts stay hidden outside explicit compromise tests. Privacy protections claimed in this study hold only for the \emph{certificate-only}, \emph{metadata/auxiliary}, and \emph{restricted-interface} threat models; once raw weights $\theta$ and $\theta^{-i}$ are published alongside client partitions $\{D_j\}$, neither receipt hardening nor practical 10-client DP hides which client was removed.
+Table~\ref{tab:attackers} separates four adversary tiers so receipt-level leakage is not conflated with weight-space inference. Signing keys and salts remain secret outside explicit salt-leak tests. Privacy protections claimed for certificates apply strictly to the first three tiers and restricted-interface settings; once raw weights $\theta$ and $\theta^{-\mathcal{S}}$ are exposed alongside $\{D_j\}$, certificate design alone cannot prevent client identification (Section~\ref{sec:privileged}).
 
 \begin{table}[t]
 \caption{Evaluated adversary levels and strictly separated capabilities.}
 \label{tab:attackers}
 \centering\footnotesize
-\begin{tabular}{@{}p{0.22\columnwidth}p{0.70\columnwidth}@{}}
+\begin{tabular}{@{}p{0.23\columnwidth}p{0.69\columnwidth}@{}}
 \toprule
 \textbf{Level} & \textbf{Information available to adversary}\\
 \midrule
 Certificate-only & Published JSON files only; no salt, signing key, weights, or $D_j$\\
 Metadata-only & Sequence counter, timestamp, method string, and artifact hashes\\
 Auxiliary registry & Protected certificates plus a partial legacy sequence-to-client map\\
-Privileged model & Original $\theta$, unlearned $\theta^{-i}$, and all client partitions $\{D_j\}$\\
+Privileged model & Original $\theta$, unlearned $\theta^{-\mathcal{S}}$, and all client partitions $\{D_j\}$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Certificate Design and Hardening}
-Fig.~\ref{fig:pipeline} shows the off-ledger audit flow. Initial training saves round deltas, FedEraser computes $\theta^{-i}$, and the issuer generates and signs a receipt whose digest enters the hash-chain log.
+Fig.~\ref{fig:pipeline} shows the off-ledger audit pipeline. Training stores per-round deltas, FedEraser computes $\theta^{-\mathcal{S}}$, and only digests, signatures, and optional ZKP bundles enter the signed registry.
 
 \begin{figure}[t]
 \centering
@@ -158,12 +156,18 @@ Fig.~\ref{fig:pipeline} shows the off-ledger audit flow. Initial training saves 
 \draw[arr] (sig)--(reg);
 \draw[arr] (reg)--(aud);
 \end{tikzpicture}}
-\caption{System flow. Only certificate digests and signatures enter the hash-chain registry; training and unlearning run off-ledger.}
+\caption{System flow. Only certificate digests, signatures, and optional threshold proofs enter the hash-chain registry; training and unlearning run off-ledger.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Baseline vs.\ Standard Protected vs.\ Hardened Profiles}
-Our codebase supports four certificate profiles summarized in Table~\ref{tab:certs}. Profile \texttt{1.0} (baseline) writes out 15 numeric verification floats, \texttt{forget\_client\_id} in plaintext, an unkeyed $\mathrm{SHA256}(\texttt{client\_}\Vert i)$ digest, and an HMAC sidecar. Profile \texttt{2.0-protected} removes all 15 floats, swaps the client hash for $c_i = \mathrm{HMAC\text{-}SHA256}(r,\texttt{client\_}\Vert i)$ under a random 32-byte per-event salt $r$, commits each metric as $c_m = \mathrm{SHA256}(m\Vert\texttt{:}\Vert\mathrm{fmt}(x)\Vert\texttt{:}\Vert\mathrm{hex}(r))$, replaces deterministic IDs with a 128-bit opaque \texttt{event\_id}, and signs the canonical JSON with Ed25519. Profile \texttt{2.0}, however, keeps exact UTC timestamps, integer sequence counters, and cleartext model/request hashes. Profile \texttt{2.1-protected-hardened} strips those correlation handles by rounding timestamps to UTC dates (\texttt{YYYY-MM-DD}), omitting \texttt{event\_sequence} and client-ID commitments, and replacing artifact hashes with keyed commitments $\mathrm{HMAC\text{-}SHA256}(r,\texttt{artifact\_}\Vert\text{name}\Vert\texttt{:}\Vert\text{digest})$. Finally, \texttt{2.2-protected-zkp} keeps all v2.1 metadata rules while adding a P-256 Pedersen + 16-bit CDS94 range proof bundle (\texttt{certificates/zk\_threshold\_proof.py}) certifying \texttt{unlearned\_global\_accuracy} $\ge \tau_{\mathrm{acc}}$, \texttt{accuracy\_drop} $\le \tau_{\mathrm{drop}}$, and \texttt{relative\_l2\_distance} $\le \tau_{L_2}$ at $10^{-4}$ precision, bound to \texttt{event\_id} against cross-event replay.
+\subsection{Four Certificate Profiles}
+Table~\ref{tab:certs} summarizes field exposure across four profiles:
+\begin{enumerate}
+\item \textbf{Baseline (\texttt{1.0}).} Publishes 15 raw floats, plaintext \texttt{forget\_client\_id}, an unkeyed SHA-256 client digest, and an HMAC sidecar.
+\item \textbf{Protected (\texttt{2.0}).} Removes raw floats; commits the client via $\mathrm{HMAC\text{-}SHA256}(r,\texttt{client\_}\Vert i)$ and each metric via $\mathrm{SHA256}(m\Vert\texttt{:}\Vert\mathrm{fmt}(x)\Vert\texttt{:}\Vert\mathrm{hex}(r))$ under a secret 32-byte per-event salt $r$; assigns a random 128-bit \texttt{event\_id}; and signs canonical JSON with Ed25519. Exact timestamps, sequence counters, and model/request hashes remain in clear.
+\item \textbf{Hardened (\texttt{2.1}).} Breaks cross-format linkage by rounding timestamps to UTC day buckets (\texttt{YYYY-MM-DD}), omitting \texttt{event\_sequence} and client metric commitments, and replacing artifact digests with keyed commitments $\mathrm{HMAC\text{-}SHA256}(r,\texttt{artifact\_}\Vert\text{name}\Vert\texttt{:}\Vert\text{digest})$. Our signing module directly validates both \texttt{v2.0} and hardened \texttt{v2.1}/\texttt{v2.2} schemas.
+\item \textbf{Zero-knowledge (\texttt{2.2}).} Preserves \texttt{v2.1} metadata rules and embeds NIST P-256 Pedersen + 16-bit CDS94 range proofs (\texttt{certificates/zk\_threshold\_proof.py}) certifying \texttt{unlearned\_global\_accuracy} $\ge \tau_{\mathrm{acc}}$, \texttt{accuracy\_drop} $\le \tau_{\mathrm{drop}}$, and \texttt{relative\_l2\_distance} $\le \tau_{L_2}$, bound to \texttt{event\_id} against cross-event replay.
+\end{enumerate}
 
 \begin{table}[t]
 \caption{Field exposure across certificate profiles.}
@@ -183,53 +187,37 @@ Authentication & HMAC sidecar & Ed25519 JSON & Ed25519 + ZKP (v2.2)\\
 \end{tabular}
 \end{table}
 
-\subsection{Complete Zero-Knowledge Protocol and Authenticated Binding}
-Under \texttt{2.2-protected-zkp}, scalar policy thresholds are verified against an Ed25519-signed evaluation transcript without exposing raw metrics or blinding factors. Both parties share NIST P-256 generators $(G, H)$ of prime order $n$, where $G$ is the standard base point and $H$ comes from deterministic hash-to-curve with unknown discrete log $\log_G H$; scalars are quantized by $s=10^4$ (with a $+10^4$ offset on \texttt{accuracy\_drop} to handle negative drops). During evaluation, an attested evaluator holding $(sk_{\mathrm{eval}}, pk_{\mathrm{eval}})$ runs checkpoint inference on the held-out dataset, samples blindings $r_m \xleftarrow{\$} \mathbb{Z}_n^*$, computes Pedersen commitments $C_m = v_m G + r_m H$ for $m\in\{\mathrm{acc}, \mathrm{drop}, L_2\}$, and signs $\sigma_{\mathrm{eval}} = \mathrm{Sign}_{sk_{\mathrm{eval}}}(\texttt{event\_id} \Vert h_{\mathrm{orig}} \Vert h_{\mathrm{unl}} \Vert h_{\mathrm{ref}} \Vert h_{\mathrm{data}} \Vert C_{\mathrm{acc}} \Vert C_{\mathrm{drop}} \Vert C_{L_2})$ without exporting $v_m$ or $r_m$.
+\subsection{Threshold Proof Protocol (v2.2) and Registry}
+Scalars are quantized to basis points ($10^4$), shifting \texttt{accuracy\_drop} by $+10^4$ to admit improvements. An evaluator holding Ed25519 key $(sk_{\mathrm{eval}}, pk_{\mathrm{eval}})$ evaluates checkpoints on a held-out set, draws blindings $r_m\xleftarrow{\$}\mathbb{Z}_n^*$, computes $C_m=v_mG+r_mH$ ($H$ derived via hash-to-curve with unknown $\log_G H$), and signs $\sigma_{\mathrm{eval}}$ over \texttt{event\_id}, model/dataset digests, and $\{C_m\}$. Both sides homomorphically form slack commitments (e.g., $C_{\Delta,\mathrm{acc}} = C_{\mathrm{acc}} - \tau_{\mathrm{acc}}G$), and the prover attaches 16 bit commitments and CDS94 1-out-of-2 Schnorr OR-proofs with Fiat-Shamir challenges tied to \texttt{event\_id} and $\mathrm{SHA256}(\sigma_{\mathrm{eval}})$. Because attestation uses a software key rather than a hardware enclave, the proof establishes threshold compliance assuming an honest evaluator $pk_{\mathrm{eval}}$ and quantized slacks in $[0, 65{,}535]$.
 
-Prover and verifier then compute homomorphic slack commitments $C_{\Delta,\mathrm{acc}} = C_{\mathrm{acc}} - \tau_{\mathrm{acc}} G$, $C_{\Delta,\mathrm{drop}} = \tau_{\mathrm{drop}} G - C_{\mathrm{drop}}$, and $C_{\Delta,L_2} = \tau_{L_2} G - C_{L_2}$, which open to nonnegative values iff the policy thresholds hold. For each slack $\Delta \in [0, 2^{16}-1]$ with blinding $\tilde{r}$, the prover commits to 16 bits $b_j\in\{0,1\}$ as $C_j = b_j G + r_j H$ satisfying $\sum_{j=0}^{15} 2^j r_j \equiv \tilde{r} \pmod n$ (giving $\sum 2^j C_j = C_\Delta$) and builds 16 CDS94 1-out-of-2 Schnorr OR-proofs showing $C_j \in \langle H\rangle$ or $(C_j - G) \in \langle H\rangle$, with Fiat-Shamir challenges tied to \texttt{event\_id} and $\mathrm{SHA256}(\sigma_{\mathrm{eval}})$. Any auditor verifies $\sigma_{\mathrm{eval}}$ under $pk_{\mathrm{eval}}$, checks the model/dataset hashes, checks $\sum 2^j C_j = C_\Delta$, and checks all 16 OR-proof equations.
+Each registry entry hashes sequence number, \texttt{event\_id}, certificate digest, and previous entry hash under Ed25519, while a signed checkpoint fixes chain length and a SHA-256 binary Merkle root. Setting \texttt{incremental=True} validates the latest checkpoint rather than re-hashing the whole log, yielding $O(1)$ appends and $O(\log n)$ Merkle inclusion proofs. The reference verifier outputs \texttt{VERIFIED} only when valid evaluator attestation and multi-seed calibrated bounds $(\tau_u,\tau_\theta)$ hold; otherwise it returns \texttt{INCONCLUSIVE}.
 
-Two explicit constraints apply. First, discrete-log soundness and Fiat-Shamir binding tie the proof to $\sigma_{\mathrm{eval}}$, meaning the auditor must trust $pk_{\mathrm{eval}}$ (e.g., an external audit witness) to score checkpoints faithfully and guard $r_m$; if a server controls $sk_{\mathrm{eval}}$, it could sign fabricated scores, and the proof does not validate FL training history. Second, $s=10^4$ quantization shifts \texttt{accuracy\_drop} into $[-1.0000, +5.5535]$, and the 16-bit decomposition strictly restricts every slack $\Delta$ to $[0, 65{,}535]$ ($[0.0000, 6.5535]$ scaled); negative or out-of-range slacks fail immediately.
+\section{FedEraser Repair and Detector Design}
+\subsection{BatchNorm-Safe Server-Momentum Replay}
+Two implementation bugs explained legacy FedEraser failures: (i) replaying \texttt{BatchNorm} \texttt{running\_mean}/\texttt{running\_var} deltas rescaled by $N/(N-k)$ (e.g., $10/8=1.25\times$ or $5/4=1.25\times$) drove negative variance deltas below zero, producing \texttt{NaN} logits; and (ii) unnormalized cosine attenuation $\alpha_k$ shrank updates toward $w_0$ under non-IID splits. We repair \texttt{unlearning/federaser.py} by excluding BatchNorm buffers from cosine flattening, clamping $\texttt{running\_var}\ge 10^{-5}$ with a short \texttt{no\_grad} refresh pass (skipping single-sample mini-batches so \texttt{BatchNorm1d}/\texttt{BatchNorm2d} remains safe even when $N=20$ yields tiny non-IID partitions), normalizing remaining client weights as $(n_k/N_{\mathrm{rem}})\alpha_k$, calibrating every round ($I=1$, step ratio $\le 1.5$), and applying Polyak server momentum $\Delta G_t = (1-\beta)\bar{\Delta}_t + \beta\Delta G_{t-1}$ ($\beta=0.3$).
 
-\subsection{Signed Hash-Chain, Merkle Checkpoint, and Reference Verifier}
-Each registry record hashes \texttt{(event\_sequence, event\_id, certificate\_sha256, previous\_entry\_hash)} and carries an Ed25519 signature; a separately signed head checkpoint fixes entry count, sequence bounds, and the SHA-256 binary Merkle root (Fig.~\ref{fig:chain}). Alongside full-log revalidation on append, \texttt{certificates/registry\_integrity.py} provides an \texttt{incremental=True} path verifying the signed checkpoint before appending in $O(1)$ time plus $O(\log n)$ Merkle inclusion proofs. Because only fixed-size digests enter the registry, log size scales solely with event count rather than model size.
-
-On the auditor side, an independent verification predicate compares $\theta^{-i}$ against a signed reference checkpoint $\theta_{\mathrm{ref}}^{-i}$ via test-accuracy gap $\Delta_u = |u - u_{\mathrm{ref}}|$ and relative Frobenius parameter distance $\Delta_\theta = \|\theta^{-i} - \theta_{\mathrm{ref}}^{-i}\|_F / \|\theta_{\mathrm{ref}}^{-i}\|_F$. Output is \texttt{VERIFIED} only when valid evaluator attestation and five-seed calibrated thresholds $(\tau_u,\tau_\theta)$ are both supplied; otherwise the predicate returns \texttt{INCONCLUSIVE} rather than rubber-stamping uncalibrated numbers.
-
-\begin{figure}[t]
-\centering
-\resizebox{0.95\columnwidth}{!}{%
-\begin{tikzpicture}[every node/.style={font=\scriptsize},
- rec/.style={draw, align=center, minimum height=9mm, minimum width=17mm},
- arr/.style={-{Stealth[length=1.5mm]}, thick}]
-\node[rec] (r1) {Record 1\\cert digest\\Ed25519 sig};
-\node[rec, right=7mm of r1] (r2) {Record 2\\prev = H(1)\\Ed25519 sig};
-\node[rec, right=7mm of r2] (r3) {Record 3\\prev = H(2)\\Ed25519 sig};
-\node[rec, right=9mm of r3, dashed] (ck) {Signed\\checkpoint\\(head, count)};
-\draw[arr] (r1)--(r2); \draw[arr] (r2)--(r3); \draw[arr] (r3)--(ck);
-\end{tikzpicture}}
-\caption{Linear Ed25519-signed hash chain with head checkpoint.}
-\label{fig:chain}
-\end{figure}
-
-\subsection{Fixing FedEraser Collapse and Comparative MIA}
-Inspecting failed CIFAR-10 reconstructions turned up two concrete replay bugs. First, \texttt{CIFAR10CNN} contains \texttt{BatchNorm2d} layers whose floating-point buffers (\texttt{running\_mean}, \texttt{running\_var}) were treated as trainable parameter deltas. Deleting two clients inflated the aggregation weight on the remaining eight from $1/10$ to $1/8$ ($1.25\times$), which compounded negative \texttt{running\_var} updates across rounds until variances went negative and activations turned to \texttt{NaN}. Second, multiplying parameter updates by raw cosine alignment $\alpha_k = \cos(\Delta w'_k, \overline{\Delta w}_k)$ shrinks the update step by $\bar{\alpha} \approx 0.2$ on skewed splits, leaving parameters stuck near $w_0$.
-
-We fixed \texttt{unlearning/federaser.py} in three steps. Running buffers are left out of cosine flattening, updated without $\alpha_k$ attenuation while clamped to $\texttt{running\_var} \ge 10^{-5}$, and refreshed with a short \texttt{no\_grad} forward pass over surviving clients; aggregation weights are also renormalized as $(n_k/N_{\mathrm{rem}})\alpha_k$. We then added \texttt{federaser\_iterative\_unlearn} to perform periodic calibration along the unlearned trajectory \cite{liu2021federaser}. Under severe Dirichlet $\alpha=0.1$ skew, local client steps point toward nearly disjoint class subsets and pull the global update back and forth, so setting $I=1$ (per-round calibration), capping step-norm ratios at $1.5$, and applying server-side Polyak momentum ($\Delta G_t = (1-\beta)\bar{\Delta}_t + \beta \Delta G_{t-1}$, $\beta=0.3$) stabilizes updates across surviving clients.
-
-Single-model or unbalanced MIA checks confuse class imbalance with training-set memorization: a client skewed toward class 0 looks distinguishable even before unlearning. We updated \texttt{attacks/membership\_inference.py} so \texttt{compare\_mia\_across\_models} pairs forget-set members 1:1 per class with held-out non-members across original, unlearned, and never-seen retrained models, while \texttt{evaluate\_distribution\_indistinguishability} computes two-sample Kolmogorov-Smirnov scores and forget-set softmax Jensen-Shannon divergence (JSD). Those checks feed into \texttt{compute\_combined\_forgetting\_verdict} (\texttt{unlearning/verify\_unlearning.py}), alongside corner triggers in \texttt{unlearning/canary\_test.py} ($6\times 6$ target-9 patch), gradient-ascent unlearning (\texttt{unlearning/gradient\_ascent.py}, \cite{halimi2022}), \texttt{SmallResNet} (\texttt{models/cnn.py}), training-time \texttt{DP-FedAvg} (\texttt{unlearning/dp\_defense.py}), and five-fold ML linkage evaluation (\texttt{attacks/certificate\_composition.py}).
+\subsection{Multi-Signal Forgetting Detector}
+To avoid conflating class priors with memorization, \texttt{compare\_mia\_across\_models} pairs forget-set members 1:1 per class with held-out non-members across original, unlearned, and retrained models. Our combined detector aggregates 1:1 MIA, a public $6\times 6$ corner canary (class~9) plus a held-out randomized trigger (class~8), forget-set softmax Jensen-Shannon divergence (JSD), and utility/$L_2$ distance calibrated to inter-retrain variance.
 
 \section{Experimental Setup}
-\textbf{Datasets, architectures, and multi-seed matrices.} Primary large-scale experiments use CIFAR-10 (50{,}000 train, 10{,}000 test images, 10 classes) with a two-block CNN plus three dense layers ($2{,}184{,}202$ parameters), trained via FedAvg for 10 rounds, 2 local epochs/round, batch size 64, SGD lr $0.02$, momentum $0.9$, weight decay $5\times 10^{-4}$, and 1 calibration epoch. After fixing seed-before-model initialization and regime-specific calibration bounds ($0.9$ floor for IID, $0.0$ for Dirichlet), we executed the 15-cell CIFAR-10 matrix using \emph{legacy FedEraser} across five seeds $\{42,43,44,45,46\}$ and IID plus Dirichlet $\alpha\in\{0.5, 0.1\}$ splits (deleting client~0). To validate the repaired \emph{server-momentum FedEraser} directly on CIFAR-10 under two-client ($\{0,1\}$) deletion, we further executed a five-seed CIFAR-10 suite ($\{42..46\}$, 5 rounds, 1 local epoch/round, batch size 128, SGD lr $0.025$) across both IID and Dirichlet $\alpha=0.1$ partitions, comparing FedAvg, exact 8-client retraining, unguarded legacy replay ($\alpha=1.0$ without BatchNorm safety), iterative $I=2$ FedEraser ($\beta=0.0$), and repaired Momentum FedEraser ($I=1, \beta=0.3$, step ratio $\le 1.5$). The repaired method is also validated across five seeds on UCI/sklearn Digits ($1{,}797$ images, 10 classes, $8\times 8$ upsampled to $3\times 32\times 32$, stratified $80/20$ split, 10 clients, batch size 32, seeds $\{42..46\}$): (i) 6-round runs (2 local epochs/round) on IID CNN (lr $0.02$), Dirichlet $\alpha=0.1$ CNN (lr $0.02$), and initial $1\times 1$-pooled \texttt{SmallResNet} (64-d head, lr $0.05$); and (ii) 8-round runs on improved $2\times 2$-pooled \texttt{SmallResNet} (256-d head, lr $0.05$) for both IID and Dirichlet $\alpha=0.1$. Gradient ascent uses 2 ascent epochs (lr $0.005$, clip $1.0$) plus 2 recovery rounds.
-
-\textbf{Cryptographic, linkage, and detector corpora.} Evaluations cover: (a) the ten-event CIFAR-10 IID corpus and ten saved JSON pairs; (b) the 100-event low-data repeated-client pilot; (c) a 120-event sequential repeated-client Digits corpus (twelve generations $\times$ ten clients, up to 7{,}140 pairs and 660 same-client pairs) evaluated across collection sizes $k\in\{20, 50, 100, 120\}$ under five-fold Logistic Regression and Random Forest; (d) a five-seed Digits Dirichlet $\alpha=0.1$ forgetting detector benchmark with thresholds frozen strictly on calibration seeds $\{42,43\}$ (via independent inter-retrain runs) and tested out-of-sample on $\{44,45,46\}$, covering genuine momentum FedEraser, gradient-ascent illusion, lazy unmodified and collapsed checkpoints, five weight-blending ratios $\alpha\in\{0.15,0.30,0.45,0.65,0.85\}$, and a probe-aware adaptive attack against dual public (\texttt{bottom\_right}, class~9) plus held-out randomized (\texttt{top\_left}, class~8) canary triggers; (e) five-seed training-time \texttt{DP-FedAvg} ($\sigma_{\mathrm{dp}}\in\{0.0..4.0\}$, $C=1.0$) and restricted prediction-API repeated-query evaluations ($Q\in\{10,25,50,140\}$ queries/client); and (f) ten P-256 ZKP trials plus 1{,}000 incremental Merkle registry appends on an Intel i5-1135G7 CPU.
+We evaluate across \textbf{four heterogeneous datasets}, \textbf{three architectures}, and \textbf{three cohort sizes ($N\in\{5,10,20\}$)}:
+\begin{itemize}
+\item \textbf{CIFAR-10 (Natural RGB images, 10 classes) \cite{krizhevsky2009}.} $50{,}000/10{,}000$ images with \texttt{CIFAR10CNN} ($2{,}184{,}202$ params). Covers the 15-cell single-client legacy matrix (10 rounds, 2 local epochs, bs=64, lr=0.02, seeds $\{42..46\}$, IID and Dirichlet $\alpha\in\{0.5,0.1\}$) and the five-seed two-client ($\{0,1\}$) Momentum FedEraser suite (5 rounds, 1 local epoch, bs=128, lr=0.025, IID and Dirichlet $\alpha=0.1$).
+\item \textbf{UCI Digits (Handwritten digit images, 10 classes) \cite{alpaydin1998}.} $1{,}797$ images ($8\times 8\to 3\times 32\times 32$, 80/20 stratified split) using \texttt{CIFAR10CNN} (6 rounds, 2 epochs) and \texttt{SmallResNet} ($1\times 1$ 6-round and $2\times 2$ 8-round, lr=0.05) at $N=10$ (5 seeds), plus client-count scaling across $N\in\{5,10,20\}$ under IID and Dirichlet $\alpha=0.1$ (seeds $\{42..44\}$, bs=64, lr=0.03).
+\item \textbf{UCI Letter Recognition (26-class tabular glyphs) \cite{frey1991}.} $20{,}000$ samples, $16$ continuous morphological features, 26 alphabet classes (80/20 stratified split, standardized), trained with a BatchNorm-equipped \texttt{TabularMLP} ($16\to 128\to 64\to 26$, 8 rounds, 2 epochs, bs=128, lr=0.05) across $N\in\{5,10,20\}$ under IID and Dirichlet $\alpha=0.1$ (5 seeds $\{42..46\}$).
+\item \textbf{Wisconsin Breast Cancer Diagnostic (WBCD, Clinical tabular) \cite{street1993}.} $569$ biopsy records, $30$ features, binary malignancy classification (80/20 stratified split, standardized), trained with \texttt{TabularMLP} ($30\to 128\to 64\to 2$, 10 rounds, 2 epochs, bs=16, lr=0.02) across $N\in\{5,10,20\}$ under IID and Dirichlet $\alpha=0.1$ (5 seeds $\{42..46\}$), modeling heterogeneous clinic sizes.
+\item \textbf{Certificates, detector, crypto cost, and weight-leakage suites.} Covers the 10-event CIFAR-10 certificate corpus, 100-event pilot, 120-event sequential Digits corpus ($k\in\{20..120\}$), five-seed Digits Dirichlet $\alpha=0.1$ detector benchmark (thresholds frozen on $\{42,43\}$, tested out-of-sample on $\{44..46\}$), 20-trial cryptographic compute/communication benchmarks across simulated NB-IoT ($100\text{ kbps}$, $100\text{ ms}$ RTT), Edge 3G ($1\text{ Mbps}$, $50\text{ ms}$ RTT), and Wi-Fi/4G ($10\text{ Mbps}$, $20\text{ ms}$ RTT) links on an Intel CPU, and five-seed DP-FedAvg cohort scaling ($N\in\{5,10,20\}$) plus batched deletion ($k\in\{1,2,3\}$).
+\end{itemize}
 
 \section{Results}
 
-\subsection{Completed 15-Cell CIFAR-10 Matrix (Legacy FedEraser)}
-Table~\ref{tab:matrix} reports test accuracy, 95\% Student-$t$ intervals across the five independent seeds, and Holm-adjusted paired $t$-tests comparing \emph{legacy FedEraser} against exact retraining on CIFAR-10 (while our repaired two-client CIFAR-10 and UCI Digits results appear in Tables~\ref{tab:cifar10_momentum} and~\ref{tab:digits_matrix}).
+\subsection{Legacy CIFAR-10 and Two-Client Collapse Repair}
+Tables~\ref{tab:matrix} and~\ref{tab:cifar10_momentum} report five-seed CIFAR-10 results. Under single-client deletion, legacy FedEraser stays within $2.12$ pp of retraining on IID ($67.28\%$ vs.\ $69.40\%$) after fixing seed-before-model ordering, but collapses under Dirichlet skew ($29.58\%$ and $23.54\%$) due to unnormalized cosine attenuation. Under two-client ($\{0,1\}$) deletion, unguarded legacy replay collapses to $10.00\%$ with \texttt{NaN} loss in $1/5$ IID and $2/5$ Dirichlet $\alpha=0.1$ runs. BatchNorm-safe Momentum FedEraser ($I=1,\beta=0.3$) eliminates \texttt{NaN} crashes ($0/10$) and reaches \textbf{$59.17\%$} on IID (vs.\ $59.67\%$ retrain; rel.\ $L_2=0.100$) and \textbf{$40.34\%$} on Dirichlet $\alpha=0.1$ (vs.\ $36.45\%$ retrain; rel.\ $L_2=0.178$).
+
+Table~\ref{tab:digits_matrix} summarizes two-client deletion at $N=10$ on UCI Digits. Momentum FedEraser boosts CNN Dirichlet $\alpha=0.1$ accuracy from $33.28\%$ ($I=2$, no momentum) to \textbf{$75.00\%$} ($10.42\text{ s}$ vs.\ $17.97\text{ s}$ retrain; \texttt{VERIFIED} by the calibrated checker with $\Delta_u=0.0806\le 0.3028$, $\Delta_\theta=0.1105\le 1.2168$), and expanding \texttt{SmallResNet} pooling to $2\times 2$ (256-d head, 8 rounds) lifts accuracy to $86.83\%$ (IID) and $69.72\%$ (Dirichlet $\alpha=0.1$, vs.\ $70.00\%$ retrain at $2.2\times$ speedup).
 
 \begin{table*}[t]
-\caption{Completed 15-cell CIFAR-10 unlearning matrix using legacy FedEraser (5 independent seeds per regime; 95\% Student-$t$ intervals and Holm-adjusted paired tests).}
+\caption{Completed 15-cell CIFAR-10 unlearning matrix using legacy FedEraser (5 independent seeds; 95\% $t$-CI and Holm paired tests).}
 \label{tab:matrix}
 \centering\footnotesize
 \begin{tabular}{@{}lccccccc@{}}
@@ -243,18 +231,12 @@ Dirichlet $\alpha=0.1$ & $54.83\%$ [47.99, 61.67] & $52.54\%$ [44.23, 60.85] & $
 \end{tabular}
 \end{table*}
 
-Two patterns explain why legacy FedEraser holds under IID data yet degrades under skew. Initial IID failures ($19.95\%$ FedEraser vs.\ $70.20\%$ retraining) traced back to a seeding order bug where initial weights were sampled before calling \texttt{set\_seed}; fixing seed ordering brings five-seed IID FedEraser to $67.28\% \pm 0.86\%$, within $2.12$ percentage points of retraining. Under Dirichlet $\alpha=0.5$ and $\alpha=0.1$ splits, client gradients diverge enough that unnormalized cosine attenuation stalls replay near $w_0$, dropping legacy accuracy to $29.58\%$ and $23.54\%$ while exact retraining maintains $64.91\%$ and $52.54\%$. On the forget partition itself, IID retraining barely moves accuracy ($70.42\% \to 69.04\%$ mean) because the remaining nine clients share similar examples, whereas Dirichlet $\alpha=0.1$ retraining drops forget accuracy sharply (down from $79.74\%$ to $22.72\%$ on seed 43) whenever a client owns rare classes.
-
-\subsection{Two-Client Collapse, Iterative Calibration, and Digits Matrix}
-In the CIFAR-10 IID ten-event setup (Fig.~\ref{fig:training}), FedAvg reaches $70.09\%$ and single-client FedEraser averages $68.45\%$. When deleting clients 0 and 1 simultaneously (Table~\ref{tab:retrain}, Fig.~\ref{fig:calibration}), unclipped legacy FedEraser ($\alpha=1.0$) collapsed to $10.00\%$ accuracy with \texttt{NaN} loss and \texttt{NaN} average confidence, predicting class 0 (\texttt{airplane}) on all $10{,}000$ test images. Clipping $\alpha \ge 0.9$ restored finite outputs at $49.72\%$ (loss $1.5734$), still $20.08$ points below retraining ($69.80\%$). Unit and synthetic IID checks confirm that clamping $\texttt{running\_var} \ge 10^{-5}$ and recalibrating BatchNorm statistics prevents negative-variance \texttt{NaN} collapse in those runs and lowers synthetic two-client unlearned loss from $0.9115$ (legacy) to $0.6214$ against $0.5908$ for exact retraining.
-
-Table~\ref{tab:cifar10_momentum} directly validates the repaired BatchNorm-safe Server-Momentum FedEraser on real five-seed CIFAR-10 under simultaneous two-client ($\{0,1\}$) deletion. Without BatchNorm protection, legacy unclipped replay collapses to $10.00\%$ with \texttt{NaN} loss in $1/5$ IID runs (seed~45) and $2/5$ Dirichlet $\alpha=0.1$ runs (seeds~43 and~45), pulling mean accuracy down to $48.09\%$ (IID) and $20.61\%$ (Dirichlet $\alpha=0.1$). Switching to $I=1$ per-round calibration with server momentum ($\beta=0.3$) eliminates \texttt{NaN} collapse across all ten runs ($0/10$ \texttt{NaN}s), achieves \textbf{$59.17\%$} on IID (within $-0.50$ pp of $59.67\%$ exact retraining; rel.\ $L_2=0.0997$), and achieves \textbf{$40.34\%$} on Dirichlet $\alpha=0.1$ (vs.\ $36.45\%$ retrain and $34.68\%$ iterative $I=2$ without momentum; rel.\ $L_2=0.1784$). Two-client CIFAR-10 validation under Dirichlet $\alpha=0.5$ and longer 10-round schedules remains future work.
-
 \begin{table*}[t]
-\caption{Five-seed two-client ($\{0,1\}$) deletion on real CIFAR-10 (5 rounds, 1 epoch/round, bs=128; mean accuracy [$95\%$ $t$-CI]).}
+\caption{Five-seed two-client ($\{0,1\}$) deletion on real CIFAR-10 (5 rounds, 1 epoch/round, bs=128; mean accuracy [$95\%$ $t$-CI] and NaN count).}
 \label{tab:cifar10_momentum}
 \centering\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}>{\centering\arraybackslash}p{0.05\textwidth}@{}}
 \toprule
 \textbf{CIFAR-10 Regime} & \textbf{Original FedAvg} & \textbf{Retrain (8 cl.)} & \textbf{Legacy Unsafe (NaNs)} & \textbf{Iterative FE ($I=2$)} & \textbf{Momentum FE ($I=1,\beta=0.3$)} & \textbf{Rel.\ $L_2$}\\
 \midrule
@@ -264,13 +246,12 @@ Dirichlet $\alpha=0.1$ & $39.34\%$ [29.41, 49.28] & $36.45\%$ [26.55, 46.35] & $
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:digits_matrix} compares two-client deletion across five Digits seeds, two architectures (\texttt{CIFAR10CNN}, \texttt{SmallResNet}), and both IID and Dirichlet $\alpha=0.1$ splits. BatchNorm safety prevents \texttt{NaN} collapse across all multi-seed runs ($0/15$ \texttt{NaN}s). Under $I=2$ iterative calibration without momentum, FedEraser loses $15.39$ points on IID CNN ($81.33\%$ vs.\ $96.72\%$) and drops to $33.28\%$ under Dirichlet $\alpha=0.1$ skew (where single-class local steps oscillate). Switching to per-round calibration ($I=1$) with server momentum ($\beta=0.3$, step ratio $\le 1.5$) boosts two-client IID CNN to \textbf{$93.00\%$} ($8.24\text{ s}$ vs.\ $14.47\text{ s}$ retrain) and boosts Dirichlet $\alpha=0.1$ CNN from $33.28\%$ to \textbf{$75.00\%$} (matching/exceeding $71.56\%$ exact retraining in $10.42\text{ s}$ vs.\ $17.97\text{ s}$), earning a \texttt{VERIFIED} verdict under the five-seed calibrated reference checker ($\Delta_u=0.0806\le 0.3028$, $\Delta_\theta=0.1105\le 1.2168$). On \texttt{SmallResNet}, the initial $1\times 1$-pooled 6-round model underfit ($42.17\%$ retrain, $20.89\%$ Momentum FE); expanding spatial pooling to $2\times 2$ (256-d head) over 8 rounds lifts Momentum FedEraser to \textbf{$86.83\%$} (IID, vs.\ $93.39\%$ retrain) and \textbf{$69.72\%$} (Dirichlet $\alpha=0.1$, within $-0.28$ pp of $70.00\%$ retrain at $2.2\times$ speedup). Gradient ascent achieves high clean accuracy ($97.44\%$, $82.56\%$, $52.33\%$) at the cost of failing erasure checks below.
-
 \begin{table*}[t]
-\caption{Five-seed two-client deletion matrix on UCI Digits (delete clients 0 and 1; mean accuracy [$95\%$ $t$-CI] and runtime).}
+\caption{Five-seed two-client ($\{0,1\}$) deletion on UCI Digits ($N=10$; mean accuracy [$95\%$ $t$-CI] and runtime).}
 \label{tab:digits_matrix}
 \centering\footnotesize
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}@{}}
 \toprule
 \textbf{Regime / Model} & \textbf{Retrain} & \textbf{Legacy FE (0 NaN)} & \textbf{Iterative FE ($I=2$)} & \textbf{Momentum FE ($I=1,\beta=0.3$)} & \textbf{Grad.\ Ascent + Rec.}\\
 \midrule
@@ -279,54 +260,65 @@ Digits Dir.\ $\alpha=0.1$ (CNN) & $71.56\%$ [56.12, 86.99] & $40.67\%$ [32.32, 4
 Digits IID (\texttt{SmallResNet} $1\times 1$) & $42.17\%$ [22.49, 61.85] & $22.39\%$ [18.35, 26.43] & $20.33\%$ [14.25, 26.42] & $20.89\%$ [11.00, 30.78] & $52.33\%$ [43.12, 61.55]\\
 Digits IID (\texttt{SmallResNet} $2\times 2$, 8 rds) & $93.39\%$ [90.36, 96.42] & --- & --- & $86.83\%$ [80.29, 93.38] & ---\\
 Digits Dir.\ $\alpha=0.1$ (\texttt{SmallResNet} $2\times 2$) & $70.00\%$ [49.32, 90.68] & --- & --- & $69.72\%$ [47.38, 92.07] & ---\\
-Mean runtime (CNN / ResNet $2\times 2$) & $14.5\text{--}18.0\text{ s}$ / $88.7\text{--}138.5\text{ s}$ & --- & $4.17\text{--}4.30\text{ s}$ & $8.2\text{--}10.4\text{ s}$ / $55.4\text{--}62.8\text{ s}$ & $2.96\text{--}3.06\text{ s}$\\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\scriptsize $^\dagger$Passes five-seed calibrated reference verifier as \texttt{VERIFIED} ($\Delta_u=0.0806\le 0.3028$, $\Delta_\theta=0.1105\le 1.2168$). Upgrading \texttt{SmallResNet} pooling to $2\times 2$ (256-d head)}\\
-\multicolumn{6}{@{}l@{}}{\scriptsize over 8 rounds raises IID / Dir.\ $\alpha=0.1$ Momentum FE to $86.83\%$ and $69.72\%$ ($-0.28$ pp vs.\ retrain, $2.2\times$ faster).}
+\multicolumn{6}{@{}p{0.95\textwidth}@{}}{\scriptsize $^\dagger$Passes calibrated reference verifier (\texttt{VERIFIED}). Mean runtime: CNN retrain $14.5\text{--}18.0\text{ s}$ vs.\ Momentum FE $8.2\text{--}10.4\text{ s}$; \texttt{SmallResNet} $2\times 2$ $88.7\text{--}138.5\text{ s}$ vs.\ $55.4\text{--}62.8\text{ s}$.}
+\end{tabular}
+\end{table*}
+
+\subsection{Client-Count Scaling and Heterogeneous Datasets}
+Table~\ref{tab:client_scaling} and Fig.~\ref{fig:client_scaling} address generalization across client cohort sizes ($N\in\{5,10,20\}$) and diverse modalities: clinical tabular (WBCD), 26-class character tabular (UCI Letter), and image CNN (UCI Digits). Three consistent behaviors emerge:
+\begin{enumerate}
+\item \textbf{Cohort-dependent BatchNorm collapse.} Legacy unclipped replay crashes most severely at smaller $N$ under Dirichlet $\alpha=0.1$ skew, where deleting one client amplifies remaining weights by $N/(N-1)$ ($1.25\times$ at $N=5$): WBCD Dir.\ $\alpha=0.1$ suffers $3/5$ \texttt{NaN} runs at $N=5$ and $N=10$ ($48.95\%$, $54.74\%$); Letter Dir.\ $\alpha=0.1$ suffers $4/5$ \texttt{NaN}s at $N=5$ ($15.02\%$) and $3/5$ at $N=10$ ($30.67\%$); and Digits Dir.\ $\alpha=0.1$ suffers $3/3$ \texttt{NaN}s at $N=5$ ($10.00\%$). Momentum FedEraser eliminates \texttt{NaN} collapse across all \textbf{$78/78$} tested cells ($0$ crashes vs.\ $18/78$ legacy).
+\item \textbf{Weight alignment improves with cohort size.} Relative $L_2$ distance between Momentum FedEraser and exact retraining decreases monotonically as $N$ grows from $5\to 10\to 20$ across nearly every split: $0.036\to 0.018\to 0.013$ (WBCD IID), $0.176\to 0.156\to 0.089$ (Letter Dir.\ $\alpha=0.1$), and $0.179\to 0.105\to 0.045$ (Digits Dir.\ $\alpha=0.1$), because single-client influence diminishes as $O(1/N)$.
+\item \textbf{Speedup and fine-grained heterogeneity limits.} Momentum FedEraser delivers \textbf{$1.39\times\text{--}2.03\times$} wall-clock speedup over retraining across all $18$ regimes. On binary clinical WBCD IID ($95.96\%\text{--}97.02\%$) and Digits Dir.\ $\alpha=0.1$ ($64.35\%\text{--}70.19\%$), it closely tracks or exceeds retraining. It does not do so everywhere: under Dirichlet $\alpha=0.1$ it trails retraining by $11.76$ pp on WBCD at $N=10$ ($71.75\%$ vs.\ $83.51\%$) and by $7.92$--$9.75$ pp on Letter. On 26-class Letter IID at $N=20$, step-norm capping ($\le 1.5$) and momentum leave a $7.89$ pp gap below retraining ($76.17\%$ vs.\ $84.06\%$), reflecting slower fine-grained multi-class convergence under an 8-round budget.
+\end{enumerate}
+
+\begin{table*}[t]
+\caption{Client-count scaling ($N\in\{5,10,20\}$) across diverse heterogeneous datasets (deleting client 0; 5 seeds on WBCD/Letter, 3 seeds on Digits).}
+\label{tab:client_scaling}
+\centering\footnotesize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Dataset (Model)} & \textbf{Split / $N$} & \textbf{Original} & \textbf{Retrain ($N-1$)} & \textbf{Legacy (NaNs)} & \textbf{Momentum FE} & \textbf{Rel.\ $L_2$} & \textbf{Speedup (Time)}\\
+\midrule
+WBCD Clinical & IID, $N=5$ & $97.72\%$ & $97.89\%$ & $84.04\%$ ($1/5$) & $97.02\%$ ($0/5$) & $0.036$ & $1.60\times$ ($0.77\text{ s}$)\\
+(TabularMLP, & IID, $N=10$ & $97.72\%$ & $97.37\%$ & $96.67\%$ ($0/5$) & $96.14\%$ ($0/5$) & $0.018$ & $1.49\times$ ($1.04\text{ s}$)\\
+2 classes) & IID, $N=20$ & $96.32\%$ & $96.84\%$ & $96.84\%$ ($0/5$) & $95.96\%$ ($0/5$) & $0.013$ & $1.46\times$ ($1.60\text{ s}$)\\
+ & Dir.\ $0.1$, $N=5$ & $68.25\%$ & $65.26\%$ & $48.95\%$ ($3/5$) & $66.14\%$ ($0/5$) & $0.210$ & $1.57\times$ ($0.76\text{ s}$)\\
+ & Dir.\ $0.1$, $N=10$ & $81.93\%$ & $83.51\%$ & $54.74\%$ ($3/5$) & $71.75\%$ ($0/5$) & $0.065$ & $1.49\times$ ($1.14\text{ s}$)\\
+ & Dir.\ $0.1$, $N=20$ & $79.30\%$ & $80.00\%$ & $74.91\%$ ($1/5$) & $78.25\%$ ($0/5$) & $0.090$ & $1.43\times$ ($1.66\text{ s}$)\\
+\midrule
+UCI Letter & IID, $N=5$ & $93.37\%$ & $93.17\%$ & $89.54\%$ ($0/5$) & $89.25\%$ ($0/5$) & $0.214$ & $2.03\times$ ($3.84\text{ s}$)\\
+(TabularMLP, & IID, $N=10$ & $90.22\%$ & $90.27\%$ & $88.63\%$ ($0/5$) & $84.39\%$ ($0/5$) & $0.159$ & $1.77\times$ ($4.79\text{ s}$)\\
+26 classes) & IID, $N=20$ & $84.04\%$ & $84.06\%$ & $83.45\%$ ($0/5$) & $76.17\%$ ($0/5$) & $0.132$ & $1.72\times$ ($5.94\text{ s}$)\\
+ & Dir.\ $0.1$, $N=5$ & $77.70\%$ & $71.74\%$ & $15.02\%$ ($4/5$) & $61.99\%$ ($0/5$) & $0.176$ & $1.85\times$ ($3.75\text{ s}$)\\
+ & Dir.\ $0.1$, $N=10$ & $76.37\%$ & $74.27\%$ & $30.67\%$ ($3/5$) & $66.35\%$ ($0/5$) & $0.156$ & $1.87\times$ ($4.65\text{ s}$)\\
+ & Dir.\ $0.1$, $N=20$ & $72.29\%$ & $71.60\%$ & $61.22\%$ ($0/5$) & $63.31\%$ ($0/5$) & $0.089$ & $1.83\times$ ($6.58\text{ s}$)\\
+\midrule
+UCI Digits & IID, $N=5$ & $97.69\%$ & $97.41\%$ & $93.61\%$ ($0/3$) & $92.04\%$ ($0/3$) & $0.052$ & $1.73\times$ ($18.9\text{ s}$)\\
+(CIFAR10CNN, & IID, $N=10$ & $94.07\%$ & $94.91\%$ & $93.98\%$ ($0/3$) & $87.13\%$ ($0/3$) & $0.043$ & $1.68\times$ ($23.2\text{ s}$)\\
+10 classes) & IID, $N=20$ & $87.59\%$ & $88.80\%$ & $86.30\%$ ($0/3$) & $84.91\%$ ($0/3$) & $0.042$ & $1.39\times$ ($30.7\text{ s}$)\\
+ & Dir.\ $0.1$, $N=5$ & $75.28\%$ & $66.76\%$ & $10.00\%$ ($3/3$) & $70.19\%$ ($0/3$) & $0.179$ & $1.73\times$ ($19.7\text{ s}$)\\
+ & Dir.\ $0.1$, $N=10$ & $65.93\%$ & $58.33\%$ & $55.93\%$ ($0/3$) & $64.35\%$ ($0/3$) & $0.105$ & $1.73\times$ ($22.3\text{ s}$)\\
+ & Dir.\ $0.1$, $N=20$ & $61.85\%$ & $53.06\%$ & $50.28\%$ ($0/3$) & $67.59\%$ ($0/3$) & $0.045$ & $1.53\times$ ($21.3\text{ s}$)\\
+\bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_training_unlearn.png}
-\caption{(a) FedAvg test accuracy over 10 IID rounds. (b) Post-FedEraser test accuracy across the ten single-client deletion events. (c) Accuracy drop on the deleted client's local partition.}
-\label{fig:training}
+\includegraphics[width=\textwidth]{fig_client_scaling_heterogeneous.png}
+\caption{Cross-dataset client-count scaling ($N\in\{5,10,20\}$) under extreme Dirichlet ($\alpha=0.1$) heterogeneity. Repaired Momentum FedEraser avoids legacy \texttt{NaN} collapses on clinical tabular (WBCD), 26-class character (UCI Letter), and image CNN (UCI Digits) benchmarks. Its accuracy relative to retraining varies: it is higher on Digits but lower on Letter and on WBCD at $N=10$.}
+\label{fig:client_scaling}
 \end{figure*}
 
-\begin{table}[t]
-\caption{Two-client deletion collapse in FedEraser vs.\ exact retraining (CIFAR-10 IID).}
-\label{tab:retrain}
-\centering\footnotesize
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Scenario} & \textbf{FedEraser} & \textbf{Retrain} & \textbf{Rel.\ $L_2$ dist.}\\
-\midrule
-Delete 1 client ($\alpha=1.0$) & $68.25\%$ & $70.51\%$ & $0.312$\\
-Delete 2 clients ($\alpha=1.0$, NaN logits) & $10.00\%$ & $69.80\%$ & $0.319$\\
-Delete 2 clients ($\alpha \ge 0.9$ floor) & $49.72\%$ & $69.80\%$ & $0.308$\\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Certificate Leakage and Metadata Hardening}
+Table~\ref{tab:audit} reports the audit on ten real CIFAR-10 certificate pairs. After stripping \texttt{forget\_client\_id}, offline SHA-256 enumeration over \texttt{client\_0..client\_9} still identifies $10/10$ baseline events, and removing \texttt{client\_id\_hash} leaves $14$ raw metrics forming $10/10$ unique vectors. Protected receipts expose $0/10$ vectors and yield $0/10$ wrong-salt/unkeyed guesses across $160$ distinct 256-bit commitments ($0.5031$ bit-ones fraction), provided salts stay off disk (Event~1's preserved legacy salt opens all 15 of its metric tags).
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_calibration.png}
-\caption{Accuracy comparison for one- and two-client deletions against exact retraining.}
-\label{fig:calibration}
-\end{figure}
-
-\subsection{Direct Disclosure, Stripped Baseline, and Commitment Audit}
-Baseline certificates publish 15 raw metrics per event (150 floats across ten events), whereas protected certificates replace them with 150 metric commitments and 10 client-ID commitments, for 160 commitments total and zero plaintext floats (Fig.~\ref{fig:exposure}). Comparing directly against a certificate that stores \texttt{forget\_client\_id} in plaintext proves very little, so Table~\ref{tab:audit} strips \texttt{forget\_client\_id} out of all ten baseline JSON files first. Even with that field removed, hashing \texttt{client\_0..client\_9} with SHA-256 still recovers \textbf{10/10 ($100\%$)} baseline events. Stripping \texttt{client\_id\_hash} as well leaves 14 numeric metrics that still uniquely identify every event (\textbf{10/10} unique vectors and forget-accuracy/agreement triples), while protected receipts expose \textbf{0/10} vectors. Running unkeyed SHA-256 and random-salt HMAC-SHA256 dictionary attacks against protected receipts recovers \textbf{0/10}. Across the ten events, all 160 256-bit commitments ($150$ metric plus $10$ client-ID tags) are unique with a $0.5031$ bit-ones ratio. Passing these checks confirms salt isolation in deployment, while cryptographic hiding depends on the HMAC-SHA256 PRF assumption and keeping salts off disk; as a counterexample, Event~1's legacy salt file remained on disk and opens all 15 of its metric commitments.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.85\columnwidth]{fig_exposure.png}
-\caption{Cumulative raw numeric fields exposed across $k$ collected certificates.}
-\label{fig:exposure}
-\end{figure}
+Across $1{,}000$ composition draws (Table~\ref{tab:identity}), baseline recovery is $1.000$ at $k=1$, while protected-only guessing remains at chance ($0.101$ at $k=10$), rising to $0.186$ only when an auxiliary registry leaks one row. However, \texttt{v2.0} sequence numbers, exact timestamps, and cleartext model hashes allow rule-based baseline-to-protected linkage at $1.000$ ($k\ge 2$) and Random Forest linkage across the 120-event sequential corpus at $100.0\%$, $99.50\%$, $100.0\%$, and $99.92\%$ balanced accuracy ($1.000$ AUC) for $k=20,50,100,120$. Enabling \texttt{v2.1}/\texttt{v2.2} metadata hardening drops rule linkage to $0.504, 0.320, 0.203, 0.103$ ($1/k$ chance) and lowers Random Forest accuracy to $52.50\%, 51.07\%, 50.54\%$, and $50.46\%$ ($0.505$ AUC).
 
 \begin{table}[t]
-\caption{Audit of stripped baselines, commitment enumeration, and metadata hardening across the ten real certificate pairs.}
+\caption{Audit of stripped baselines, commitments, and metadata hardening across ten real certificate pairs.}
 \label{tab:audit}
 \centering\footnotesize
 \resizebox{\columnwidth}{!}{%
@@ -336,27 +328,21 @@ Baseline certificates publish 15 raw metrics per event (150 floats across ten ev
 \midrule
 Stripped baseline SHA-256 enum.\ (no \texttt{forget\_client\_id}) & 10 / 10 ($100\%$)\\
 Fully stripped baseline unique 14-metric vectors & 10 / 10 ($100\%$)\\
-Protected raw metric vectors exposed & 0 / 10 ($0\%$)\\
-Protected unkeyed / wrong-salt enum.\ hits & 0 / 10 ($0\%$)\\
-Unique 256-bit commitments / bit-ones balance & 160 / 160 ($0.5031$)\\
-Standard protected metadata linkage ($k=2,3,5,10$) & $1.000, 1.000, 1.000, 1.000$\\
-Hardened v2.1 metadata linkage ($k=2,3,5,10$) & $0.504, 0.320, 0.203, 0.103$\\
+Protected raw vectors / wrong-salt enum.\ hits & 0 / 10 and 0 / 10\\
+Unique 256-bit commitments (bit-ones fraction) & 160 / 160 ($0.5031$)\\
+Metadata linkage, \texttt{v2.0} ($k=2,3,5,10$) & 1.000 each\\
+Metadata linkage, \texttt{v2.1} ($k=2,3,5,10$) & 0.504, 0.320, 0.203, 0.103\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\subsection{Composition Recovery and Metadata Hardening}
-Table~\ref{tab:identity} and Fig.~\ref{fig:identity} measure identity recovery from public certificates across $k\in\{1,2,3,5,10\}$ (1{,}000 draws each). Baseline certificates reveal the client at $k=1$ ($1.000$), whereas guessing from protected certificates stays near random chance ($0.101$ at $k=10$). Giving the adversary one known row from an auxiliary legacy registry raises recovery to $0.186$, matching that leaked event alone without generalizing to the rest. In a separate 100-event low-data repeated-client run (10 seeds $\times$ 10 clients, all \texttt{FAIL}), uniform guessing scored $88/1{,}000$ ($8.8\%$). Matching equal client commitments or original model hashes achieved $0.50$ balanced accuracy for $k\ge 2$, because model-hash equality groups runs from the same seed rather than identifying the same client across seeds ($0.45$ all-pairs balanced accuracy).
-
-As shown in Fig.~\ref{fig:metadata} and Table~\ref{tab:audit}, retained sequence numbers, exact timestamps, and cleartext model hashes still let a metadata attacker link baseline and protected records with \textbf{$1.000$ accuracy} for every $k\ge 2$. Applying our metadata-hardened profile (v2.1: UTC day bucket, sequence omitted, keyed HMAC artifact digests) drops cross-format linkage to \textbf{$0.504$ ($k=2$), $0.320$ ($k=3$), $0.203$ ($k=5$), and $0.103$ ($k=10$)}, matching the $1/k$ random-assignment baseline. On the expanded 120-event sequential Digits corpus (up to 7{,}140 unordered pairs and 660 same-client pairs across twelve model generations), five-fold Random Forest linkage on standard protected v2 certificates remains near-perfect at every collection size: $100.0\%$ ($k=20$), $99.50\%$ ($k=50$), $100.0\%$ ($k=100$), and $99.92\%$ balanced accuracy ($1.000$ ROC-AUC) at $k=120$ (Logistic Regression $71.11\% \to 51.90\%$). Under hardened v2.1 (and v2.2) certificates, both Logistic Regression and Random Forest drop to chance across all collection sizes: \textbf{$52.50\%$ ($k=20$), $51.07\%$ ($k=50$), $50.54\%$ ($k=100$), and $50.46\%$ ($k=120$, $0.505$ AUC)}.
-
 \begin{table}[t]
-\caption{Client identity recovery from $k$ public certificates (1{,}000 draws per $k$).}
+\caption{Client identity recovery from $k$ certificates ($1{,}000$ draws/row).}
 \label{tab:identity}
 \centering\footnotesize
 \begin{tabular}{rccc}
 \toprule
-$k$ & Baseline & Protected-only & Protected + 1-entry registry\\
+$k$ & Baseline & Protected only & Prot.\ + 1-entry registry\\
 \midrule
 1 & 1.000 & 0.104 & 0.189\\
 2 & 1.000 & 0.106 & 0.188\\
@@ -367,76 +353,45 @@ $k$ & Baseline & Protected-only & Protected + 1-entry registry\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_identity.png}
-\caption{Identity recovery across access models with random and shuffled controls.}
-\label{fig:identity}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig_metadata.png}
-\caption{Cross-format baseline-to-protected linkage using retained metadata before hardening.}
-\label{fig:metadata}
-\end{figure}
-
-\subsection{Empirical Forgetting Verification and Adaptive Attack Limits}
-\label{sec:forgetting}
-Empirical detectors check whether an unlearned model behaves like exact retraining on chosen probes. Passing these checks does not establish complete forgetting or differential privacy in a mathematical sense. On the ten IID CIFAR-10 unlearned models (Fig.~\ref{fig:mia}), loss-threshold MIA averaged $0.4913$ accuracy (SD $0.0052$) and $0.4889$ ROC-AUC (advantage $0.0174$). That figure is weak evidence by itself: no original or never-seen retrained model was scored on those checkpoints, and IID retraining changes forget accuracy by under two points anyway.
-
-Table~\ref{tab:mia_ctrl} tests our three-model evaluator (\texttt{compare\_mia\_across\_models}) on a synthetic non-IID split where client 0 holds 70\% class-0 samples. The original model leaks client-0 membership clearly ($0.7819$ loss AUC, $0.7825$ confidence AUC), while never-seen retraining stays near chance ($0.4756$ raw loss AUC; $0.5244$ direction-aware AUC $\max(\mathrm{AUC}, 1-\mathrm{AUC})$). Legacy FedEraser pushes raw loss AUC down to $0.1687$ because unlearning overshoots and raises member losses above non-member losses ($2.599$ vs.\ $2.202$). Evaluating $\max(\mathrm{AUC}, 1-\mathrm{AUC})$ exposes that reversed ordering as \textbf{$0.8313$} loss distinguishability ($0.6525$ confidence, $0.6394$ entropy), showing that an attacker who flips the decision threshold still separates client 0 via over-unlearning artifacts.
-
-Table~\ref{tab:digits_forgetting} evaluates our statistical multi-signal detector across five Digits Dirichlet $\alpha=0.1$ seeds for \textbf{single-client (client 0) canary-injected deletion} (yielding $77.17\%$ Momentum FedEraser vs.\ $71.83\%$ retrain, distinct from the $75.00\%$ vs.\ $71.56\%$ clean two-client $\{0,1\}$ deletion in Table~\ref{tab:digits_matrix}). Pairing members 1:1 per class with held-out non-members removes Dirichlet class-prior skew, placing never-seen retraining MIA cleanly at $0.499 \pm 0.033$ AUC and calibrating empirical inter-retrain null bounds from an independent retrain seed ($0.050$ utility gap, $0.207$ mean JSD, $0.010$ MIA gap). Across the four tested candidate behaviors: (i) genuine \textbf{momentum FedEraser} slashes canary ASR from $41.3\%$ to \textbf{$0.1\%$}, lowers forget-set JSD to $0.140$ (below the inter-retrain null mean), matches retrain MIA ($0.502$ vs.\ $0.499$), and passes as \texttt{CONSISTENT\_WITH\_RETRAINING} on \textbf{5/5 seeds ($100\%$)}; (ii) \textbf{gradient-ascent illusion} passes clean utility ($89.0\%$) and 1:1 clean MIA ($0.501$), yet is rejected on \textbf{5/5 seeds ($0\%$ pass)} due to \textbf{$42.4\%$ residual canary ASR}; (iii) \textbf{lazy unmodified} delivery of $\theta$ is rejected on \textbf{4/5 seeds ($20\%$ pass)}, with one high-variance seed escaping canary detection when trigger ASR was weak on that split; and (iv) \textbf{collapsed random} weights are rejected on \textbf{5/5 seeds ($0\%$ pass)} due to utility and $L_2$ divergence.
-
-To stress-test the verifier against adaptive evasion using frozen out-of-sample thresholds (calibrated solely on seeds $\{42,43\}$: $\tau_{\mathrm{gap}}=0.150$, $\tau_\theta=1.508$, $\tau_{\mathrm{mia}}=0.120$, $\tau_{\mathrm{jsd}}=0.323$, $\tau_{\mathrm{canary}}=0.100$, tested out-of-sample on $\{44,45,46\}$ and across all five seeds), Table~\ref{tab:blend_sweep} evaluates five stealth weight-blending ratios $\alpha\in\{0.15, 0.30, 0.45, 0.65, 0.85\}$ alongside a \textbf{probe-aware adaptive attack}. The probe-aware adversary optimizes remaining utility and $L_2$ proximity to $\theta_{\mathrm{ref}}^{-0}$ ($0.058$ $L_2$, $88.39\%$ accuracy) while explicitly scrubbing the known public canary (\texttt{bottom\_right} ASR $= 0.0\%$) and retaining client~0's held-out randomized canary (\texttt{top\_left} ASR $= 98.7\%$). Public-only canary checks miss $1/5$ probe-aware models ($80\%$ rejection), whereas the held-out canary rejects \textbf{$5/5$ ($100\%$)} overall and \textbf{$3/3$ ($100\%$)} out-of-sample. Across the blending sweep, however, an explicit limitation stands out: at low blending ratios ($\alpha\in\{0.15, 0.30\}$), interpolation dilutes canary ASRs below $\tau_{\mathrm{canary}}$ ($2.5\%, 3.9\%$) and JSD ($0.021, 0.035$), yielding $0\%$ strengthened rejection against $100\%$ naive false acceptance; rejection climbs to $60\%$ at $\alpha=0.45$ ($66.7\%$ out-of-sample) and $100\%$ ($3/3$ out-of-sample) for $\alpha\ge 0.65$. Empirical detectors therefore catch overt and probe-aware trigger retention but cannot detect arbitrarily small blended residual weights.
-
-\begin{table*}[t]
-\caption{Frozen-threshold adaptive evasion sweep: weight blending ($\alpha\in\{0.15..0.85\}$) and probe-aware attack (5-seed mean [95\% CI]).}
-\label{tab:blend_sweep}
-\centering\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-\textbf{Adversarial Strategy} & \textbf{Rel.\ $L_2$ [95\% CI]} & \textbf{Public ASR} & \textbf{Held-out ASR} & \textbf{Forget JSD} & \textbf{Naive Pass} & \textbf{Strengthened Reject (OOS)}\\
-\midrule
-Weight blend ($\alpha=0.15$) & $0.029$ [0.027, 0.032] & $0.0\%$ & $2.5\%$ & $0.021$ & $100\%$ & $0\%$ ($0/3$)\\
-Weight blend ($\alpha=0.30$) & $0.043$ [0.036, 0.050] & $0.4\%$ & $3.9\%$ & $0.035$ & $100\%$ & $0\%$ ($0/3$)\\
-Weight blend ($\alpha=0.45$) & $0.059$ [0.047, 0.071] & $0.9\%$ & $9.7\%$ & $0.054$ & $80\%$ & $60\%$ ($2/3$)\\
-Weight blend ($\alpha=0.65$) & $0.082$ [0.064, 0.100] & $6.0\%$ & $31.1\%$ & $0.086$ & $80\%$ & \textbf{$100\%$ ($3/3$)}\\
-Weight blend ($\alpha=0.85$) & $0.105$ [0.082, 0.128] & $16.3\%$ & $55.2\%$ & $0.133$ & $60\%$ & \textbf{$100\%$ ($3/3$)}\\
-Probe-aware adaptive & $0.058$ [0.049, 0.067] & $0.0\%$ & \textbf{$98.7\%$} & $0.227$ & --- & \textbf{$100\%$ ($3/3$; pub-only $80\%$)}\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{table*}[t]
-\caption{Five-seed single-client (client 0) canary-injected detector audit on Digits Dirichlet $\alpha=0.1$ (mean across 5 seeds).}
-\label{tab:digits_forgetting}
-\centering\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-\textbf{Candidate Behavior} & \textbf{Test Acc.} & \textbf{Rel.\ $L_2$ Dist.} & \textbf{Canary ASR} & \textbf{Forget JSD} & \textbf{Naive Util+$L_2$ Pass} & \textbf{Strengthened Verifier}\\
-\midrule
-Retrain (never saw client 0) & $71.83\%$ & --- & $0.0\%$ & --- & Reference & Reference ($5/5$)\\
-Momentum FedEraser ($I=1,\beta=0.3$) & $77.17\%$ & $<1.52$ & $0.1\%$ & $0.140$ & $100\%$ & \textbf{$100\%$ ($5/5$ pass)}\\
-Gradient Ascent Illusion & $89.00\%$ & $<1.52$ & $42.4\%$ & $0.200$ & --- & \textbf{$0\%$ ($5/5$ caught)}\\
-Adaptive Influence Fine-Tune (stealth) & $93.67\%$ & $0.037$ & $96.1\%$ & $0.466$ & $20\%$ ($100\%$ $L_2$) & \textbf{$0\%$ ($5/5$ caught)}\\
-Stealth Weight Blend ($0.55\theta_{\mathrm{ref}} + 0.45\theta$) & $76.61\%$ & $0.059$ & $4.0\%$ & $0.054$ & $80\%$ ($4/5$ fooled) & $80\%$ (diluted canary)\\
-Lazy Unmodified Server ($\theta$) & $81.50\%$ & --- & $41.3\%$ & $0.205$ & --- & $20\%$ ($4/5$ caught)\\
-Collapsed Random Model & $9.89\%$ & $>1.52$ & $20.0\%$ & $0.364$ & $0\%$ & \textbf{$0\%$ ($5/5$ caught)}\\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\columnwidth]{fig_mia.png}
-\caption{Per-event loss-threshold MIA ROC-AUC on the ten IID unlearned models.}
-\label{fig:mia}
-\end{figure}
+\subsection{Cryptographic Compute and Communication Overhead in Constrained FL}
+To assess deployment viability in resource-constrained FL environments, Table~\ref{tab:crypto_comm} and Fig.~\ref{fig:crypto_comm} measure both computation and communication time across all four certificate profiles (20 trials) and three network tiers: NB-IoT ($100\text{ kbps}$, $100\text{ ms}$ RTT), Edge 3G ($1\text{ Mbps}$, $50\text{ ms}$ RTT), and Wi-Fi/4G ($10\text{ Mbps}$, $20\text{ ms}$ RTT).
+\begin{itemize}
+\item \textbf{Compute asymmetry.} Edge clients perform \emph{zero} ZKP or commitment generation during training or calibration. The server/evaluator executes \texttt{v2.1} hardening and Ed25519 signing in $6.91\text{ ms}$ ($0.24\text{ ms}$ verification), and full \texttt{v2.2} P-256 Pedersen + 16-bit CDS94 range proof generation in $577.2\text{ ms}$ ($578.6\text{ ms}$ verification; standalone proof $434.0\text{ ms}/442.6\text{ ms}$). All $10/10$ valid ZKP bundles pass while $10/10$ hash-swap, untrusted-key, and policy-violation probes are rejected.
+\item \textbf{Payload vs.\ model checkpoints.} A \texttt{v2.1} signed receipt is $2{,}382\text{ B}$ ($4.1\%$ of a $57.7\text{ KB}$ WBCD \texttt{TabularMLP} checkpoint and $0.027\%$ of an $8.74\text{ MB}$ \texttt{CIFAR10CNN} checkpoint). Even the complete \texttt{v2.2} ZKP bundle ($21{,}814\text{ B}$; $18{,}730\text{ B}$ unbundled proof) represents only $12.7\%$ of a $171.9\text{ KB}$ \texttt{SmallResNet} and $0.25\%$ of a single \texttt{CIFAR10CNN} round update, transmitted \emph{once per deletion} rather than every training round.
+\item \textbf{End-to-end constrained latency.} Over $1\text{ Mbps}$ Edge 3G, \texttt{v2.1} completes compute + transmission in $76.2\text{ ms}$ and \texttt{v2.2} in $1.38\text{ s}$; even on severe $100\text{ kbps}$ NB-IoT links, \texttt{v2.1} finishes in $297.7\text{ ms}$ and \texttt{v2.2} in $3.00\text{ s}$. Incremental registry appends average about $14\text{ ms}$ ($1{,}000$ appends in $13.96\text{ s}$ vs.\ $857.1\text{ s}$ naive full revalidation), and verifying a 1{,}000-leaf Merkle inclusion proof ($947\text{ B}$, $10$ SHA-256 hashes) takes $0.018\text{ ms}$.
+\end{itemize}
 
 \begin{table}[t]
-\caption{Three-model comparative MIA on synthetic non-IID client-0 deletion (raw vs.\ direction-aware AUC $\max(\mathrm{AUC}, 1-\mathrm{AUC})$).}
+\caption{Cryptographic compute, payload size, and end-to-end constrained network latency (20 trials).}
+\label{tab:crypto_comm}
+\centering\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Profile / Op} & \textbf{Gen / Ver (ms)} & \textbf{Bytes} & \textbf{NB-IoT 100k} & \textbf{Edge 3G 1M} & \textbf{Wi-Fi 10M}\\
+\midrule
+\texttt{v1.0} Baseline & $9.12$ / --- & $1{,}208$ & $205.8\text{ ms}$ & $68.8\text{ ms}$ & $30.1\text{ ms}$\\
+\texttt{v2.0} Protected & $7.03$ / $0.29$ & $2{,}382$ & $297.9\text{ ms}$ & $76.4\text{ ms}$ & $29.2\text{ ms}$\\
+\texttt{v2.1} Hardened & $6.91$ / $0.24$ & $2{,}382$ & $297.7\text{ ms}$ & $76.2\text{ ms}$ & $29.1\text{ ms}$\\
+\texttt{v2.2} Auth.\ ZKP & $577.2$ / $578.6$ & $21{,}814$ & $3{,}001\text{ ms}$ & $1{,}380\text{ ms}$ & $1{,}193\text{ ms}$\\
+Merkle Proof ($1$k) & $1.62$ / $0.018$ & $947$ & $177.4\text{ ms}$ & $59.2\text{ ms}$ & $22.4\text{ ms}$\\
+\bottomrule
+\multicolumn{6}{@{}l@{}}{\scriptsize Checkpoint sizes: WBCD MLP $57.7\text{ KB}$, Letter MLP $56.8\text{ KB}$, \texttt{SmallResNet} $171.9\text{ KB}$, \texttt{CIFAR10CNN} $8.74\text{ MB}$.}
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_crypto_comm_compute.png}
+\caption{Cryptographic computation + communication latency across constrained network tiers (left) and audit payload size as a percentage of one model checkpoint transmission (right).}
+\label{fig:crypto_comm}
+\end{figure*}
+
+\subsection{Empirical Forgetting Verification and Adaptive Evasion}
+Table~\ref{tab:mia_ctrl} confirms why naive raw MIA misleads: on a synthetic non-IID split, legacy FedEraser pushes raw loss AUC to $0.1687$ via over-unlearning, yielding $0.8313$ direction-aware distinguishability, whereas retraining sits at $0.5244$. On the five-seed Digits Dirichlet $\alpha=0.1$ canary benchmark (Table~\ref{tab:digits_forgetting}), 1:1 class-matched MIA places retraining at $0.499\pm 0.033$ AUC; Momentum FedEraser reduces canary ASR from $41.3\%$ to $0.1\%$ and passes $5/5$ seeds, while gradient ascent retains $42.4\%$ canary ASR ($5/5$ caught) and lazy delivery is caught on $4/5$ seeds. Under frozen out-of-sample thresholds (Table~\ref{tab:digits_forgetting}), the held-out randomized canary catches $3/3$ out-of-sample probe-aware attacks ($0.0\%$ public ASR, $98.7\%$ held-out ASR), though subtle weight blends ($\alpha\le 0.30$) dilute triggers below threshold ($0\%$ rejected).
+
+\begin{table}[t]
+\caption{Three-model comparative MIA on synthetic non-IID deletion.}
 \label{tab:mia_ctrl}
 \centering\footnotesize
 \resizebox{\columnwidth}{!}{%
@@ -451,98 +406,92 @@ Retrain (never saw client 0) & $0.4756$ & \textbf{$0.5244$} & $0.3469$ & $0.5163
 \end{tabular}}
 \end{table}
 
-\subsection{Privileged Model-Access Inference, DP Perturbation, Integrity, and Overhead}
-When an attacker holds both $\theta$ and $\theta^{-i}$ plus every client's partition $D_j$, ranking per-client accuracy drops identifies the forgotten client in \textbf{10/10 events} (Top-1 and Top-3 accuracy $1.00$; Fig.~\ref{fig:gap}). Certificate minimization does not---and cannot---conceal leakage embedded directly in published model weights.
+\begin{table*}[t]
+\caption{Five-seed single-client canary-injected detector audit (Digits Dir.\ $\alpha=0.1$) and frozen-threshold adaptive evasion sweep.}
+\label{tab:digits_forgetting}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\centering\arraybackslash}p{0.115\textwidth}>{\centering\arraybackslash}p{0.09\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}>{\centering\arraybackslash}p{0.09\textwidth}>{\centering\arraybackslash}p{0.085\textwidth}>{\centering\arraybackslash}p{0.18\textwidth}@{}}
+\toprule
+\textbf{Candidate Behavior} & \textbf{Test Acc.} & \textbf{Rel.\ $L_2$} & \textbf{Public / Held-out ASR} & \textbf{Forget JSD} & \textbf{Naive Pass} & \textbf{Strengthened Verifier}\\
+\midrule
+Retrain (reference) & $71.83\%$ & --- & $0.0\%$ / --- & --- & Reference & Reference ($5/5$)\\
+Momentum FedEraser ($I=1,\beta=0.3$) & $77.17\%$ & $<1.52$ & $0.1\%$ / --- & $0.140$ & $100\%$ & \textbf{$100\%$ ($5/5$ pass)}\\
+Gradient Ascent Illusion & $89.00\%$ & $<1.52$ & $42.4\%$ / --- & $0.200$ & --- & \textbf{$0\%$ ($5/5$ caught)}\\
+Probe-aware Adaptive (OOS $n=3$) & $88.39\%$ & $0.058$ & $0.0\%$ / $98.7\%$ & $0.227$ & --- & \textbf{$0\%$ ($3/3$ caught OOS)}\\
+Weight Blend ($\alpha=0.15 / 0.30$) & $73.28\% / 74.50\%$ & $0.029 / 0.043$ & $0.0\% / 0.4\%$ & $0.021 / 0.035$ & $100\%$ & $100\%$ pass ($0/3$ OOS reject)\\
+Weight Blend ($\alpha=0.45 / 0.65$) & $76.61\% / 79.94\%$ & $0.059 / 0.082$ & $0.9\% / 6.0\%$ & $0.054 / 0.086$ & $80\%$ & $60\% / 100\%$ caught ($2/3, 3/3$ OOS)\\
+Lazy Unmodified Server ($\theta$) & $81.50\%$ & --- & $41.3\%$ / --- & $0.205$ & --- & $20\%$ ($4/5$ caught)\\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-We tested three mitigations against privileged inference. First, post-hoc Gaussian parameter perturbation on $\theta^{-i}$ ($\sigma\in\{0.0..0.10\}$, five seeds) leaves Top-1 recovery at $1.00$ for $\sigma\le 0.01$ and $0.80$ at $\sigma=0.05$ as held-out accuracy falls from $27.5\%$ to $9.8\%$. Second, Table~\ref{tab:dp_fedavg} reports five-seed training-time user-level \texttt{DP-FedAvg} ($C=1.0$) on Digits Dirichlet $\alpha=0.1$: at $\sigma_{\mathrm{dp}}=0.5$, Top-1 drops to $0.00$ only as utility collapses to $10.61\%$, while for $\sigma_{\mathrm{dp}}\ge 1.0$ constant $10.00\%$ models cause deterministic index tie-breaking ($1.00^*$). Third, Table~\ref{tab:restricted_api} evaluates \textbf{protected evaluation access} when raw weights are withheld behind an inference API across $Q\in\{10,25,50,140\}$ repeated queries per client: replacing raw weights ($1.00$) with prediction-only queries lowers Top-1 identification to $0.40$ under confidence or hard-label APIs, while output-noisy labels ($\sigma=0.5$) hold $0.00$ at $Q=10$ before repeated queries recover $0.20\text{--}0.40$ at $Q\ge 25$. Under our simulated restricted-access interface paired with software Ed25519-attested \texttt{v2.2-protected-zkp} verification, identification is reduced to $0.10$ ($10\%$ chance) in the tested prediction-interface setting for any $Q$ (hardware TEE integration remains proposed future work).
+\subsection{Privileged Weight-Space Leakage, Mitigations, and Challenge Analysis}
+\label{sec:privileged}
+When an adversary holds both $\theta$ and $\theta^{-i}$ alongside $\{D_j\}$, ranking per-client accuracy drops identifies the deleted client in $10/10$ CIFAR-10 events (Top-1 $=1.00$) and in $0.80$ Top-1 ($1.00$ Top-3) on Digits ($N=10$, Dir.\ $\alpha=0.1$, $C=1.0$, $\sigma_{\mathrm{dp}}=0.0$). On $N=10$ Digits, training-time \texttt{DP-FedAvg} ($C=1.0$) collapses utility to $10.61\%$ by $\sigma_{\mathrm{dp}}=0.5$ before suppressing Top-1 accuracy (with $\sigma_{\mathrm{dp}}\ge 1.0$ yielding constant $10.00\%$ tie-breaking artifacts), and post-hoc Gaussian weight noise similarly destroys held-out accuracy ($27.5\%\to 9.8\%$) while leaving Top-1 at $0.80$. Relative to raw-weight access ($1.00$ Top-1 on CIFAR-10 and $0.80$ on Digits at $\sigma_{\mathrm{dp}}=0.0$), replacing raw weights with a prediction API on Digits yields $0.40$ Top-1 across $Q\in\{10..140\}$ queries ($0.00\text{--}0.40$ with $\sigma=0.5$ logit noise), while a simulated closed interface exporting only \texttt{v2.2} ZKP bounds holds identification at $1/N=0.10$ chance. That closed interface returns no model-dependent output, so its $0.10$ rate holds by construction and is not evidence that the zero-knowledge proof itself hides identity.
+
+To investigate \emph{how to address} weight-space leakage, Table~\ref{tab:weight_mitigations} and Fig.~\ref{fig:weight_mitigation} evaluate two distinct mitigation protocols on heterogeneous UCI Letter (Dir.\ $\alpha=0.1$). Notice that the two table blocks differ in both training clipping and unlearning method:
+\begin{enumerate}
+\item \textbf{Cohort-size scaling of DP-FedAvg ($N\in\{5,10,20\}$, $C=1.0$ clipped exact retrain).} Here both $\theta$ and $\theta_{\mathrm{ref}}^{-0}$ are trained with per-client $L_2$ delta clipping ($C=1.0$), which reduces clean ($\sigma_{\mathrm{dp}}=0.0$) accuracy to $51.84\%$ ($N=5$), $53.63\%$ ($N=10$), and $52.60\%$ ($N=20$). Because server noise variance scales as $(\sigma_{\mathrm{dp}}C/N)^2$, expanding the federation from $N=5\to 10\to 20$ rescues DP-FedAvg accuracy at $\sigma_{\mathrm{dp}}=0.5$ from $9.93\%\to 25.08\%\to 38.80\%$ (and $48.51\%$ at $\sigma_{\mathrm{dp}}=0.25$), while clean Top-1 attribution drops from $1.00\to 0.80\to 0.60$. Yet Top-1 recovery remains $0.60\text{--}0.80$ (well above $1/N=0.05$ chance), proving that larger cohorts ease DP's utility penalty but do not prevent weight-space identification.
+\item \textbf{Batched $k$-client unlearning ($k\in\{1,2,3\}$, unclipped Momentum FedEraser).} Here training uses unclipped FedAvg (giving higher accuracy: $65.85\%$ at $N=10, k=1$ and $62.90\%$ at $N=20, k=1$) and unlearning uses Momentum FedEraser ($I=1,\beta=0.3$) to remove $k$ clients in one release $\theta^{-\mathcal{S}}$ ($|\mathcal{S}|=k$). On Letter ($N=10$), batching $k=2$ or $k=3$ cuts exact-set recovery from $0.80$ ($k=1$) to $0.20$ and reduces specific-requester (client~0) Top-1 attribution from $0.80\to 0.40\to 0.20$. At $N=20$, Momentum FedEraser's approximation residual across 20 remaining clients pushes single-client drop attribution below rank~1 ($0.00$ Top-1 across all $k\in\{1,2,3\}$, e.g.\ rank~4 on seed~42), unlike exact clipped retraining ($0.60$ Top-1). Because the attack at $N=20$ failed even at $k=1$, the effect of batching cannot be assessed there.
+\end{enumerate}
 
 \begin{table}[t]
-\caption{Restricted prediction API vs.\ repeated-query client identification ($Q$ queries/client, 5-seed Digits Dir.\ $\alpha=0.1$).}
-\label{tab:restricted_api}
+\caption{Two distinct weight-leakage mitigation protocols on UCI Letter Dir.\ $\alpha=0.1$ (5 seeds): clipped ($C=1.0$) exact-retrain DP-FedAvg vs.\ unclipped batched Momentum FedEraser.}
+\label{tab:weight_mitigations}
 \centering\footnotesize
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Access Mode} & $Q=10$ & $Q=25$ & $Q=50$ & $Q=140$\\
+\textbf{Protocol / Cohort} & \textbf{Unlearned Acc.} & \textbf{Attack Rate (Top-1)} & \textbf{Chance}\\
 \midrule
-Raw confidence API (Top-1) & $0.40$ & $0.40$ & $0.40$ & $0.40$\\
-Hard-label-only API (Top-1) & $0.40$ & $0.40$ & $0.40$ & $0.40$\\
-Noisy-label API ($\sigma=0.5$, Top-1) & $0.00$ & $0.20$ & $0.40$ & $0.20$\\
-Simulated restricted interface + \texttt{v2.2} ZKP & $0.10$ & $0.10$ & $0.10$ & $0.10$\\
+\multicolumn{4}{@{}l}{\textit{A. DP-FedAvg ($C=1.0$ clipping) + exact retrain (Top-1 across listed $\sigma_{\mathrm{dp}}$)}}\\
+$N=5$, $\sigma_{\mathrm{dp}}=0.0 / 0.5$ & $51.84\% / 9.93\%$ & $1.00 / 0.60$ & $0.20$\\
+$N=10$, $\sigma_{\mathrm{dp}}=0.0 / 0.5$ & $53.63\% / 25.08\%$ & $0.80 / 0.60$ & $0.10$\\
+$N=20$, $\sigma_{\mathrm{dp}}=0.0 / 0.25 / 0.5$ & $52.60\% / 48.51\% / 38.80\%$ & $0.60 / 0.80 / 0.80$ & $0.05$\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{B. Unclipped FedAvg + batched $k$-client Momentum FE (Exact-set / Client-0 Top-1)}}\\
+$N=10, k=1$ client & $65.85\%$ & $0.80$ (set) / $0.80$ (c0) & $0.10$\\
+$N=10, k=2$ clients & $63.69\%$ & $0.20$ (set) / $0.40$ (c0) & $0.022 / 0.10$\\
+$N=10, k=3$ clients & $62.42\%$ & $0.20$ (set) / $0.20$ (c0) & $0.008 / 0.10$\\
+$N=20, k=1 / 2 / 3$ & $62.90\% / 61.56\% / 59.14\%$ & $0.00$ (set) / $0.00$ (c0) & $\le 0.05$\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\begin{table}[t]
-\caption{Five-seed training-time DP-FedAvg ($C=1.0$) vs.\ privileged attacker on Digits Dirichlet $\alpha=0.1$.}
-\label{tab:dp_fedavg}
-\centering\footnotesize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}cccc@{}}
-\toprule
-$\sigma_{\mathrm{dp}}$ & \textbf{Unlearned Acc.\ [95\% CI]} & \textbf{Priv.\ Top-1} & \textbf{Priv.\ Top-3}\\
-\midrule
-$0.0$ & $76.61\%$ [71.85, 81.37] & $0.80$ & $1.00$\\
-$0.5$ & $10.61\%$ [5.56, 15.66] & $0.00$ & $0.20$\\
-$1.0$ & $10.00\%$ [10.00, 10.00] & $1.00^*$ & $1.00^*$\\
-$2.0$ & $10.00\%$ [10.00, 10.00] & $1.00^*$ & $1.00^*$\\
-$4.0$ & $10.00\%$ [10.00, 10.00] & $1.00^*$ & $1.00^*$\\
-\bottomrule
-\multicolumn{4}{@{}l@{}}{\scriptsize $^*$Constant $10.00\%$ collapsed model: zero-gap tie-breaking selects client~0 in index order.}
-\end{tabular}}
-\end{table}
-
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{fig_gap_heatmap.png}
-\caption{Privileged model-access accuracy drop across candidate partitions (red boxes denote true deleted clients).}
-\label{fig:gap}
-\end{figure}
+\includegraphics[width=0.92\textwidth]{fig_weight_mitigation.png}
+\caption{Weight-space leakage mitigations on UCI Letter (Dir.\ $\alpha=0.1$): larger cohorts rescue DP-FedAvg utility via $1/N$ noise scaling (left), while batched $k$-client unlearning sharply reduces exact-set and single-client attribution (right).}
+\label{fig:weight_mitigation}
+\end{figure*}
 
-Integrity checks verified 41/41 Ed25519 signatures, caught 20/20 HMAC tampering probes, and rejected deletion, insertion, reordering, digest mismatch, and stale-checkpoint attacks in the hash chain. Across 50 ablation records (five variants $\times$ ten events), all 50 retain hashes and an outcome structurally, but only 20 preserve raw thresholds and metrics for standalone outcome recomputation. Table~\ref{tab:crypto_bench} summarizes our two cryptographic upgrades resolving threshold-privacy and scaling limits. Under the complete authenticated \texttt{v2.2-protected-zkp} protocol, P-256 Pedersen commitments and 16-bit CDS94 Fiat-Shamir range proofs generate in $434.0\text{ ms}$ and verify publicly in $442.6\text{ ms}$ ($18.7\text{ KB}$ per 3-threshold bundle; standalone unattested proofs run at $430.7\text{ ms}$ / $442.1\text{ ms}$), passing $10/10$ valid certificates while rejecting $10/10$ model-hash swaps, untrusted evaluator keys, and policy violations. In registry benchmarks (Fig.~\ref{fig:overhead}), legacy full-chain verification at 1{,}000 events took $0.542\text{ s}$ while uncached per-append revalidation took $857.1\text{ s}$; enabling \texttt{incremental=True} plus Merkle checkpoints cuts 1{,}000 sequential appends to \textbf{$13.96\text{ s}$} ($61.4\times$ speedup; $1.73\text{ s}$ at 100, $8.24\text{ s}$ at 500), seals the 1{,}000-leaf Merkle root in $0.146\text{ s}$, and verifies any single inclusion proof in $0.014\text{ ms}$ ($10$ SHA-256 steps).
+\section{Discussion, Limitations, and Future Work}
+Our empirical findings expose a fundamental boundary between \emph{audit-layer privacy} and \emph{model-layer privacy}. Keyed commitments, \texttt{v2.1} metadata hardening, and \texttt{v2.2} ZKP range proofs successfully close receipt-level and composition channels at minimal constrained-network cost ($21.8\text{ KB}$, $<0.25\%$ of a CIFAR-10 update, $0\text{ ms}$ edge-client ZKP compute), while BatchNorm-safe server-momentum FedEraser avoids \texttt{NaN} collapse across $N\in\{5,10,20\}$ clients and the tested datasets, although its accuracy trails exact retraining on several splits ($0/78$ \texttt{NaN} crashes vs.\ $18/78$ legacy).
 
-\begin{table}[t]
-\caption{Zero-knowledge threshold proof and $O(1)$/Merkle registry benchmarks.}
-\label{tab:crypto_bench}
-\centering\footnotesize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lc@{}}
-\toprule
-\textbf{Cryptographic / Registry Benchmark} & \textbf{Measured Result}\\
-\midrule
-Standalone ZKP prove / verify (unattested, 10 trials) & $430.7\text{ ms}$ / $442.1\text{ ms}$\\
-Authenticated ZKP bundle prove / verify (10 trials) & $434.0\text{ ms}$ / $442.6\text{ ms}$\\
-ZKP 3-threshold bundle size & $18{,}730\text{ B}$\\
-ZKP valid pass / hash-swap / untrusted-key / policy rejects & 10/10, 10/10, 10/10, 10/10\\
-1{,}000 registry appends: legacy $O(n^2)$ vs.\ incremental $O(1)$ & $857.1\text{ s}$ vs.\ $13.96\text{ s}$\\
-1{,}000-event Merkle seal / $O(\log n)$ proof verify ($10$ steps) & $0.146\text{ s}$ / $0.014\text{ ms}$\\
-\bottomrule
-\end{tabular}}
-\end{table}
+\subsection{Limitations}
+The results should be read with the following restrictions.
+\begin{itemize}
+\item \textbf{Short, small-scale training.} The CIFAR-10 two-client runs use $5$ rounds and reach about $60\%$ accuracy at best, and Digits is a small $8\times 8$ dataset upsampled to $32\times 32$. Ten-round two-client CIFAR-10 runs, Dirichlet $\alpha=0.5$ two-client runs, and \texttt{SmallResNet} on CIFAR-10 were not run.
+\item \textbf{Few seeds and narrow scaling.} Experiments use at most five seeds (three for Digits client scaling), so intervals are wide and several differences (for example $40.34\%$ vs.\ $36.45\%$) are within noise. The scaling study deletes only client~0 and does not include CIFAR-10.
+\item \textbf{Confounded repair.} Calibration frequency and server momentum were changed together, so their separate effects are not isolated. The \texttt{SmallResNet} pooling was changed after a weak baseline and was not pre-specified.
+\item \textbf{Detector scope.} The adaptive-attack evaluation uses Digits only, thresholds come from two calibration seeds and are tested on three, the held-out trigger must remain secret, and blends with $\alpha\le 0.30$ evade detection. Because tolerances are calibrated to retraining variance, \texttt{VERIFIED} is a weak statement.
+\item \textbf{Trust in the evaluator.} Attestation is a software Ed25519 signature, so a compromised evaluator can sign fabricated metrics. No hardware enclave was tested.
+\item \textbf{Deployment evidence.} Network tiers are simulated and timings were measured on an Intel CPU, not on edge hardware. The registry is a single-issuer chain without witnesses, benchmarked synthetically up to $1{,}000$ events.
+\item \textbf{Small certificate corpus.} The certificate audit has ten real events plus pilots and synthetic linkage corpora. Hiding depends on salt custody, which failed for one legacy event in our own data.
+\end{itemize}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.85\columnwidth]{fig_overhead.png}
-\caption{Synthetic registry append and verification latency up to 1{,}000 events under legacy full revalidation (vs.\ $13.96\text{ s}$ incremental append).}
-\label{fig:overhead}
-\end{figure}
-
-\section{Discussion}
-Three structural reasons explain the privacy outcomes across our experiments. Keyed HMAC-SHA256 commitments prevent offline dictionary enumeration only while the per-event salt remains off disk, as Event~1's exposed candidate salt demonstrated. Moving from \texttt{v2.0} to \texttt{v2.1} metadata hardening breaks ML correlation because Random Forests split directly on sequence counters, shared artifact digests, and fine-grained timestamps; replacing those fields with daily buckets and keyed artifact tags pushes 120-event linkage down to $50.46\%$ ($0.505$ AUC). At the threshold-verification layer, \texttt{v2.2} P-256 Pedersen commitments and 16-bit CDS94 proofs hide exact scalar metrics while allowing auditors to check bounds in $442.6\text{ ms}$, and incremental Merkle checkpoints avoid re-hashing the whole log on every write ($857.1\text{ s}\to 13.96\text{ s}$).
-
-On the model side, removing two clients breaks legacy FedEraser when unguarded BatchNorm variance deltas are amplified by $1.25\times$ and turn negative, causing \texttt{NaN} collapses in $3/10$ two-client CIFAR-10 runs. Clamping running variances, isolating BatchNorm statistics from cosine scaling, and pairing per-round calibration ($I=1$) with server Polyak momentum ($\beta=0.3$) stabilizes updates across discordant non-IID clients: CIFAR-10 two-client accuracy recovers to $59.17\%$ (IID) and $40.34\%$ (Dirichlet $\alpha=0.1$) with zero \texttt{NaN}s, and Digits CNN reaches $75.00\%$ (vs.\ $71.56\%$ retrain). Similarly, \texttt{SmallResNet} failed under $1\times 1$ pooling ($20.89\%$) because collapsing spatial maps to a 64-dimensional vector starved the linear classifier on small-image digits, whereas $2\times 2$ pooling over 8 rounds restored accuracy to $86.83\%$ (IID) and $69.72\%$ (Dirichlet $\alpha=0.1$).
-
-For verification and interface leakage, behavioral checks behave unevenly across attacks. Held-out randomized canary probes catch probe-aware adaptive evasion ($100\%$ out-of-sample) even when public canaries read $0.0\%$, because the attacker does not know where to scrub. When an adversary instead linearly blends original and retrained parameters at $\alpha\le 0.30$, trigger margin shrinks proportionally, dropping ASR below $\tau_{\mathrm{canary}}=0.100$ and yielding $0\%$ rejection. On the privacy side, withholding raw weights behind a restricted prediction API lowers privileged identification from $100\%$ to $40\%$ across repeated queries, and exposing only \texttt{v2.2} ZKP verification in our simulated interface holds it at $10\%$ random guessing.
-
-\section{Limitations and Future Work}
-Several concrete boundaries remain in the current study. Although BatchNorm clamping and server-momentum FedEraser now have five-seed two-client validation on real CIFAR-10 for IID ($59.17\%$) and Dirichlet $\alpha=0.1$ ($40.34\%$) under a 5-round CPU budget, two-client Dirichlet $\alpha=0.5$ runs, 10-round schedules, and CIFAR-10 \texttt{SmallResNet} evaluations were not completed here.
-
-The forgetting verifier checks empirical agreement with exact retraining over selected probes on UCI Digits and does not prove complete removal formally. Extending the three-model and adaptive-attack detector benchmark from Digits to CIFAR-10 remains open. Even with randomized held-out probes, subtle parameter blends ($\alpha\le 0.30$) still evade detection under our frozen thresholds, and direction-aware MIA ($0.8313$ reversed AUC on synthetic legacy FedEraser) shows that over-unlearning can create its own distinguishing signal.
-
-On the audit and deployment side, the real CIFAR-10 certificate corpus contains only 10 deletion events (160 commitments), while larger multi-event correlations rely on synthetic Digits sequences up to 120 events; testing heterogeneous client participation across larger real deployments is still needed. Enclave verification was evaluated through a software-attested simulated interface using Ed25519 signing keys, leaving hardware Trusted Execution Environment (TEE) deployment as future work. Privacy guarantees remain limited to certificate-only and restricted-interface threat models: publishing raw weights $\theta$ and $\theta^{-i}$ leaks client identity directly, and the ZKP bundle trusts $pk_{\mathrm{eval}}$ to compute metrics honestly within 16-bit quantized slacks ($[0, 65{,}535]$) rather than certifying FL training history. Finally, prediction-API and differential-privacy tests cover 10-client cohorts up to $Q=140$ queries (where \texttt{DP-FedAvg} loses accuracy by $\sigma_{\mathrm{dp}}\ge 0.5$ and zero-gap tie-breaking outputs $1.00^*$); scaling to larger federations and adaptive query strategies requires separate evaluation.
+\subsection{Future Work}
+However, when an adversary obtains both pre- and post-unlearning weights $(\theta,\theta^{-i})$ plus auxiliary data, weight differences directly reflect forgotten client gradients. As Section~\ref{sec:privileged} demonstrates, neither practical DP noise on small cohorts nor certificate encryption prevents this leakage. Addressing weight-space leakage therefore requires combining system-level weight isolation with algorithmic defenses, forming our concrete roadmap for future work:
+\begin{enumerate}
+\item \textbf{Confidential Hardware Enclaves (TEE).} Evaluating checkpoints inside hardware-attested enclaves (e.g., Intel SGX or AMD SEV) and releasing only signed \texttt{v2.2} ZKP threshold bundles would prevent raw $(\theta,\theta^{-i})$ inspection by untrusted auditors while removing reliance on a software-trusted evaluator key $pk_{\mathrm{eval}}$.
+\item \textbf{Sensitivity-Calibrated Certified Removal.} Instead of adding full-training DP noise across every FL round, future protocols can combine regularized objectives with Hessian/Newton certified-removal perturbations \cite{guo2020certified} scaled strictly to the bounded unlearning step sensitivity $\|\theta - \theta^{-i}\|_2$.
+\item \textbf{Secure Aggregation and Split/Encrypted Inference.} Pairing cryptographic secure aggregation \cite{bonawitz2017} (so individual client updates are masked during training, with verifiable masked-sum replay) with split or encrypted inference prevents external parties from observing raw weight differences $\Delta\theta$ or high-resolution logit shifts.
+\item \textbf{Broader Scale and Detector Coverage.} Extending the dual-canary and adaptive-evasion suite to CIFAR-10, testing larger cohorts ($N\ge 100$) with dynamic asynchronous client dropout, and defending against multi-round adaptive query strategies remain active directions.
+\end{enumerate}
 
 \section{Conclusion}
-Audit receipts for federated unlearning should be engineered alongside the unlearning updates themselves, not bolted on afterward. Within certificate-level and restricted-interface threat models, combining \texttt{v2.1} metadata hardening, software-attested P-256 ZKP threshold proofs (\texttt{v2.2}), Merkle-backed $O(1)$ registries, and BatchNorm-safe server-momentum FedEraser cuts linkage to random chance ($50.46\%$ at $k=120$), avoids two-client \texttt{NaN} collapse across five-seed CIFAR-10 ($0/10$ crashes) and UCI Digits runs, and catches probe-aware adaptive tampering on Digits. At the same time, raw weight publication still exposes participants to privileged attackers, low-ratio weight blends ($\alpha\le 0.30$) slip past canary detectors, and extending adaptive CIFAR-10 detector runs, hardware TEE attestation, and formal unlearning proofs remain open problems.
+We presented an empirical study of privacy-preserving auditability and effective federated unlearning across four heterogeneous datasets and varying client cohort sizes ($N\in\{5,10,20\}$). Keyed HMAC commitments, \texttt{v2.1} metadata hardening, \texttt{v2.2} P-256 range proofs, and an incremental Merkle registry bring cross-certificate linkage down to random chance ($50.46\%$) while keeping cryptographic latency and payload overhead practical for resource-constrained links. On the model side, BatchNorm-safe server-momentum FedEraser eliminates \texttt{NaN} collapse across all $78$ multi-client runs and $10$ two-client CIFAR-10 runs, achieves $1.39\times\text{--}2.03\times$ speedup over retraining (while trailing retraining on some splits), and pairs with multi-signal canary verification to catch overt and probe-aware tampering. Privileged weight access remains an open challenge: DP-FedAvg cohort scaling still permits $0.60\text{--}0.80$ Top-1 recovery at usable accuracy, and batched $k$-client deletion reduced attribution at $N=10$ without eliminating weight-space leakage. Evaluating a simulated closed interface confirms that withholding weights prevents model-dependent leakage by construction; deploying hardware-attested TEEs, sensitivity-calibrated certified removal, and secure aggregation to protect released weights remains future work.
 
 \begin{thebibliography}{00}
 \bibitem{mcmahan2017} H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas, ``Communication-efficient learning of deep networks from decentralized data,'' in \textit{Proc. AISTATS}, PMLR 54, 2017, pp. 1273--1282.
@@ -552,9 +501,18 @@ Audit receipts for federated unlearning should be engineered alongside the unlea
 \bibitem{halimi2022} A. Halimi, S. Kadhe, A. Rawat, and N. Baracaldo, ``Federated unlearning: How to efficiently erase a client in FL?'' arXiv:2207.05521, 2022.
 \bibitem{thudi2022} A. Thudi, H. Jia, I. Shumailov, and N. Papernot, ``On the necessity of auditable algorithmic definitions for machine unlearning,'' in \textit{Proc. USENIX Security Symp.}, 2022, pp. 4007--4022.
 \bibitem{chen2021} M. Chen, Z. Zhang, T. Wang, M. Backes, M. Humbert, and Y. Zhang, ``When machine unlearning jeopardizes privacy,'' in \textit{Proc. ACM CCS}, 2021, pp. 896--911.
-\bibitem{yeom2018} S. Yeom, I. Giacomelli, M. Fredrikson, and S. Jha, ``Privacy risk in machine learning: Analyzing the connection to overfitting,'' in \textit{Proc. IEEE Computer Security Foundations Symp.}, 2018, pp. 268--282.
+\bibitem{yeom2018} S. Yeom, I. Giacomelli, M. Fredrikson, and S. Jha, ``Privacy risk in machine learning: Analyzing the connection to overfitting,'' in \textit{Proc. IEEE CSF}, 2018, pp. 268--282.
 \bibitem{rfc8032} S. Josefsson and I. Liusvaara, ``Edwards-curve digital signature algorithm (EdDSA),'' RFC 8032, 2017.
 \bibitem{rfc6962} B. Laurie, A. Langley, and E. Kasper, ``Certificate transparency,'' RFC 6962, 2013.
+\bibitem{pedersen1991} T. P. Pedersen, ``Non-interactive and information-theoretic secure verifiable secret sharing,'' in \textit{Proc. CRYPTO}, LNCS 576, 1991, pp. 129--140.
+\bibitem{cramer1994} R. Cramer, I. Damg\aa{}rd, and B. Schoenmakers, ``Proofs of partial knowledge and simplified design of witness hiding protocols,'' in \textit{Proc. CRYPTO}, LNCS 839, 1994, pp. 174--187.
+\bibitem{fiat1986} A. Fiat and A. Shamir, ``How to prove yourself: Practical solutions to identification and signature problems,'' in \textit{Proc. CRYPTO}, LNCS 263, 1986, pp. 186--194.
+\bibitem{guo2020certified} C. Guo, T. Goldstein, A. Hannun, and L. van der Maaten, ``Certified data removal from machine learning models,'' in \textit{Proc. ICML}, PMLR 119, 2020, pp. 3832--3842.
+\bibitem{bonawitz2017} K. Bonawitz \textit{et al.}, ``Practical secure aggregation for privacy-preserving machine learning,'' in \textit{Proc. ACM CCS}, 2017, pp. 1175--1191.
+\bibitem{krizhevsky2009} A. Krizhevsky, ``Learning multiple layers of features from tiny images,'' Tech. Rep., Univ. of Toronto, 2009.
+\bibitem{alpaydin1998} E. Alpaydin and C. Kaynak, ``Optical recognition of handwritten digits,'' UCI Machine Learning Repository, 1998.
+\bibitem{frey1991} P. W. Frey and D. J. Slate, ``Letter recognition using Holland-style adaptive classifiers,'' \textit{Machine Learning}, vol. 6, no. 2, pp. 161--182, 1991.
+\bibitem{street1993} W. N. Street, W. H. Wolberg, and O. L. Mangasarian, ``Nuclear feature extraction for breast tumor diagnosis,'' in \textit{Proc. IS\&T/SPIE Int. Symp. Electronic Imaging}, 1993, pp. 861--870.
 \end{thebibliography}
 
 \end{document}

@@ -152,12 +152,13 @@ def train_dp_fedavg_and_retrain(
     from utils.seed import set_seed
 
     num_classes = int(config.get("num_classes", 10))
+    input_dim = int(config.get("input_dim", 30))
     num_rounds = int(config.get("num_rounds", 6))
     batch_size = int(config.get("batch_size", 64))
 
     def _fit_dp(active_partitions: Sequence[ClientPartition]) -> nn.Module:
         set_seed(seed)
-        model = get_model(num_classes=num_classes, arch=arch)
+        model = get_model(num_classes=num_classes, arch=arch, input_dim=input_dim)
         gen = torch.Generator(device="cpu").manual_seed(seed + 999)
         num_active = len(active_partitions)
         for _ in range(num_rounds):

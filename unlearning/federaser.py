@@ -179,7 +179,8 @@ def _recalibrate_batchnorm_stats(
             for batch_idx, (images, _labels) in enumerate(loader):
                 if batch_idx >= max_batches_per_client:
                     break
-                model(images)
+                if images.size(0) > 1:
+                    model(images)
     model.train(was_training)
 
 
@@ -503,7 +504,8 @@ def federaser_iterative_unlearn(
         raise ValueError("No historical rounds found for remaining clients")
 
     num_classes = int(config.get("num_classes", 10))
-    model = get_model(num_classes=num_classes, arch=arch)
+    input_dim = int(config.get("input_dim", 30))
+    model = get_model(num_classes=num_classes, arch=arch, input_dim=input_dim)
     model.load_state_dict({k: v.clone() for k, v in w0.items()})
 
     calib_cfg = dict(config)

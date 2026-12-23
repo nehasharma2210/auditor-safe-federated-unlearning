@@ -102,16 +102,48 @@ class SmallResNet(nn.Module):
         return self.head(h)
 
 
-def get_model(num_classes: int = 10, arch: str = "cnn") -> nn.Module:
+class TabularMLP(nn.Module):
+    """BatchNorm-equipped MLP for heterogeneous tabular and clinical FL datasets."""
+
+    def __init__(
+        self,
+        input_dim: int,
+        num_classes: int,
+        hidden_dims: tuple[int, int] = (128, 64),
+    ) -> None:
+        super().__init__()
+        h1, h2 = hidden_dims
+        self.net = nn.Sequential(
+            nn.Linear(input_dim, h1),
+            nn.BatchNorm1d(h1),
+            nn.ReLU(inplace=True),
+            nn.Linear(h1, h2),
+            nn.BatchNorm1d(h2),
+            nn.ReLU(inplace=True),
+            nn.Linear(h2, num_classes),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x.float())
+
+
+def get_model(
+    num_classes: int = 10,
+    arch: str = "cnn",
+    input_dim: int = 30,
+) -> nn.Module:
     """
     Factory function — returns a freshly initialised model.
 
     Args:
         num_classes: Number of output classes (10 for CIFAR-10).
-        arch:        "cnn" (default CIFAR10CNN) or "resnet_small".
+        arch:        "cnn" (CIFAR10CNN), "resnet_small" (SmallResNet), or "mlp" (TabularMLP).
+        input_dim:   Feature dimension for tabular "mlp" models.
     """
     if arch == "cnn":
         return CIFAR10CNN(num_classes=num_classes)
     if arch == "resnet_small":
         return SmallResNet(num_classes=num_classes)
-    raise ValueError(f"Unknown architecture '{arch}'. Choose 'cnn' or 'resnet_small'.")
+    if arch == "mlp":
+        return TabularMLP(input_dim=input_dim, num_classes=num_classes)
+    raise ValueError(f"Unknown architecture '{arch}'. Choose 'cnn', 'resnet_small', or 'mlp'.")

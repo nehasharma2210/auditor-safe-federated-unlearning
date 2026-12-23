@@ -61,11 +61,13 @@ def local_train(
 
     # Build a Subset DataLoader for this client's indices only
     subset = Subset(train_dataset, dataset_indices)
+    bs = int(config["batch_size"])
+    drop_last = len(subset) > bs and (len(subset) % bs == 1)
     loader = DataLoader(
         subset,
-        batch_size=int(config["batch_size"]),
+        batch_size=bs,
         shuffle=True,
-        drop_last=False,
+        drop_last=drop_last,
     )
 
     criterion = nn.CrossEntropyLoss()
@@ -83,6 +85,14 @@ def local_train(
         epoch_loss = 0.0
         epoch_batches = 0
         for images, labels in loader:
+            if images.size(0) == 1:
+                for m in local_model.modules():
+                    if isinstance(m, nn.modules.batchnorm._BatchNorm):
+                        m.eval()
+            else:
+                for m in local_model.modules():
+                    if isinstance(m, nn.modules.batchnorm._BatchNorm):
+                        m.train()
             optimizer.zero_grad()
             outputs = local_model(images)
             loss = criterion(outputs, labels)

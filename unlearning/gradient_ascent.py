@@ -44,9 +44,10 @@ def gradient_ascent_unlearn(
     start = time.perf_counter()
     set_seed(int(config.get("seed", 42)))
     num_classes = int(config.get("num_classes", 10))
+    input_dim = int(config.get("input_dim", 30))
     batch_size = int(config.get("batch_size", 64))
 
-    model = get_model(num_classes=num_classes, arch=arch)
+    model = get_model(num_classes=num_classes, arch=arch, input_dim=input_dim)
     model.load_state_dict(copy.deepcopy(original_model.state_dict()))
 
     forget_indices = [idx for p in forget_partitions for idx in p.indices]

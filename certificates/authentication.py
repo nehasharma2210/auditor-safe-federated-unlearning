@@ -127,9 +127,30 @@ def load_or_create_signing_key(
 
 
 def _validate_signing_fields(certificate: Mapping[str, Any]) -> None:
-    missing = SIGNED_CERTIFICATE_FIELDS - set(certificate)
-    if missing:
-        raise ValueError(f"Certificate is missing signed fields: {sorted(missing)}")
+    schema = certificate.get("schema_version")
+    is_hardened = schema in {"2.1-protected-hardened", "2.2-protected-zkp"}
+    if is_hardened:
+        required = {
+            "event_id",
+            "timestamp_bucket",
+            "method",
+            "verification_outcome",
+            "artifact_commitments",
+            "model_version",
+        }
+        missing = required - set(certificate)
+        if missing:
+            raise ValueError(f"Certificate is missing signed fields: {sorted(missing)}")
+    else:
+        missing = SIGNED_CERTIFICATE_FIELDS - set(certificate)
+        if missing:
+            raise ValueError(f"Certificate is missing signed fields: {sorted(missing)}")
+        if not isinstance(certificate["event_sequence"], int) or isinstance(
+            certificate["event_sequence"], bool
+        ):
+            raise ValueError("event_sequence must be an integer")
+        if certificate["event_sequence"] < 1:
+            raise ValueError("event_sequence must be positive")
     if not (
         "client_commitment" in certificate or "client_id_hash" in certificate
     ):
@@ -139,12 +160,6 @@ def _validate_signing_fields(certificate: Mapping[str, Any]) -> None:
         or "verification_metrics" in certificate
     ):
         raise ValueError("Certificate must include metric commitments or metrics")
-    if not isinstance(certificate["event_sequence"], int) or isinstance(
-        certificate["event_sequence"], bool
-    ):
-        raise ValueError("event_sequence must be an integer")
-    if certificate["event_sequence"] < 1:
-        raise ValueError("event_sequence must be positive")
     if not isinstance(certificate["event_id"], str) or not re.fullmatch(
         r"[0-9a-f]{32}", certificate["event_id"]
     ):
