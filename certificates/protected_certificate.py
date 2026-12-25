@@ -37,21 +37,24 @@ The protected certificate reduces disclosure by:
   5. No gradient, no sample, no weight information.
 
 Limitations (clearly stated):
-  - Commitments are NOT zero-knowledge proofs.  They prove the metric had
-    a specific value GIVEN the salt — they do not prove the computation
-    was honest.
+  - Standard v2.0 commitments are NOT zero-knowledge proofs; they prove a
+    metric matches a specific value GIVEN the salt. Zero-knowledge policy
+    threshold proofs (NIST P-256 Pedersen commitments + 16-bit CDS94 range
+    proofs) are implemented separately in `certificates/zk_threshold_proof.py`
+    and embedded via `harden_protected_certificate_metadata()` (`2.2-protected-zkp`).
   - The salt must be kept secret by the certificate issuer.  If leaked,
-    metric values are recoverable by brute force over a small range.
-  - Full ZKP-based verification is architecturally described in the README
-    as future work; it is not implemented here because it requires a proof
-    system (e.g. snarkjs/Circom) not available in the current stack.
+    metric values in v2.0/v2.1 are recoverable by brute force over a small range.
+  - Attestation in v2.2 uses a software Ed25519 evaluator key rather than a
+    hardware TEE enclave, and certificate protections do not hide raw weights
+    from privileged attackers holding model checkpoints and client partitions.
   - This implementation does not guarantee epsilon-differential privacy.
     It reduces the surface of information that a passive certificate-reading
     attacker can access.
 
 Certificate fields (protected variant)
 ---------------------------------------
-  schema_version          — "2.0-protected" (legacy "1.0-protected" remains readable)
+  schema_version          — "2.0-protected" (legacy "1.0-protected" remains readable;
+                            hardened views use "2.1-protected-hardened" / "2.2-protected-zkp")
   event_id                — random opaque ID persisted by the private issuer registry
   event_sequence          — monotonically increasing counter
   timestamp               — ISO 8601 UTC

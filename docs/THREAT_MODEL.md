@@ -4,65 +4,34 @@
 
 | Participant | Role | Data or authority held |
 |---|---|---|
-| Federated server | Orchestrates rounds, aggregates updates, and processes deletion requests | Global model, received updates, event state |
-| Federated clients | Train locally and contribute updates | Private local dataset and local training state |
-| Unlearning requester | Identifies a client contribution for removal | Authority to request deletion for that contribution |
-| Certificate issuer | Produces the event certificate and cryptographic attestations | Signing key, commitment salts, authorized measurements |
-| Independent auditor | Checks certificate integrity and authorized evidence | Public signing key, certificate, and explicitly released evidence |
-| Potential adversary | Collects, modifies, correlates, or fabricates artifacts | Depends on the attacker case below |
+| Federated server | Orchestrates rounds, aggregates updates, and processes single or batched ($k$-client) deletion requests | Global model, per-round delta history, event state |
+| Federated clients ($N \in \{5,10,20\}$) | Train locally and contribute updates | Private local dataset $D_i$ and local training state |
+| Unlearning requester(s) | Identifies client contribution(s) $\mathcal{S}$ for removal | Authority to request deletion |
+| Certificate issuer | Produces `v1.0`/`v2.0`/`v2.1`/`v2.2` certificates and Ed25519 attestations | Signing key, commitment salts, authorized measurements |
+| Independent auditor | Checks Ed25519 signatures, Merkle inclusion, and `v2.2` ZKP threshold bounds | Public signing/evaluator keys, certificate, and authorized evidence |
+| Potential adversary | Collects, correlates, or inspects artifacts across four strictly separated tiers | Determined by the adversary tier below |
 
 ## Protected assets
 
 1. Client identity and the mapping between a client and its deletion event.
-2. Client training examples, labels, and partitions.
-3. Gradients, model updates, and training-history records.
-4. Verification metrics and the evidence used to compute them.
-5. Model weights and metadata that can enable inference or linkage.
-6. Certificate contents, event identifiers, sequence numbers, and timestamps.
-7. Ed25519 private signing keys, HMAC authentication keys, and commitment salts.
+2. Client training examples, labels, and partitions $\{D_j\}$.
+3. Per-round gradients, parameter updates, and historical delta caches.
+4. Verification metrics (`unlearned_global_accuracy`, `accuracy_drop`, `relative_l2_distance`, etc.).
+5. Model weights $(\theta, \theta^{-\mathcal{S}})$ and certificate metadata that enable inference or linkage.
+6. Ed25519 private signing/evaluator keys, HMAC keys, and 256-bit per-event commitment salts.
 
-The public certificate format suppresses raw metrics and uses a keyed client
-commitment, but it still exposes model and deletion-request hashes, event
-metadata, a method label, and an outcome. These fields may be identifying or
-linkable when combined with auxiliary information.
+## Evaluated adversary tiers (Table 3 of Paper)
 
-## Attacker cases
+| Level | Information available to adversary | Capabilities, goal, and observed outcome |
+|---|---|---|
+| **Certificate-only** | Published JSON files only; no salt, signing key, weights, or $D_j$ | Enumerates `10/10` stripped `v1.0` baselines via SHA-256 and unique 14-metric vectors; recovers `0/10` from keyed `v2.0`/`v2.1` commitments (`0.101` chance at $k=10$). |
+| **Metadata-only** | Sequence counter, timestamp, method string, and artifact hashes | Links `v2.0` records to baselines at `1.000` ($k \ge 2$) and links 120 sequential `v2.0` records via Random Forest at `99.92%` (`1.000` AUC). `v2.1`/`v2.2` hardening drops linkage to `0.103` ($k=10$) and `50.46%` (`0.505` AUC at $k=120$). |
+| **Auxiliary registry** | Protected certificates plus a partial legacy sequence-to-client map | Resolves events covered by the leaked mapping (`0.186` at $k=10$ for 1 leaked entry) without generalizing to unmapped events. |
+| **Privileged model** | Original $\theta$, unlearned $\theta^{-\mathcal{S}}$, and all client partitions $\{D_j\}$ | Accuracy-drop ranking identifies deleted clients (`1.00` Top-1 on CIFAR-10; `0.80` on Digits Dir. $\alpha=0.1$ at $C=1.0, \sigma_{\mathrm{dp}}=0.0$). Prediction APIs yield `0.40` Top-1 on Digits; a simulated closed `v2.2` ZKP interface holds `0.10` chance by construction. |
 
-| Attacker | Available information | Capabilities and goal | Limitations and assumptions |
-|---|---|---|---|
-| Curious auditor | Public certificates and any evidence intentionally released | Infer client identity, performance, or linkage across events | Does not receive private salts, keys, raw client data, or model weights unless separately authorized |
-| Malicious server | Training state, submitted updates, and certificates it can issue | Omit unlearning, falsify measurements, replay events, or issue a false PASS | Cryptographic signatures constrain post-signing edits, not a dishonest issuer's initial claims |
-| Malicious client | Its own data, updates, requests, and certificates visible to it | Submit malformed inputs or attempt to influence the global model | Does not control the issuer's signing key or other clients' private data |
-| Certificate collector | Public baseline and protected certificate JSON payloads | Read `forget_client_id` from all 10 actual baseline certificates, enumerate baseline client hashes, and correlate paired event metadata | The historical directory also contains 10 HMAC sidecars; sidecars are not certificate payloads. Cannot open protected keyed commitments without the corresponding salt |
-| Cross-event linkage attacker | Multiple certificates, event sequences/timestamps, model hashes, and auxiliary data | Link certificates to one another or to known events | Opaque event IDs alone do not ensure unlinkability |
-| Metadata-only composition attacker | Paired baseline/protected certificates and shared public metadata; repeated protected certificates | Match certificate variants or infer same-client linkage from event fields | The paired historical corpus links variants of one event. A 100-event low-data pilot, rerun after the seed-before-model fix, tested equality rules across separately trained models (balanced accuracy 0.50). It does not test sequential deletion from one checkpoint or stronger classifiers |
-| Auxiliary-information attacker | Protected certificates plus an explicitly supplied registry mapping | Resolve protected event sequences covered by the mapping | The available local legacy registry covers one event; results do not generalize to arbitrary auxiliary data |
-| Colluding participants | Union of the colluders' local information and any shared artifacts | Combine client, server, and auditor observations | Guarantees depend on which parties collude; no collusion-resistant proof system is implemented |
-| Attacker with model access | One or more original, unlearned, or reference models; possibly outputs | Run membership, contribution, or model-inversion attacks | Results from this case are not certificate-only privacy results |
-| Attacker with auxiliary information | Public client attributes, known participation, timing, or external datasets | Join auxiliary facts to certificate metadata | The project has not evaluated every auxiliary-information source |
+## Trust assumptions and out-of-scope claims
 
-## Trust and access assumptions
-
-- The issuer protects the Ed25519 private key and commitment salts. The public
-  key is distributed through an independently trusted channel.
-- A signature authenticates the signed snapshot from signing time; it does not
-  establish that the issuer's original measurements were truthful or that the
-  certificate existed before it was signed.
-- Commitment openings are disclosed only through an authorized release
-  procedure. The offline commitment helper checks values but is not an
-  authorization service.
-- The reference-model verifier trusts the provenance of the supplied
-  measurements and the retraining calibration. This repository does not
-  implement a trusted execution environment, zero-knowledge proof, or
-  verifiable training computation.
-- Training and reference-model randomness, data partitioning, evaluator code,
-  and model access must be recorded for an experiment to be reproducible.
-- The research runner is CPU-only and restores Python, NumPy, and PyTorch CPU
-  RNG state from restricted checkpoints. CUDA training is not implemented or
-  claimed; GPU RNG state is not saved.
-
-## Out-of-scope claims
-
-This design does not claim differential privacy, zero knowledge, universal
-unlinkability, resistance to every model-inversion attack, or a cryptographic
-proof that a malicious server actually removed a client's influence.
+- **Key and salt custody:** Ed25519 signing keys and 256-bit per-event salts stay secret off-disk (Event 1's preserved legacy salt file is a documented counterexample).
+- **Software-key evaluator attestation (`v2.2`):** NIST P-256 Pedersen + 16-bit CDS94 range proofs certify that signed commitments satisfy public bounds over quantized slacks in $[0, 65{,}535]$, assuming an honest evaluator holding $sk_{\mathrm{eval}}$. No hardware TEE (Intel SGX / AMD SEV) is implemented.
+- **Weight-space leakage boundary:** Neither certificate hardening nor practical `DP-FedAvg` prevents privileged attackers with raw weights from identifying deleted clients (`0.60–0.80` Top-1 on UCI Letter Dir. $\alpha=0.1$ even as $N$ scales to $20$); hardware TEEs, sensitivity-calibrated certified removal, and secure aggregation remain future work.
+- **No formal proof of forgetting:** Behavioral detectors (`1:1` MIA, public + held-out randomized canary probes, forget-set JSD) provide empirical consistency checks relative to retraining variance, not formal mathematical deletion proofs (small blends $\alpha \le 0.30$ evade frozen canary thresholds).
